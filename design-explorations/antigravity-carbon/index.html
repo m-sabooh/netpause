@@ -1,0 +1,3830 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NetPause — UI/UX Architecture Explorations (3 Variants)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ==========================================================================
+     STUDIO SHELL & GLOBAL RESET
+     ========================================================================== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --studio-bg: #0c0d10;
+    --studio-surface: #14161b;
+    --studio-surface-2: #1c1f27;
+    --studio-border: rgba(255, 255, 255, 0.09);
+    --studio-border-strong: rgba(255, 255, 255, 0.18);
+    --studio-text: #f3f4f6;
+    --studio-muted: #9ca3af;
+    --studio-dim: #6b7280;
+    --studio-accent: #e5e7eb;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display-v1: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    --font-display-v2: 'Fraunces', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-ar: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Tahoma, sans-serif;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--studio-bg);
+    color: var(--studio-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button, input, select {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+  }
+  button { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px;
+  }
+
+  .ltr-token {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  span.ltr-token {
+    display: inline-block;
+  }
+
+  [dir="rtl"] {
+    font-family: var(--font-ar);
+  }
+
+  /* ==========================================================================
+     STUDIO TOP CONTROL BAR
+     ========================================================================== */
+  .studio-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(12, 13, 16, 0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--studio-border);
+    padding: 12px 24px;
+  }
+
+  .studio-header-inner {
+    max-width: 1520px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .studio-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .studio-logo-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #27272a, #18181b);
+    border: 1px solid var(--studio-border-strong);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: -0.04em;
+    color: #fff;
+  }
+
+  .studio-title-group h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .studio-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #d1d5db;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .studio-title-group p {
+    font-size: 12px;
+    color: var(--studio-muted);
+    margin-top: 1px;
+  }
+
+  .studio-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    border-radius: 11px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--studio-muted);
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover { color: var(--studio-text); }
+  .seg-btn.active {
+    background: #f3f4f6;
+    color: #090a0d;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+  }
+
+  .seg-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  /* Scenario Preset Bar */
+  .scenario-bar {
+    background: #101217;
+    border-bottom: 1px solid var(--studio-border);
+    padding: 8px 24px;
+  }
+
+  .scenario-bar-inner {
+    max-width: 1520px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .scenario-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--studio-dim);
+    white-space: nowrap;
+    margin-inline-end: 4px;
+  }
+
+  .scenario-chip {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--studio-muted);
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    padding: 5px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .scenario-chip:hover {
+    border-color: var(--studio-border-strong);
+    color: #fff;
+  }
+  .scenario-chip.active {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.36);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* ==========================================================================
+     STUDIO WORKSPACE LAYOUTS
+     ========================================================================== */
+  .studio-main {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+  }
+
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 320px minmax(380px, 430px) 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  @media (max-width: 1260px) {
+    .studio-grid {
+      grid-template-columns: minmax(360px, 420px) 1fr;
+    }
+    .variant-brief-col {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .studio-grid {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .variant-brief-col, .widget-lab-col {
+      width: 100%;
+    }
+  }
+
+  /* Compare 3-Up Grid */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+    padding-bottom: 16px;
+  }
+
+  .compare-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .compare-col-header {
+    width: 100%;
+    max-width: 392px;
+    min-height: 62px;
+    padding: 11px 15px;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .compare-col-header > div {
+    min-width: 0;
+  }
+
+  .compare-col-header h3 {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .compare-col-header span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--studio-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  @media (max-width: 1320px) and (min-width: 960px) {
+    .compare-grid { gap: 12px; }
+    .compare-col .phone-frame { zoom: 0.82; }
+  }
+  @media (max-width: 959px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Left Column: Variant Design Brief */
+  .brief-card {
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .brief-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--studio-muted);
+  }
+
+  .brief-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-top: 4px;
+  }
+
+  .brief-subtitle {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--studio-muted);
+  }
+
+  .brief-pillars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid var(--studio-border);
+    padding-top: 14px;
+  }
+
+  .pillar-item {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 11px;
+    padding: 10px 12px;
+  }
+
+  .pillar-item strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e5e7eb;
+    margin-bottom: 3px;
+  }
+
+  .pillar-item p {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--studio-muted);
+  }
+
+  .swatch-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .swatch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px 4px 5px;
+    border-radius: 999px;
+    background: var(--studio-surface-2);
+    border: 1px solid var(--studio-border);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #d1d5db;
+  }
+
+  .swatch-circle {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* ==========================================================================
+     ANDROID 16 PHONE HARDWARE CHASSIS
+     ========================================================================== */
+  .phone-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .phone-frame {
+    width: 392px;
+    height: 836px;
+    border-radius: 48px;
+    padding: 11px;
+    background: linear-gradient(160deg, #2d3039 0%, #17191f 50%, #23262f 100%);
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 38px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.35s ease, color 0.25s ease;
+  }
+
+  /* Android Status Bar */
+  .android-statusbar {
+    height: 38px;
+    padding: 10px 24px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 20;
+    direction: ltr; /* Android hardware clock/icons stay consistent or mirror cleanly */
+  }
+
+  .punch-hole {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #07080a;
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    transform: translateX(-50%);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.08);
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Gesture Navigation Pill */
+  .android-gesture-bar {
+    height: 20px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .gesture-pill {
+    width: 108px;
+    height: 4px;
+    border-radius: 999px;
+    opacity: 0.32;
+    background: currentColor;
+  }
+
+  /* App Viewport Inside Phone */
+  .app-viewport {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .app-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .app-scroll::-webkit-scrollbar { display: none; }
+
+  /* Overlay Sheet / Modal inside Phone */
+  .phone-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 10, 14, 0.56);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    animation: fadeIn 0.18s ease-out;
+  }
+
+  .phone-sheet {
+    max-height: 86%;
+    overflow-y: auto;
+    animation: slideUp 0.24s cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { transform: translateY(28px); opacity: 0.6; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes pulseRing {
+    0%, 100% { opacity: 0.95; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(1.12); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* ==========================================================================
+     VARIANT 01: CHRONOGRAPH (Tactile Hardware Instrument)
+     Layout: Top Recessed Mechanical Dial Deck + 2-Column Hardware Keycap Grid
+     ========================================================================== */
+  .theme-chronograph {
+    --v1-chassis: #efede7;
+    --v1-well: #e3e0d8;
+    --v1-lcd: #16171a;
+    --v1-lcd-2: #222429;
+    --v1-key: #faf9f6;
+    --v1-key-active: #18191c;
+    --v1-ink: #16171a;
+    --v1-muted: #5f5e5a;
+    --v1-dim: #8b8982;
+    --v1-line: #d1cec4;
+    --v1-vermilion: #e04324;
+    --v1-vermilion-dark: #ba3116;
+    --v1-emerald: #15803d;
+    --v1-amber: #d97706;
+    background: var(--v1-chassis);
+    color: var(--v1-ink);
+  }
+
+  .v1-topbar {
+    padding: 6px 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--v1-line);
+  }
+
+  .v1-brand-cluster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .v1-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--v1-emerald);
+    box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.18);
+  }
+  .v1-led.paused {
+    background: var(--v1-vermilion);
+    box-shadow: 0 0 0 3px rgba(224, 67, 36, 0.22);
+  }
+  .v1-led.verifying {
+    background: var(--v1-amber);
+    animation: pulseRing 1s infinite;
+  }
+
+  .v1-wordmark {
+    font-family: var(--font-display-v1);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.03em;
+  }
+
+  .v1-hw-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--v1-well);
+    border: 1px solid var(--v1-line);
+    color: var(--v1-muted);
+  }
+
+  .v1-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .v1-icon-key {
+    width: 36px;
+    height: 34px;
+    border-radius: 7px;
+    background: var(--v1-key);
+    border: 1px solid var(--v1-line);
+    border-bottom-width: 2px;
+    display: grid;
+    place-items: center;
+    color: var(--v1-ink);
+    transition: transform 0.08s ease;
+  }
+  .v1-icon-key:active {
+    transform: translateY(1px);
+    border-bottom-width: 1px;
+  }
+
+  /* Recessed LCD / Chronograph Deck */
+  .v1-deck-wrap {
+    padding: 12px 14px 10px;
+    background: var(--v1-well);
+    border-bottom: 1px solid var(--v1-line);
+  }
+
+  .v1-lcd-panel {
+    background: var(--v1-lcd);
+    color: #f5f4f0;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.7);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .v1-lcd-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .v1-target-selector-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .v1-armed-target {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .v1-armed-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .v1-armed-name {
+    font-family: var(--font-display-v1);
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  [dir="rtl"] .v1-armed-name { font-family: var(--font-ar); }
+
+  .v1-all-switch {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: var(--v1-lcd-2);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #e5e7eb;
+    white-space: nowrap;
+  }
+  .v1-all-switch.selected {
+    background: #f5f4f0;
+    color: #16171a;
+    border-color: #f5f4f0;
+  }
+
+  /* Mechanical Detent Ruler */
+  .v1-ruler-box {
+    background: #101114;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 8px;
+    padding: 8px 6px 6px;
+    margin-bottom: 10px;
+  }
+
+  .v1-ruler-track {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+
+  .v1-detent-btn {
+    padding: 6px 2px;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: #9ca3af;
+    text-align: center;
+    position: relative;
+    transition: all 0.12s ease;
+  }
+  .v1-detent-btn::before {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 5px;
+    background: rgba(255,255,255,0.22);
+    margin: 0 auto 4px;
+  }
+  .v1-detent-btn.active {
+    background: var(--v1-vermilion);
+    color: #fff;
+  }
+  .v1-detent-btn.active::before {
+    background: #fff;
+    width: 2px;
+  }
+
+  .v1-deadline-readout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    padding: 4px 6px 0;
+    border-top: 1px dashed rgba(255,255,255,0.1);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #a1a1aa;
+  }
+
+  /* Split-Flap Active Countdown inside LCD */
+  .v1-chrono-active {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0 10px;
+  }
+
+  .v1-digits-box {
+    font-family: var(--font-mono);
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #ff6b4a;
+    background: linear-gradient(180deg, #0b0c0f 0%, #14161b 49%, #090a0c 51%, #121419 100%);
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 107, 74, 0.32);
+    position: relative;
+  }
+
+  .v1-tick-bar {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: 3px;
+    margin-bottom: 10px;
+  }
+  .v1-tick-seg {
+    height: 4px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .v1-tick-seg.lit {
+    background: var(--v1-vermilion);
+  }
+
+  .v1-active-details {
+    flex: 1;
+    min-width: 0;
+  }
+  .v1-active-details .target-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(224, 67, 36, 0.22);
+    color: #ff8b73;
+    margin-bottom: 4px;
+  }
+  .v1-active-details h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .v1-active-details p {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-top: 2px;
+  }
+
+  /* Physical Latch Trigger Button */
+  .v1-latch-btn {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 8px;
+    background: var(--v1-vermilion);
+    border-bottom: 3px solid var(--v1-vermilion-dark);
+    color: #fff;
+    font-family: var(--font-display-v1);
+    font-weight: 700;
+    font-size: 13.5px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.08s ease;
+  }
+  [dir="rtl"] .v1-latch-btn {
+    font-family: var(--font-ar);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .v1-latch-btn:active {
+    transform: translateY(2px);
+    border-bottom-width: 1px;
+  }
+  .v1-latch-btn.resume-mode {
+    background: #f5f4f0;
+    color: #16171a;
+    border-bottom-color: #b8b4aa;
+  }
+
+  .v1-self-note {
+    margin-top: 8px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    background: rgba(217, 119, 6, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    color: #fcd34d;
+    font-size: 10.5px;
+    line-height: 1.38;
+  }
+
+  /* 2-Column Hardware Patch-Bay Matrix */
+  .v1-rack-header {
+    padding: 10px 16px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--v1-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .v1-patch-grid {
+    padding: 4px 14px 18px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .v1-keycap {
+    background: var(--v1-key);
+    border: 1px solid var(--v1-line);
+    border-bottom-width: 3px;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 92px;
+    text-align: start;
+    position: relative;
+    transition: all 0.12s ease;
+  }
+
+  .v1-keycap.armed {
+    border-color: var(--v1-ink);
+    box-shadow: 0 0 0 1px var(--v1-ink);
+  }
+
+  .v1-keycap.is-paused {
+    background: #fff5f2;
+    border-color: var(--v1-vermilion);
+    border-bottom-color: var(--v1-vermilion-dark);
+  }
+
+  .v1-keycap-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .v1-band-chip {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--v1-well);
+    color: var(--v1-muted);
+  }
+
+  .v1-self-chip {
+    background: #16171a;
+    color: #fff;
+  }
+
+  .v1-edit-mini {
+    width: 24px;
+    height: 24px;
+    margin-block-start: -4px;
+    margin-inline-end: -4px;
+    border-radius: 5px;
+    display: grid;
+    place-items: center;
+    color: var(--v1-dim);
+  }
+  .v1-edit-mini:hover {
+    background: var(--v1-well);
+    color: var(--v1-ink);
+  }
+
+  .v1-keycap-name {
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.2;
+    margin-top: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .v1-keycap-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--v1-dim);
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ==========================================================================
+     VARIANT 02: CANOPY (Material 3 Expressive · Thumb-First Ergonomics)
+     Layout: Atmospheric Top Stage + Segmented M3 List + Bottom Quick-Pause Dock
+     ========================================================================== */
+  .theme-canopy {
+    --v2-bg: #f2f6f1;
+    --v2-surface: #e4ede3;
+    --v2-card: #ffffff;
+    --v2-ink: #15261b;
+    --v2-muted: #4a5e50;
+    --v2-primary: #1f5c3a;
+    --v2-on-primary: #ffffff;
+    --v2-tonal: #d2e5d6;
+    --v2-on-tonal: #103821;
+    --v2-outline: rgba(21, 38, 27, 0.12);
+    background: var(--v2-bg);
+    color: var(--v2-ink);
+  }
+
+  .theme-canopy.paused-mood {
+    --v2-bg: #fcf3ee;
+    --v2-surface: #f6e2d7;
+    --v2-card: #ffffff;
+    --v2-ink: #2c160e;
+    --v2-muted: #6e493b;
+    --v2-primary: #b8431e;
+    --v2-on-primary: #ffffff;
+    --v2-tonal: #f7d6c6;
+    --v2-on-tonal: #521906;
+    --v2-outline: rgba(44, 22, 14, 0.12);
+  }
+
+  .v2-topbar {
+    padding: 6px 18px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .v2-brand {
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    color: var(--v2-ink);
+  }
+
+  .v2-top-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .v2-circle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--v2-surface);
+    color: var(--v2-ink);
+    display: grid;
+    place-items: center;
+    transition: background 0.15s ease;
+  }
+  .v2-circle-btn:hover { background: var(--v2-tonal); }
+
+  /* Calm Atmospheric Hero Stage */
+  .v2-hero-stage {
+    padding: 8px 18px 14px;
+  }
+
+  .v2-hero-card {
+    background: var(--v2-surface);
+    border-radius: 28px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.3s ease;
+  }
+
+  .v2-squircle-orb {
+    width: 58px;
+    height: 58px;
+    border-radius: 20px;
+    background: var(--v2-primary);
+    color: var(--v2-on-primary);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .v2-hero-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .v2-hero-eyebrow {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--v2-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .v2-hero-headline {
+    font-family: var(--font-display-v2);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.18;
+    margin-top: 2px;
+    letter-spacing: -0.02em;
+  }
+  [dir="rtl"] .v2-hero-headline {
+    font-family: var(--font-ar);
+    font-size: 18px;
+  }
+
+  .v2-hero-sub {
+    font-size: 12px;
+    color: var(--v2-muted);
+    margin-top: 3px;
+  }
+
+  /* M3 Expressive Grouped Connected List (24px outer corners, 5px inner corners!) */
+  .v2-section-label {
+    padding: 4px 22px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--v2-muted);
+  }
+
+  .v2-grouped-list {
+    padding: 0 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .v2-device-item {
+    background: var(--v2-card);
+    padding: 12px 14px;
+    border-radius: 6px;
+    transition: all 0.18s ease;
+  }
+  .v2-device-item:first-child {
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+  }
+  .v2-device-item:last-child {
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+  }
+  .v2-device-item.expanded {
+    border-radius: 22px;
+    margin: 4px 0;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+  }
+  .v2-device-item.paused-row {
+    background: var(--v2-tonal);
+  }
+
+  .v2-row-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: start;
+  }
+
+  .v2-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: var(--v2-surface);
+    color: var(--v2-ink);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .v2-device-item.paused-row .v2-avatar {
+    background: var(--v2-primary);
+    color: var(--v2-on-primary);
+  }
+
+  .v2-row-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .v2-row-title {
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .v2-you-pill {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--v2-tonal);
+    color: var(--v2-on-tonal);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .v2-row-sub {
+    font-size: 11.5px;
+    color: var(--v2-muted);
+    margin-top: 1px;
+  }
+
+  .v2-quick-pill {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--v2-surface);
+    color: var(--v2-ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Inline Accordion Quick-Pause Tray inside Row */
+  .v2-inline-tray {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--v2-outline);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .v2-chip-strip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .v2-action-chip {
+    flex: 1;
+    min-width: 0;
+    min-height: 38px;
+    padding: 6px 6px;
+    border-radius: 12px;
+    background: var(--v2-primary);
+    color: var(--v2-on-primary);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .v2-action-chip.tonal {
+    background: var(--v2-tonal);
+    color: var(--v2-on-tonal);
+  }
+  .v2-action-chip.ghost {
+    flex: 0 0 auto;
+    background: var(--v2-surface);
+    color: var(--v2-muted);
+  }
+
+  /* Bottom Thumb-Zone Action Dock */
+  .v2-bottom-dock {
+    padding: 10px 16px 8px;
+    background: var(--v2-bg);
+    border-top: 1px solid var(--v2-outline);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .v2-dock-primary {
+    flex: 1;
+    min-height: 52px;
+    border-radius: 26px;
+    background: var(--v2-primary);
+    color: var(--v2-on-primary);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .v2-dock-secondary {
+    min-height: 52px;
+    padding: 0 16px;
+    border-radius: 26px;
+    background: var(--v2-tonal);
+    color: var(--v2-on-tonal);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  /* ==========================================================================
+     VARIANT 03: TOPOLOGY (OLED Spatial Network Graph + Radial Arc Console)
+     Layout: Live Interactive SVG Constellation + Bottom Telemetry Console
+     ========================================================================== */
+  .theme-topology {
+    --v3-void: #070a10;
+    --v3-panel: #101622;
+    --v3-panel-2: #172032;
+    --v3-border: rgba(148, 163, 184, 0.14);
+    --v3-ink: #f1f5f9;
+    --v3-muted: #94a3b8;
+    --v3-cyan: #38bdf8;
+    --v3-indigo: #818cf8;
+    --v3-amber: #f59e0b;
+    --v3-coral: #fb7185;
+    background: var(--v3-void);
+    color: var(--v3-ink);
+  }
+
+  .v3-topbar {
+    padding: 6px 16px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--v3-border);
+  }
+
+  .v3-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .v3-brand-name {
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .v3-wan-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: var(--v3-cyan);
+  }
+  .v3-wan-pill.gated {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: var(--v3-amber);
+  }
+
+  .v3-top-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--v3-panel);
+    border: 1px solid var(--v3-border);
+    color: var(--v3-muted);
+    display: grid;
+    place-items: center;
+  }
+  .v3-top-btn:hover { color: #fff; border-color: rgba(255,255,255,0.28); }
+
+  /* Spatial Orbital Canvas */
+  .v3-map-stage {
+    position: relative;
+    height: 332px;
+    flex-shrink: 0;
+    background:
+      radial-gradient(circle at 50% 54%, rgba(56, 189, 248, 0.08), transparent 62%);
+    overflow: hidden;
+  }
+  .v3-map-stage.paused-stage {
+    background:
+      radial-gradient(circle at 50% 54%, rgba(245, 158, 11, 0.1), transparent 62%);
+  }
+
+  .v3-svg-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .v3-flow-line {
+    stroke-dasharray: 4 4;
+    animation: dashFlow 1.4s linear infinite;
+  }
+
+  .v3-node-overlay {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    z-index: 5;
+  }
+
+  .v3-node-bubble {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--v3-panel);
+    border: 1.5px solid rgba(148, 163, 184, 0.32);
+    color: var(--v3-ink);
+    display: grid;
+    place-items: center;
+    transition: all 0.18s ease;
+    position: relative;
+  }
+
+  .v3-node-overlay.selected .v3-node-bubble {
+    border-color: var(--v3-cyan);
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2);
+    background: var(--v3-panel-2);
+  }
+
+  .v3-node-overlay.paused .v3-node-bubble {
+    border-color: var(--v3-amber);
+    background: rgba(245, 158, 11, 0.18);
+    color: #fde68a;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+  }
+
+  .v3-hub-bubble {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #131c2e;
+    border: 2px solid var(--v3-cyan);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.18);
+  }
+  .v3-hub-bubble.paused {
+    border-color: var(--v3-amber);
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.25);
+  }
+
+  .v3-node-caption {
+    font-size: 10px;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: rgba(7, 10, 16, 0.82);
+    padding: 1px 6px;
+    border-radius: 999px;
+    max-width: 92px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Horizontal Node Selector Strip */
+  .v3-pill-strip {
+    display: flex;
+    gap: 6px;
+    padding: 0 14px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .v3-pill-strip::-webkit-scrollbar { display: none; }
+
+  .v3-target-chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--v3-panel);
+    border: 1px solid var(--v3-border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--v3-muted);
+    white-space: nowrap;
+  }
+  .v3-target-chip.selected {
+    background: rgba(56, 189, 248, 0.15);
+    border-color: var(--v3-cyan);
+    color: #fff;
+  }
+
+  /* Bottom Telemetry & Arc Scrubber Console */
+  .v3-console {
+    flex: 1;
+    min-height: 0;
+    background: var(--v3-panel);
+    border-top: 1px solid var(--v3-border);
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+    padding: 14px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+  }
+
+  .v3-console-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .v3-console-tabs {
+    display: inline-flex;
+    background: var(--v3-void);
+    border: 1px solid var(--v3-border);
+    border-radius: 9px;
+    padding: 2px;
+  }
+
+  .v3-tab-btn {
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--v3-muted);
+  }
+  .v3-tab-btn.active {
+    background: var(--v3-panel-2);
+    color: #fff;
+  }
+
+  /* Interactive Arc Dial Row */
+  .v3-dial-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 8px 0;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: var(--v3-void);
+    border: 1px solid var(--v3-border);
+  }
+
+  .v3-scrubber-slider {
+    width: 100%;
+    accent-color: #38bdf8;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.2);
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  .v3-arc-presets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    flex: 1;
+  }
+
+  .v3-arc-btn {
+    padding: 8px 4px;
+    border-radius: 9px;
+    background: var(--v3-panel);
+    border: 1px solid var(--v3-border);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--v3-muted);
+    text-align: center;
+  }
+  .v3-arc-btn.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--v3-cyan);
+    color: #fff;
+  }
+
+  .v3-gate-cta {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 13px;
+    background: var(--v3-cyan);
+    color: #06121d;
+    font-weight: 800;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .v3-gate-cta.amber {
+    background: var(--v3-amber);
+    color: #1c1002;
+  }
+
+  /* ==========================================================================
+     SHARED BANNERS, SETTINGS SCREEN & MODALS INSIDE PHONE
+     ========================================================================== */
+  .status-banner {
+    margin: 8px 14px 2px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .banner-conflict {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: inherit;
+  }
+
+  .banner-error {
+    background: rgba(220, 38, 38, 0.14);
+    border: 1px solid rgba(220, 38, 38, 0.38);
+    color: inherit;
+  }
+
+  .spinner-sm {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    animation: spin 0.75s linear infinite;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Settings Full-Screen Subview */
+  .settings-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 6px 16px 20px;
+    gap: 14px;
+  }
+
+  .settings-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0 8px;
+  }
+
+  .settings-group {
+    border-radius: 16px;
+    padding: 14px;
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    background: rgba(128, 128, 128, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .settings-group h4 {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.7;
+  }
+
+  .field-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .field-input {
+    min-height: 40px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    background: rgba(128, 128, 128, 0.08);
+    font-size: 13px;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+  }
+
+  .switch-pill {
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    background: rgba(128, 128, 128, 0.35);
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    transition: all 0.16s ease;
+    flex-shrink: 0;
+  }
+  .switch-pill.on {
+    background: #16a34a;
+    justify-content: flex-end;
+  }
+  .switch-knob {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  /* ==========================================================================
+     RIGHT COLUMN: LIVE ANDROID HOME-SCREEN WIDGET LAB
+     ========================================================================== */
+  .widget-lab-card {
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .widget-lab-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .widget-lab-head h2 {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .widget-lab-head p {
+    font-size: 12px;
+    color: var(--studio-muted);
+    margin-top: 2px;
+  }
+
+  .launcher-wallpaper {
+    border-radius: 16px;
+    padding: 22px;
+    background:
+      radial-gradient(circle at 18% 20%, rgba(255,255,255,0.06), transparent 45%),
+      linear-gradient(145deg, #181c24 0%, #0f1117 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    align-items: flex-start;
+  }
+
+  .widget-specimen {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .widget-size-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--studio-muted);
+  }
+
+  /* Exact DP-Proportional Widget Containers */
+  .w-box {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+    transition: all 0.25s ease;
+  }
+
+  .w-140x140 { width: 152px; height: 152px; padding: 12px; }
+  .w-156x188 { width: 172px; height: 204px; padding: 13px; }
+  .w-260x190 { width: 292px; height: 204px; padding: 15px; }
+
+  /* Widget Variant Styles */
+  .w-v1 {
+    background: #efede7;
+    color: #16171a;
+    border-radius: 20px;
+    border: 1px solid #d1cec4;
+  }
+  .w-v1.w-paused {
+    background: #18191c;
+    color: #f5f4f0;
+    border-color: #34363d;
+  }
+
+  .w-v2 {
+    background: #e4ede3;
+    color: #15261b;
+    border-radius: 26px;
+  }
+  .w-v2.w-paused {
+    background: #f7d6c6;
+    color: #2c160e;
+  }
+
+  .w-v3 {
+    background: #101622;
+    color: #f1f5f9;
+    border-radius: 22px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .w-v3.w-paused {
+    border-color: rgba(245, 158, 11, 0.5);
+    background: #171510;
+  }
+
+  .w-btn {
+    min-height: 44px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: opacity 0.15s ease, transform 0.08s ease;
+  }
+  .w-btn:active { transform: scale(0.98); }
+
+  /* Blueprint View */
+  .blueprint-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 1024px) {
+    .blueprint-wrap { grid-template-columns: 1fr; }
+  }
+
+  .bp-card {
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    border-radius: 18px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .bp-card h3 { font-size: 18px; font-weight: 800; }
+  .bp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #d1d5db;
+  }
+  .bp-code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: #0b0c10;
+    border: 1px solid var(--studio-border);
+    border-radius: 10px;
+    padding: 12px;
+    color: #93c5fd;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==========================================================================
+     STUDIO HEADER
+     ========================================================================== -->
+<header class="studio-header">
+  <div class="studio-header-inner">
+    <div class="studio-brand">
+      <div class="studio-logo-mark">NP</div>
+      <div class="studio-title-group">
+        <h1>
+          <span>NetPause UI/UX Studio</span>
+          <span class="studio-badge">HG8245X6 · Android Compose</span>
+        </h1>
+        <p>3 Distinct Architectural Paradigms · Live State Engine · Bilingual EN / العربية RTL · Responsive Widgets</p>
+      </div>
+    </div>
+
+    <div class="studio-controls">
+      <!-- Variant Selector -->
+      <div class="seg-group" id="variantSwitcher" role="tablist" aria-label="Design Variant">
+        <button class="seg-btn active" data-variant="chronograph">
+          <span class="seg-dot" style="background:#e04324"></span>
+          01 · Chronograph
+        </button>
+        <button class="seg-btn" data-variant="canopy">
+          <span class="seg-dot" style="background:#2e7d52"></span>
+          02 · Canopy (M3E)
+        </button>
+        <button class="seg-btn" data-variant="topology">
+          <span class="seg-dot" style="background:#38bdf8"></span>
+          03 · Topology
+        </button>
+      </div>
+
+      <!-- View Mode -->
+      <div class="seg-group" id="viewModeSwitcher" aria-label="Workspace View">
+        <button class="seg-btn active" data-view="studio">Phone + Widgets</button>
+        <button class="seg-btn" data-view="compare">Compare All 3</button>
+        <button class="seg-btn" data-view="blueprint">Compose Spec</button>
+      </div>
+
+      <!-- Language / RTL Switcher -->
+      <div class="seg-group" id="langSwitcher" aria-label="Language Direction">
+        <button class="seg-btn active" data-lang="en">EN · LTR</button>
+        <button class="seg-btn" data-lang="ar">العربية · RTL</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ==========================================================================
+     SCENARIO QUICK-JUMP BAR
+     ========================================================================== -->
+<nav class="scenario-bar" aria-label="Interactive State Presets">
+  <div class="scenario-bar-inner" id="scenarioBar">
+    <span class="scenario-label">Quick State:</span>
+    <button class="scenario-chip active" data-scenario="idle">Idle · Online (6)</button>
+    <button class="scenario-chip" data-scenario="verifying">Verifying Readback…</button>
+    <button class="scenario-chip" data-scenario="timed_all">Timed · All Devices (20m)</button>
+    <button class="scenario-chip" data-scenario="timed_tv">Timed · Living Room TV (10m)</button>
+    <button class="scenario-chip" data-scenario="indef_self">Indefinite · This Phone</button>
+    <button class="scenario-chip" data-scenario="replace_modal">Replace Active Pause</button>
+    <button class="scenario-chip" data-scenario="conflict">Multi-Phone Stale Refresh</button>
+    <button class="scenario-chip" data-scenario="settings_auth">Router Setup &amp; Lockout Guard</button>
+  </div>
+</nav>
+
+<!-- ==========================================================================
+     MAIN DYNAMIC STAGE
+     ========================================================================== -->
+<main class="studio-main" id="studioRoot"></main>
+
+<script>
+/* ============================================================================
+   BILINGUAL DICTIONARY (EN + ARABIC RTL — Brand 'NetPause' always English)
+   ============================================================================ */
+const I18N = {
+  en: {
+    brand: 'NetPause',
+    allDevices: 'All devices',
+    allHousehold: 'Entire household',
+    thisPhone: 'This phone',
+    onlineCount: (n) => `${n} online`,
+    checkedJustNow: 'Checked just now',
+    checkedAgo: (m) => `Checked ${m}m ago`,
+    refresh: 'Refresh',
+    settings: 'Settings',
+    back: 'Back',
+    internetOpen: 'Household internet is open',
+    internetOpenSub: (n) => `${n} devices active on HG8245X6`,
+    pausedAllTitle: 'All devices paused',
+    pausedDeviceTitle: (name) => `${name} paused`,
+    untilResumed: 'Until resumed',
+    indefiniteSub: 'Blocked on router until manually resumed',
+    restoresAt: (clock) => `Router restores at ${clock}`,
+    restoresSub: (clock) => `Schedule restores access at ${clock}, even if phone leaves Wi-Fi`,
+    verifyingTitle: 'Verifying on router…',
+    verifyingSub: 'Writing parental schedule & confirming readback',
+    engagePause: 'Pause Internet',
+    pauseAllNow: 'Pause All',
+    resumeNow: 'Resume Internet',
+    resumeShort: 'Resume',
+    replacePause: 'Replace Active Pause',
+    replaceShort: 'Replace pause',
+    customMin: 'Custom',
+    minutesShort: (m) => `${m}m`,
+    minutesFull: (m) => `${m} min`,
+    holdIndef: '∞ Hold',
+    indefLabel: 'Until resumed',
+    connectedHeader: 'Connected on Wi-Fi & LAN',
+    armedTarget: 'Target',
+    durationLabel: 'Duration (minutes)',
+    selfPauseWarn: 'Heads up: On HG8245X6, pausing this phone may drop its local Wi-Fi IP until expiry or resume from another phone.',
+    midnightWarn: 'Must finish before 23:59 router time today, or choose Until resumed.',
+    replaceTitle: 'Replace current pause?',
+    replaceDesc: 'NetPause keeps one active rule at a time. Switching targets retires the current timer after router readback.',
+    releasingLabel: 'Restores immediately',
+    engagingLabel: 'New pause target',
+    cancel: 'Cancel',
+    confirmReplace: 'Confirm & Replace',
+    renameTitle: 'Local device name',
+    renameNote: 'Saved on this phone only. Does not modify hostname on the router or other phones.',
+    routerHostname: 'Router hostname',
+    customNamePlaceholder: 'Enter custom name…',
+    resetRouterName: 'Use router name',
+    saveName: 'Save name',
+    conflictBanner: 'Updated on refresh: Another phone resumed the previous pause.',
+    authErrorBanner: 'Login rejected (1/3). Auto-retry stopped to prevent HG8245X6 3-attempt lockout.',
+    dismiss: 'Dismiss',
+    routerSection: 'Router Connection (Local Wi-Fi)',
+    routerAddress: 'Router IPv4 address',
+    username: 'Admin username',
+    password: 'Admin password',
+    rememberCreds: 'Remember securely on this phone',
+    rememberSub: 'Android Keystore AES-GCM · Required for home-screen widget',
+    prefsSection: 'Preferences & Home Widget',
+    appLanguage: 'App language',
+    followPhone: 'Follow phone',
+    widgetDefault: 'Widget timed pause default',
+    saveConnect: 'Verify & Save',
+    tabGate: 'Pause Gate',
+    tabIdentity: 'Device Info',
+    wanOpen: 'WAN OPEN',
+    wanGated: 'WAN GATED',
+    nodeGated: '1 NODE GATED',
+    localWifiOk: 'Local Wi-Fi · 192.168.1.1',
+    tapToPause: 'Tap to configure',
+    activeNow: 'Paused',
+    onlineState: 'Online',
+    customPromptTitle: 'Set pause minutes',
+    applyDuration: 'Pause now',
+    widgetIdleSub: 'All household devices',
+    widgetSetupNeeded: 'Router setup required',
+    widgetOpenApp: 'Open NetPause',
+    widgetStaleState: 'State changed · Refresh',
+    swapVerb: 'Swap'
+  },
+  ar: {
+    brand: 'NetPause',
+    allDevices: 'كل الأجهزة',
+    allHousehold: 'جميع أجهزة المنزل',
+    thisPhone: 'هذا الهاتف',
+    onlineCount: (n) => `${n} متصلة`,
+    checkedJustNow: 'تم التحقق الآن',
+    checkedAgo: (m) => `تحقق منذ ${m} د`,
+    refresh: 'تحديث',
+    settings: 'الإعدادات',
+    back: 'رجوع',
+    internetOpen: 'إنترنت المنزل متاح',
+    internetOpenSub: (n) => `${n} أجهزة متصلة عبر HG8245X6`,
+    pausedAllTitle: 'تم إيقاف كل الأجهزة',
+    pausedDeviceTitle: (name) => `تم إيقاف ${name}`,
+    untilResumed: 'حتى الاستئناف',
+    indefiniteSub: 'متوقف عبر الراوتر حتى تستأنفه يدوياً',
+    restoresAt: (clock) => `يعود تلقائياً ${clock}`,
+    restoresSub: (clock) => `يعيد الراوتر الإنترنت عند ${clock} حتى لو غادر الهاتف الشبكة`,
+    verifyingTitle: 'جارٍ التأكيد من الراوتر…',
+    verifyingSub: 'كتابة الجدول الزمني والتحقق من قراءة الحالة',
+    engagePause: 'إيقاف الإنترنت',
+    pauseAllNow: 'إيقاف الكل',
+    resumeNow: 'استئناف الإنترنت',
+    resumeShort: 'استئناف',
+    replacePause: 'استبدال الإيقاف الحالي',
+    replaceShort: 'استبدال الإيقاف',
+    customMin: 'مخصص',
+    minutesShort: (m) => `${m} د`,
+    minutesFull: (m) => `${m} دقيقة`,
+    holdIndef: '∞ مفتوح',
+    indefLabel: 'حتى الاستئناف',
+    connectedHeader: 'الأجهزة المتصلة بالشبكة',
+    armedTarget: 'الهدف المحدد',
+    durationLabel: 'المدة (بالدقائق)',
+    selfPauseWarn: 'تنبيه: في راوتر HG8245X6 قد يفقد هذا الهاتف عنوان Wi-Fi المحلي أثناء الإيقاف حتى انتهاء المؤقت أو الاستئناف من هاتف آخر.',
+    midnightWarn: 'يجب أن ينتهي قبل 23:59 بتوقيت الراوتر اليوم، أو اختر حتى الاستئناف.',
+    replaceTitle: 'استبدال الإيقاف النشط؟',
+    replaceDesc: 'يدعم NetPause إيقافاً واحداً في كل مرة. سيتم إلغاء المؤقت السابق فور تأكيد الراوتر.',
+    releasingLabel: 'يستعيد الإنترنت فوراً',
+    engagingLabel: 'الإيقاف الجديد',
+    cancel: 'إلغاء',
+    confirmReplace: 'تأكيد الاستبدال',
+    renameTitle: 'الاسم المحلي للجهاز',
+    renameNote: 'يُحفظ على هذا الهاتف فقط ولا يغيّر اسم الجهاز داخل الراوتر.',
+    routerHostname: 'اسم الجهاز بالراوتر',
+    customNamePlaceholder: 'أدخل اسماً مخصصاً…',
+    resetRouterName: 'استخدام اسم الراوتر',
+    saveName: 'حفظ الاسم',
+    conflictBanner: 'تحديث من الراوتر: قام هاتف آخر باستئناف الإيقاف السابق.',
+    authErrorBanner: 'فشل الدخول (1/3). توقفت الإعادة التلقائية لتجنب قفل الراوتر بعد 3 محاولات.',
+    dismiss: 'إخفاء',
+    routerSection: 'اتصال الراوتر (شبكة Wi-Fi المحلية)',
+    routerAddress: 'عنوان IPv4 للراوتر',
+    username: 'اسم المستخدم',
+    password: 'كلمة المرور',
+    rememberCreds: 'حفظ آمن على هذا الهاتف',
+    rememberSub: 'تشفير Android Keystore · مطلوب لعمل ودجت الشاشة الرئيسية',
+    prefsSection: 'التفضيلات وودجت الشاشة',
+    appLanguage: 'لغة التطبيق',
+    followPhone: 'لغة الهاتف',
+    widgetDefault: 'المدة الافتراضية للودجت',
+    saveConnect: 'تحقق وحفظ',
+    tabGate: 'تحكم الإيقاف',
+    tabIdentity: 'بيانات الجهاز',
+    wanOpen: 'الإنترنت متاح',
+    wanGated: 'الكل متوقف',
+    nodeGated: 'جهاز واحد متوقف',
+    localWifiOk: 'اتصال محلي · 192.168.1.1',
+    tapToPause: 'اضغط للتحكم',
+    activeNow: 'متوقف',
+    onlineState: 'متصل',
+    customPromptTitle: 'تحديد دقائق الإيقاف',
+    applyDuration: 'بدء الإيقاف',
+    widgetIdleSub: 'جميع أجهزة المنزل',
+    widgetSetupNeeded: 'يلزم إعداد الراوتر',
+    widgetOpenApp: 'فتح NetPause',
+    widgetStaleState: 'تغيرت الحالة · تحديث',
+    swapVerb: 'تبديل'
+  }
+};
+
+/* ============================================================================
+   VARIANT DESIGN METADATA (For Brief & Compose Spec)
+   ============================================================================ */
+const VARIANT_META = {
+  chronograph: {
+    number: 'VARIANT 01',
+    name: 'Chronograph',
+    tagline: 'Tactile Hardware Instrument & 2-Column Patch Matrix',
+    summary: 'Inspired by Dieter Rams Braun timers and Teenage Engineering hardware. Replaces scrolling card soup with a fixed top Chronograph Deck (horizontal detent minute ruler + split-flap readout) paired with a dense 2-column hardware keycap grid so all 6 household devices fit above the fold.',
+    swatches: [
+      { hex: '#EFEDE7', label: 'Chalk Chassis' },
+      { hex: '#16171A', label: 'OLED Well' },
+      { hex: '#E04324', label: 'Signal Vermilion' },
+      { hex: '#15803D', label: 'Link Emerald' }
+    ],
+    pillars: [
+      { title: 'Split-Chassis Layout', body: 'Fixed recessed timer instrument on top; zero-scroll 2-column tactile device rack below.' },
+      { title: 'Detent Minute Ruler', body: '1-tap mechanical detents (10 · 15 · 20 · 30 · ∞) with live router schedule deadline preview.' },
+      { title: 'Explicit Readback LED', body: 'Hardware status LED pulses Amber during router POST + readback before locking Vermilion.' }
+    ],
+    composeSpec: `// Variant 01 Compose Topology
+Scaffold(topBar = { TelemetryTopBar() }) { padding ->
+  Column(Modifier.padding(padding)) {
+    ChronographInstrumentDeck( // Fixed 40% height
+      armedTarget = uiState.selectedTarget,
+      activePause = uiState.confirmedPause,
+      detents = listOf(10, 15, 20, 30, null),
+      onEngage = viewModel::requestPause
+    )
+    LazyVerticalGrid(columns = GridCells.Fixed(2)) {
+      items(uiState.onlineDevices, key = { it.mac }) { dev ->
+        HardwareKeycapTile(dev, onArm = { ... }, onRename = { ... })
+      }
+    }
+  }
+}`
+  },
+  canopy: {
+    number: 'VARIANT 02',
+    name: 'Canopy (M3 Expressive)',
+    tagline: 'Thumb-Zone One-Handed Flow & Mood-Shifting Tonal Surfaces',
+    summary: 'Pure Android 16 Material 3 Expressive ergonomics built for busy family routines. Interactive controls live in the bottom thumb arc: an atmospheric top stage shifts warmly from Sage (Open) to Terracotta (Paused), paired with an M3 grouped list that expands quick-pause chips inline.',
+    swatches: [
+      { hex: '#F2F6F1', label: 'Mist Sage' },
+      { hex: '#1F5C3A', label: 'Canopy Pine' },
+      { hex: '#FCF3EE', label: 'Warm Clay' },
+      { hex: '#B8431E', label: 'Terracotta Pause' }
+    ],
+    pillars: [
+      { title: 'Bottom-Docked Primary Action', body: 'Pause All (20m / ∞) and Resume sit right at the bottom thumb zone—no top-corner stretching.' },
+      { title: 'M3E Segmented List + Inline Chips', body: '24dp outer / 6dp inner grouped cards expand 10m · 20m · ∞ chips in-place on tap.' },
+      { title: 'Whole-Surface State Mood', body: 'Color role tokens shift the entire screen surface when a pause is confirmed on the router.' }
+    ],
+    composeSpec: `// Variant 02 Compose Topology (M3 Expressive)
+val scheme = if (uiState.isPaused) TerracottaScheme else CanopySageScheme
+MaterialTheme(colorScheme = scheme) {
+  Scaffold(
+    topBar = { CalmHeaderBar(onOpenSettings) },
+    bottomBar = { ThumbZonePauseDock(uiState, onPauseAll, onResume) }
+  ) { padding ->
+    LazyColumn(Modifier.padding(padding)) {
+      item { AtmosphericStatusHero(uiState.confirmedPause) }
+      itemsIndexed(uiState.devices) { idx, dev ->
+        ExpressiveGroupedRow( // 24.dp outer, 6.dp inner corners
+          device = dev,
+          expanded = expandedMac == dev.mac,
+          onQuickPause = viewModel::requestPause
+        )
+      }
+    }
+  }
+}`
+  },
+  topology: {
+    number: 'VARIANT 03',
+    name: 'Topology',
+    tagline: 'OLED Spatial Network Constellation & Radial Gate Console',
+    summary: 'Visualizes what NetPause actually does on the network: local Wi-Fi links stay tethered to the HG8245X6 hub while the WAN Internet gate closes for either the whole router or one specific orbiting node. Paired with a bottom telemetry console featuring duration presets & inline alias editing.',
+    swatches: [
+      { hex: '#070A10', label: 'OLED Carbon' },
+      { hex: '#101622', label: 'Slate Deck' },
+      { hex: '#38BDF8', label: 'WAN Cyan' },
+      { hex: '#F59E0B', label: 'Gate Amber' }
+    ],
+    pillars: [
+      { title: 'Visual Protocol Honesty', body: 'Shows WAN blocked while local LAN tether stays alive—demystifying router-side schedules.' },
+      { title: 'Orbital Node Selection', body: 'Tap central HG8245X6 hub for All Devices or any orbiting device node to inspect & gate.' },
+      { title: 'Dual-Tab Bottom Console', body: 'Switch seamlessly between Pause Gate and Local Alias / MAC telemetry without modals.' }
+    ],
+    composeSpec: `// Variant 03 Compose Topology
+Column(Modifier.fillMaxSize().background(OledVoid)) {
+  TopologyHeader(wanStatus = uiState.wanGateState)
+  SpatialNetworkCanvas( // Custom Compose Canvas + animated pathEffect
+    hub = uiState.routerInfo,
+    nodes = uiState.onlineDevices,
+    activePause = uiState.confirmedPause,
+    selectedTarget = uiState.focusedNode
+  )
+  DockedTelemetryConsole( // Rounded 24.dp top sheet
+    target = uiState.focusedNode,
+    tab = consoleTab, // GateControl | IdentityAlias
+    onTriggerGate = viewModel::requestPause
+  )
+}`
+  }
+};
+
+/* ============================================================================
+   LIVE APPLICATION STATE (Synthetic Safe MACs & Private IPs Only)
+   ============================================================================ */
+const state = {
+  variant: 'chronograph',
+  viewMode: 'studio', // 'studio' | 'compare' | 'blueprint'
+  lang: 'en',         // 'en' | 'ar'
+  langPref: 'system',
+  activeScenario: 'idle',
+  screen: 'main',     // 'main' | 'settings'
+  router: {
+    ip: '192.168.1.1',
+    username: 'admin',
+    passwordMask: '••••••••••',
+    remember: true,
+    model: 'HG8245X6',
+    widgetDefaultMin: 15,
+    checkedMinAgo: 0
+  },
+  banner: null, // null | 'conflict' | 'auth_error'
+  verifying: false,
+  activePause: null, // { target: 'all' | deviceId, mode: 'timed' | 'indefinite', durationMin: 20, remainingSec: 1200 }
+  selectedTarget: 'all', // 'all' | deviceId
+  draftMode: 'timed',    // 'timed' | 'indefinite'
+  draftMin: 20,
+  expandedV2Id: 'dev-tv',
+  v3ConsoleTab: 'gate',  // 'gate' | 'info'
+  modal: null,           // null | { type: 'replace', target, mode, min } | { type: 'rename', deviceId } | { type: 'customMin', target }
+  devices: [
+    {
+      id: 'dev-phone',
+      isSelf: true,
+      routerName: 'Galaxy-A16',
+      customName: 'My Galaxy A16',
+      customNameAr: 'هاتفي Galaxy A16',
+      ip: '192.168.1.12',
+      mac: '02:00:00:16:A4:01',
+      band: '5GHz',
+      kind: 'phone'
+    },
+    {
+      id: 'dev-tv',
+      isSelf: false,
+      routerName: 'BRAVIA-4K-UR3',
+      customName: 'Living Room TV',
+      customNameAr: 'تلفاز الصالة',
+      ip: '192.168.1.20',
+      mac: '02:00:00:48:B2:09',
+      band: 'LAN',
+      kind: 'tv'
+    },
+    {
+      id: 'dev-ps5',
+      isSelf: false,
+      routerName: 'PS5-Console',
+      customName: 'PlayStation 5',
+      customNameAr: 'بلايستيشن 5',
+      ip: '192.168.1.24',
+      mac: '02:00:00:9C:11:3E',
+      band: '5GHz',
+      kind: 'console'
+    },
+    {
+      id: 'dev-ipad',
+      isSelf: false,
+      routerName: 'iPad-Air-5',
+      customName: 'Kids Tablet',
+      customNameAr: 'جهاز الأطفال اللوحي',
+      ip: '192.168.1.31',
+      mac: '02:00:00:5D:70:44',
+      band: '5GHz',
+      kind: 'tablet'
+    },
+    {
+      id: 'dev-laptop',
+      isSelf: false,
+      routerName: 'ThinkPad-X1',
+      customName: '',
+      customNameAr: '',
+      ip: '192.168.1.18',
+      mac: '02:00:00:7E:32:15',
+      band: '5GHz',
+      kind: 'laptop'
+    },
+    {
+      id: 'dev-hub',
+      isSelf: false,
+      routerName: 'Nest-Hub-Kitchen',
+      customName: 'Kitchen Display',
+      customNameAr: 'شاشة المطبخ',
+      ip: '192.168.1.42',
+      mac: '02:00:00:3A:90:88',
+      band: '2.4G',
+      kind: 'iot'
+    }
+  ]
+};
+
+/* ============================================================================
+   HELPERS & SVG ICONS
+   ============================================================================ */
+function t() { return I18N[state.lang]; }
+
+function esc(str) {
+  return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function getDevice(id) {
+  return state.devices.find((d) => d.id === id);
+}
+
+function getDeviceDisplayName(dev) {
+  if (!dev) return t().allDevices;
+  if (state.lang === 'ar' && dev.customNameAr) return dev.customNameAr;
+  if (dev.customName) return dev.customName;
+  return dev.routerName;
+}
+
+function getTargetLabel(target) {
+  if (target === 'all') return t().allDevices;
+  const d = getDevice(target);
+  return d ? getDeviceDisplayName(d) : t().allDevices;
+}
+
+function formatMMSS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const mm = Math.floor(s / 60);
+  const ss = s % 60;
+  return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+}
+
+// Simulated Router Clock (19:05 baseline so deadlines look crisp & realistic)
+function getRouterBaseMinutes() {
+  return 19 * 60 + 5; // 19:05 router clock
+}
+
+function formatClockFromMinutes(totalMin) {
+  const wrapped = ((totalMin % 1440) + 1440) % 1440;
+  const hh = Math.floor(wrapped / 60);
+  const mm = wrapped % 60;
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+// Upward minute rounding per router schedule requirement
+function getDeadlineClock(durationMin) {
+  const base = getRouterBaseMinutes();
+  const roundedUp = base + Math.ceil(durationMin);
+  return formatClockFromMinutes(roundedUp);
+}
+
+function crossesMidnight(durationMin) {
+  return (getRouterBaseMinutes() + Math.ceil(durationMin)) >= (23 * 60 + 59);
+}
+
+function isTargetCurrentlyPaused(targetId) {
+  if (!state.activePause) return false;
+  if (state.activePause.target === 'all') return true;
+  return state.activePause.target === targetId;
+}
+
+function iconSvg(name, size = 18) {
+  const paths = {
+    refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+    play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    back: state.lang === 'ar'
+      ? '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+      : '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+    phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/>',
+    tv: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    console: '<rect x="2" y="7" width="20" height="10" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>',
+    tablet: '<rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M12 18h.01"/>',
+    laptop: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>',
+    iot: '<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/>',
+    router: '<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 13V7M17 13V5M7 16.5h.01M11 16.5h.01"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"/>',
+    swap: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>'
+  };
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+}
+
+/* ============================================================================
+   INTERACTIVE STATE MUTATIONS & ROUTER READBACK SIMULATION
+   ============================================================================ */
+let verifyTimer = null;
+
+function commitPauseWithReadback(target, mode, durationMin) {
+  if (mode === 'timed' && crossesMidnight(durationMin)) return;
+  clearTimeout(verifyTimer);
+  state.modal = null;
+  state.banner = null;
+  state.verifying = true;
+  state.activeScenario = '';
+  render();
+
+  verifyTimer = setTimeout(() => {
+    state.verifying = false;
+    state.router.checkedMinAgo = 0;
+    state.activePause = {
+      target,
+      mode,
+      durationMin: mode === 'timed' ? durationMin : 0,
+      remainingSec: mode === 'timed' ? durationMin * 60 : 0
+    };
+    state.selectedTarget = target;
+    render();
+  }, 620);
+}
+
+function requestPause(target, mode, durationMin) {
+  // Enforce single-active-pause rule: offer explicit Replacement if another pause is active!
+  if (state.activePause) {
+    state.modal = {
+      type: 'replace',
+      target,
+      mode,
+      min: durationMin || 20
+    };
+    render();
+    return;
+  }
+  commitPauseWithReadback(target, mode, durationMin || 20);
+}
+
+function requestResume() {
+  clearTimeout(verifyTimer);
+  state.verifying = true;
+  state.modal = null;
+  state.activeScenario = '';
+  render();
+
+  verifyTimer = setTimeout(() => {
+    state.verifying = false;
+    state.activePause = null;
+    state.router.checkedMinAgo = 0;
+    render();
+  }, 480);
+}
+
+function triggerRefresh() {
+  clearTimeout(verifyTimer);
+  state.verifying = true;
+  render();
+  verifyTimer = setTimeout(() => {
+    state.verifying = false;
+    state.router.checkedMinAgo = 0;
+    render();
+  }, 380);
+}
+
+function applyScenario(key) {
+  clearTimeout(verifyTimer);
+  state.activeScenario = key;
+  state.screen = 'main';
+  state.modal = null;
+  state.banner = null;
+  state.verifying = false;
+
+  switch (key) {
+    case 'idle':
+      state.activePause = null;
+      state.selectedTarget = 'all';
+      state.draftMode = 'timed';
+      state.draftMin = 20;
+      break;
+    case 'verifying':
+      state.activePause = null;
+      state.verifying = true;
+      break;
+    case 'timed_all':
+      state.activePause = { target: 'all', mode: 'timed', durationMin: 20, remainingSec: 19 * 60 + 42 };
+      state.selectedTarget = 'all';
+      break;
+    case 'timed_tv':
+      state.activePause = { target: 'dev-tv', mode: 'timed', durationMin: 10, remainingSec: 9 * 60 + 18 };
+      state.selectedTarget = 'dev-tv';
+      state.expandedV2Id = 'dev-tv';
+      break;
+    case 'indef_self':
+      state.activePause = { target: 'dev-phone', mode: 'indefinite', durationMin: 0, remainingSec: 0 };
+      state.selectedTarget = 'dev-phone';
+      state.expandedV2Id = 'dev-phone';
+      break;
+    case 'replace_modal':
+      state.activePause = { target: 'dev-tv', mode: 'timed', durationMin: 20, remainingSec: 14 * 60 + 12 };
+      state.selectedTarget = 'dev-ps5';
+      state.modal = { type: 'replace', target: 'dev-ps5', mode: 'timed', min: 20 };
+      break;
+    case 'conflict':
+      state.activePause = null;
+      state.router.checkedMinAgo = 0;
+      state.banner = 'conflict';
+      break;
+    case 'settings_auth':
+      state.screen = 'settings';
+      state.banner = 'auth_error';
+      break;
+  }
+  render();
+}
+
+/* Live 1-Second Countdown Ticker */
+setInterval(() => {
+  if (state.activePause && state.activePause.mode === 'timed' && !state.verifying) {
+    if (state.activePause.remainingSec > 0) {
+      state.activePause.remainingSec -= 1;
+      updateLiveTimersInDOM();
+    } else {
+      state.activePause = null;
+      render();
+    }
+  }
+}, 1000);
+
+function updateLiveTimersInDOM() {
+  if (!state.activePause) return;
+  const formatted = formatMMSS(state.activePause.remainingSec);
+  document.querySelectorAll('[data-live-countdown]').forEach((el) => {
+    el.textContent = formatted;
+  });
+}
+
+/* ============================================================================
+   SHARED SUB-COMPONENTS (Banners, Settings View, Replace & Rename Sheets)
+   ============================================================================ */
+function renderBanners() {
+  const tr = t();
+  if (!state.banner) return '';
+  if (state.banner === 'conflict') {
+    return `
+      <div class="status-banner banner-conflict">
+        <span>${esc(tr.conflictBanner)}</span>
+        <button data-action="dismiss-banner" style="font-weight:700;text-decoration:underline;white-space:nowrap">${esc(tr.dismiss)}</button>
+      </div>`;
+  }
+  if (state.banner === 'auth_error') {
+    return `
+      <div class="status-banner banner-error">
+        <span>${esc(tr.authErrorBanner)}</span>
+        <button data-action="dismiss-banner" style="font-weight:700;text-decoration:underline;white-space:nowrap">${esc(tr.dismiss)}</button>
+      </div>`;
+  }
+  return '';
+}
+
+function renderSettingsScreen() {
+  const tr = t();
+  const presets = [10, 15, 20, 30];
+  return `
+    <div class="settings-view">
+      <div class="settings-header">
+        <button class="v2-circle-btn" style="width:36px;height:36px;background:rgba(128,128,128,0.14)" data-action="close-settings" aria-label="${esc(tr.back)}">
+          ${iconSvg('back', 18)}
+        </button>
+        <h2 style="font-size:18px;font-weight:800">${esc(tr.settings)}</h2>
+      </div>
+
+      ${renderBanners()}
+
+      <div class="settings-group">
+        <h4>${esc(tr.routerSection)}</h4>
+        <label class="field-label">
+          <span>${esc(tr.routerAddress)}</span>
+          <input class="field-input ltr-token" type="text" value="${esc(state.router.ip)}" data-input="router-ip" />
+        </label>
+        <label class="field-label">
+          <span>${esc(tr.username)}</span>
+          <input class="field-input ltr-token" type="text" value="${esc(state.router.username)}" data-input="router-user" />
+        </label>
+        <label class="field-label">
+          <span>${esc(tr.password)}</span>
+          <input class="field-input ltr-token" type="password" value="••••••••••" aria-label="${esc(tr.password)}" />
+        </label>
+        <div class="toggle-row">
+          <div>
+            <div style="font-weight:700">${esc(tr.rememberCreds)}</div>
+            <div style="font-size:11px;opacity:0.72;margin-top:2px">${esc(tr.rememberSub)}</div>
+          </div>
+          <button class="switch-pill ${state.router.remember ? 'on' : ''}" data-action="toggle-remember" role="switch" aria-checked="${state.router.remember}">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+        <button data-action="save-settings" style="min-height:42px;border-radius:10px;background:currentColor;font-weight:700;font-size:13px">
+          <span style="filter:invert(1)">${esc(tr.saveConnect)}</span>
+        </button>
+      </div>
+
+      <div class="settings-group">
+        <h4>${esc(tr.prefsSection)}</h4>
+        <div>
+          <div style="font-size:12px;font-weight:600;margin-bottom:6px">${esc(tr.appLanguage)}</div>
+          <div style="display:flex;gap:6px">
+            <button data-action="set-lang-pref" data-val="system" style="flex:1;min-height:36px;border-radius:8px;border:1px solid rgba(128,128,128,0.3);font-size:12px;font-weight:${state.langPref==='system'?'800':'500'};background:${state.langPref==='system'?'rgba(128,128,128,0.22)':'transparent'}">${esc(tr.followPhone)}</button>
+            <button data-action="set-lang-pref" data-val="en" style="flex:1;min-height:36px;border-radius:8px;border:1px solid rgba(128,128,128,0.3);font-size:12px;font-weight:${state.lang==='en'&&state.langPref==='en'?'800':'500'};background:${state.lang==='en'&&state.langPref==='en'?'rgba(128,128,128,0.22)':'transparent'}">English</button>
+            <button data-action="set-lang-pref" data-val="ar" style="flex:1;min-height:36px;border-radius:8px;border:1px solid rgba(128,128,128,0.3);font-size:12px;font-weight:${state.lang==='ar'&&state.langPref==='ar'?'800':'500'};background:${state.lang==='ar'&&state.langPref==='ar'?'rgba(128,128,128,0.22)':'transparent'}">العربية</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:600;margin-bottom:6px">${esc(tr.widgetDefault)}</div>
+          <div style="display:flex;gap:6px">
+            ${presets.map((m) => `
+              <button data-action="set-widget-default" data-min="${m}" style="flex:1;min-height:38px;border-radius:8px;border:1px solid rgba(128,128,128,0.3);font-size:12px;font-weight:700;background:${state.router.widgetDefaultMin === m ? 'rgba(128,128,128,0.28)' : 'transparent'}">
+                ${esc(tr.minutesShort(m))}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPhoneModal(variantKey) {
+  if (!state.modal) return '';
+  const tr = t();
+  const sheetBg = variantKey === 'topology' ? '#141c2b' : '#ffffff';
+  const sheetColor = variantKey === 'topology' ? '#f1f5f9' : '#18181b';
+  const accentBg = variantKey === 'chronograph' ? '#e04324' : variantKey === 'canopy' ? '#b8431e' : '#f59e0b';
+  const accentFg = variantKey === 'topology' ? '#181102' : '#ffffff';
+
+  if (state.modal.type === 'replace') {
+    const curTarget = state.activePause ? getTargetLabel(state.activePause.target) : '';
+    const nextTarget = getTargetLabel(state.modal.target);
+    const modes = [10, 20, 30, 'indef'];
+    return `
+      <div class="phone-scrim" data-action="close-modal-bg">
+        <div class="phone-sheet" style="background:${sheetBg};color:${sheetColor};border-top-left-radius:26px;border-top-right-radius:26px;padding:20px 18px 24px">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin-bottom:6px">
+            ${iconSvg('swap', 19)}
+            <span>${esc(tr.replaceTitle)}</span>
+          </div>
+          <p style="font-size:12px;opacity:0.75;line-height:1.45;margin-bottom:14px">${esc(tr.replaceDesc)}</p>
+
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+            <div style="padding:10px 12px;border-radius:12px;background:rgba(22,163,74,0.12);border:1px solid rgba(22,163,74,0.3)">
+              <div style="font-size:10.5px;font-weight:700;opacity:0.75">${esc(tr.releasingLabel)}</div>
+              <div style="font-size:14px;font-weight:700;margin-top:1px">${esc(curTarget)}</div>
+            </div>
+            <div style="padding:10px 12px;border-radius:12px;background:rgba(224,67,36,0.11);border:1px solid rgba(224,67,36,0.3)">
+              <div style="font-size:10.5px;font-weight:700;opacity:0.75">${esc(tr.engagingLabel)}</div>
+              <div style="font-size:14px;font-weight:700;margin-top:1px">${esc(nextTarget)}</div>
+            </div>
+          </div>
+
+          <div style="font-size:11.5px;font-weight:700;margin-bottom:6px">${esc(tr.durationLabel)}</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px">
+            ${modes.map((m) => {
+              const isIndef = m === 'indef';
+              const active = isIndef ? state.modal.mode === 'indefinite' : (state.modal.mode === 'timed' && state.modal.min === m);
+              return `
+                <button data-action="modal-pick-dur" data-val="${m}" style="min-height:38px;border-radius:9px;border:1px solid rgba(128,128,128,0.3);font-size:12px;font-weight:700;background:${active ? accentBg : 'transparent'};color:${active ? accentFg : 'inherit'}">
+                  ${esc(isIndef ? tr.holdIndef : tr.minutesShort(m))}
+                </button>`;
+            }).join('')}
+          </div>
+
+          <div style="display:flex;gap:8px">
+            <button data-action="close-modal" style="flex:1;min-height:46px;border-radius:12px;background:rgba(128,128,128,0.15);font-weight:700;font-size:13px">${esc(tr.cancel)}</button>
+            <button data-action="confirm-replace" style="flex:1.4;min-height:46px;border-radius:12px;background:${accentBg};color:${accentFg};font-weight:800;font-size:13px">${esc(tr.confirmReplace)}</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  if (state.modal.type === 'rename') {
+    const dev = getDevice(state.modal.deviceId);
+    if (!dev) return '';
+    const currentVal = state.lang === 'ar' ? (dev.customNameAr || dev.customName) : dev.customName;
+    return `
+      <div class="phone-scrim" data-action="close-modal-bg">
+        <div class="phone-sheet" style="background:${sheetBg};color:${sheetColor};border-top-left-radius:26px;border-top-right-radius:26px;padding:20px 18px 24px">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:4px">${esc(tr.renameTitle)}</h3>
+          <p style="font-size:11.5px;opacity:0.72;line-height:1.45;margin-bottom:12px">${esc(tr.renameNote)}</p>
+          <div style="font-size:11px;font-family:var(--font-mono);opacity:0.75;margin-bottom:10px">
+            ${esc(tr.routerHostname)}: <span class="ltr-token">${esc(dev.routerName)}</span> · <span class="ltr-token">${esc(dev.mac)}</span>
+          </div>
+          <input id="renameInputField" class="field-input" style="width:100%;margin-bottom:12px" type="text" value="${esc(currentVal)}" placeholder="${esc(tr.customNamePlaceholder)}" />
+          <div style="display:flex;gap:8px">
+            <button data-action="reset-device-name" data-id="${dev.id}" style="flex:1;min-height:44px;border-radius:11px;background:rgba(128,128,128,0.15);font-size:12px;font-weight:700">${esc(tr.resetRouterName)}</button>
+            <button data-action="save-device-name" data-id="${dev.id}" style="flex:1.2;min-height:44px;border-radius:11px;background:${accentBg};color:${accentFg};font-size:13px;font-weight:800">${esc(tr.saveName)}</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  if (state.modal.type === 'customMin') {
+    const invalid = crossesMidnight(state.draftMin);
+    return `
+      <div class="phone-scrim" data-action="close-modal-bg">
+        <div class="phone-sheet" style="background:${sheetBg};color:${sheetColor};border-top-left-radius:26px;border-top-right-radius:26px;padding:20px 18px 24px">
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:4px">${esc(tr.customPromptTitle)} — ${esc(getTargetLabel(state.modal.target))}</h3>
+          <p style="font-size:11.5px;opacity:0.72;margin-bottom:12px">${esc(tr.restoresAt(getDeadlineClock(state.draftMin)))}</p>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <button data-action="step-custom-min" data-delta="-5" style="width:46px;height:46px;border-radius:12px;background:rgba(128,128,128,0.16);font-weight:800;font-size:18px">−5</button>
+            <input id="customMinInput" class="field-input ltr-token" style="flex:1;text-align:center;font-family:var(--font-mono);font-size:20px;font-weight:700" type="number" min="1" max="360" value="${state.draftMin}" />
+            <button data-action="step-custom-min" data-delta="5" style="width:46px;height:46px;border-radius:12px;background:rgba(128,128,128,0.16);font-weight:800;font-size:18px">+5</button>
+          </div>
+          ${invalid ? `<div style="font-size:11.5px;color:#ef4444;margin-bottom:10px">${esc(tr.midnightWarn)}</div>` : ''}
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button data-action="close-modal" style="flex:1;min-height:44px;border-radius:11px;background:rgba(128,128,128,0.15);font-weight:700;font-size:13px">${esc(tr.cancel)}</button>
+            <button data-action="apply-custom-min" data-target="${state.modal.target}" ${invalid ? 'disabled style="opacity:0.4;flex:1.3;min-height:44px;border-radius:11px;background:#888"' : `style="flex:1.3;min-height:44px;border-radius:11px;background:${accentBg};color:${accentFg};font-weight:800;font-size:13px"`}>${esc(tr.applyDuration)}</button>
+          </div>
+        </div>
+      </div>`;
+  }
+  return '';
+}
+
+/* ============================================================================
+   VARIANT 01 RENDERER: CHRONOGRAPH (Hardware Deck + 2-Col Patch Matrix)
+   ============================================================================ */
+function renderVariantChronograph() {
+  const tr = t();
+  if (state.screen === 'settings') return renderSettingsScreen();
+
+  const p = state.activePause;
+  const ledClass = state.verifying ? 'verifying' : p ? 'paused' : '';
+  const detents = [10, 15, 20, 30, 'custom', 'indef'];
+  const showSelfWarn = !p && (state.selectedTarget === 'dev-phone' || (state.selectedTarget === 'all' && state.draftMode === 'indefinite'));
+
+  let deckInner = '';
+  if (state.verifying) {
+    deckInner = `
+      <div style="padding:18px 4px;display:flex;align-items:center;gap:12px">
+        <span class="spinner-sm" style="color:#fbbf24;width:20px;height:20px"></span>
+        <div>
+          <div style="font-weight:700;font-size:14px;color:#fff">${esc(tr.verifyingTitle)}</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:2px">${esc(tr.verifyingSub)}</div>
+        </div>
+      </div>`;
+  } else if (p) {
+    const pTargetName = p.target === 'all' ? tr.pausedAllTitle : tr.pausedDeviceTitle(getTargetLabel(p.target));
+    const subClock = p.mode === 'timed'
+      ? tr.restoresAt(getDeadlineClock(Math.ceil(p.remainingSec / 60)))
+      : tr.indefiniteSub;
+    const totalSec = Math.max(60, (p.durationMin || 20) * 60);
+    const litTicks = p.mode === 'indefinite' ? 20 : Math.max(1, Math.round((p.remainingSec / totalSec) * 20));
+    const tickHtml = Array.from({ length: 20 }, (_, idx) =>
+      `<span class="v1-tick-seg ${idx < litTicks ? 'lit' : ''}"></span>`
+    ).join('');
+    deckInner = `
+      <div class="v1-chrono-active">
+        <div class="v1-digits-box ltr-token" ${p.mode === 'timed' ? 'data-live-countdown' : ''}>
+          ${p.mode === 'timed' ? formatMMSS(p.remainingSec) : 'HOLD'}
+        </div>
+        <div class="v1-active-details">
+          <span class="target-pill">${esc(p.mode === 'timed' ? 'ROUTER SCHED' : tr.untilResumed)}</span>
+          <h3>${esc(pTargetName)}</h3>
+          <p>${esc(subClock)}</p>
+        </div>
+      </div>
+      <div class="v1-tick-bar" aria-hidden="true">${tickHtml}</div>
+      <button class="v1-latch-btn resume-mode" data-action="resume">
+        ${iconSvg('play', 15)}
+        <span>${esc(tr.resumeNow)}</span>
+      </button>`;
+  } else {
+    const deadlinePreview = state.draftMode === 'timed'
+      ? `${tr.restoresAt(getDeadlineClock(state.draftMin))}`
+      : tr.indefiniteSub;
+    deckInner = `
+      <div class="v1-target-selector-row">
+        <div class="v1-armed-target">
+          <span class="v1-armed-label">${esc(tr.armedTarget)}</span>
+          <span class="v1-armed-name">${esc(getTargetLabel(state.selectedTarget))}</span>
+        </div>
+        <button class="v1-all-switch ${state.selectedTarget === 'all' ? 'selected' : ''}" data-action="select-target" data-target="all">
+          ${esc(tr.allDevices)} [6]
+        </button>
+      </div>
+
+      <div class="v1-ruler-box">
+        <div class="v1-ruler-track">
+          ${detents.map((d) => {
+            const isIndef = d === 'indef';
+            const isCustom = d === 'custom';
+            const isActive = isIndef
+              ? state.draftMode === 'indefinite'
+              : isCustom
+                ? (state.draftMode === 'timed' && ![10, 15, 20, 30].includes(state.draftMin))
+                : (state.draftMode === 'timed' && state.draftMin === d);
+            const label = isIndef ? '∞' : isCustom ? (isActive ? `${state.draftMin}m` : '•••') : `${d}m`;
+            return `<button class="v1-detent-btn ${isActive ? 'active' : ''}" data-action="v1-detent" data-val="${d}">${esc(label)}</button>`;
+          }).join('')}
+        </div>
+        <div class="v1-deadline-readout">
+          <span>${esc(deadlinePreview)}</span>
+          <span class="ltr-token">19:05 UTC+3</span>
+        </div>
+      </div>
+
+      <button class="v1-latch-btn" data-action="engage-selected">
+        ${iconSvg('pause', 15)}
+        <span>${esc(tr.engagePause)} · ${esc(state.draftMode === 'indefinite' ? tr.untilResumed : tr.minutesShort(state.draftMin))}</span>
+      </button>
+      ${showSelfWarn ? `<div class="v1-self-note">${esc(tr.selfPauseWarn)}</div>` : ''}
+    `;
+  }
+
+  return `
+    <div class="v1-topbar">
+      <div class="v1-brand-cluster">
+        <span class="v1-led ${ledClass}"></span>
+        <span class="v1-wordmark ltr-token">NetPause</span>
+        <span class="v1-hw-tag ltr-token">HG8245X6</span>
+      </div>
+      <div class="v1-top-actions">
+        <button class="v1-icon-key" data-action="refresh" title="${esc(tr.refresh)}" aria-label="${esc(tr.refresh)}">
+          ${iconSvg('refresh', 15)}
+        </button>
+        <button class="v1-icon-key" data-action="open-settings" title="${esc(tr.settings)}" aria-label="${esc(tr.settings)}">
+          ${iconSvg('settings', 15)}
+        </button>
+      </div>
+    </div>
+
+    <div class="app-scroll">
+      ${renderBanners()}
+
+      <div class="v1-deck-wrap">
+        <div class="v1-lcd-panel">
+          <div class="v1-lcd-meta">
+            <span class="ltr-token">${esc(state.router.ip)}</span>
+            <span>${esc(state.router.checkedMinAgo === 0 ? tr.checkedJustNow : tr.checkedAgo(state.router.checkedMinAgo))}</span>
+          </div>
+          ${deckInner}
+        </div>
+      </div>
+
+      <div class="v1-rack-header">
+        <span>${esc(tr.connectedHeader)}</span>
+        <span>${esc(tr.onlineCount(state.devices.length))}</span>
+      </div>
+
+      <div class="v1-patch-grid">
+        ${state.devices.map((dev) => {
+          const paused = isTargetCurrentlyPaused(dev.id);
+          const armed = !p && state.selectedTarget === dev.id;
+          return `
+            <div class="v1-keycap ${armed ? 'armed' : ''} ${paused ? 'is-paused' : ''}" role="button" tabindex="0" data-action="v1-tile-tap" data-id="${dev.id}">
+              <div class="v1-keycap-top">
+                <span class="v1-band-chip ${dev.isSelf ? 'v1-self-chip' : ''}">
+                  ${esc(dev.isSelf ? tr.thisPhone : dev.band)}
+                </span>
+                <button class="v1-edit-mini" data-action="open-rename" data-id="${dev.id}" aria-label="${esc(tr.renameTitle)}">
+                  ${iconSvg('edit', 13)}
+                </button>
+              </div>
+              <div>
+                <div class="v1-keycap-name">${esc(getDeviceDisplayName(dev))}</div>
+                <div class="v1-keycap-meta">
+                  <span class="ltr-token">.${esc(dev.ip.split('.')[3])}</span>
+                  <span style="font-weight:700;color:${paused ? 'var(--v1-vermilion)' : 'var(--v1-emerald)'}">
+                    ${esc(paused ? tr.activeNow : p ? tr.replaceShort : tr.onlineState)}
+                  </span>
+                </div>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+    ${renderPhoneModal('chronograph')}
+  `;
+}
+
+/* ============================================================================
+   VARIANT 02 RENDERER: CANOPY (Material 3 Expressive Thumb-Zone Flow)
+   ============================================================================ */
+function renderVariantCanopy() {
+  const tr = t();
+  if (state.screen === 'settings') return renderSettingsScreen();
+
+  const p = state.activePause;
+  let heroOrb = iconSvg('router', 24);
+  let heroEye = `${tr.checkedJustNow} · ${state.router.ip}`;
+  let heroHead = tr.internetOpen;
+  let heroSub = tr.internetOpenSub(state.devices.length);
+
+  if (state.verifying) {
+    heroOrb = `<span class="spinner-sm" style="width:22px;height:22px"></span>`;
+    heroHead = tr.verifyingTitle;
+    heroSub = tr.verifyingSub;
+  } else if (p) {
+    heroOrb = p.mode === 'timed'
+      ? `<span class="ltr-token" data-live-countdown>${formatMMSS(p.remainingSec)}</span>`
+      : iconSvg('pause', 22);
+    heroHead = p.target === 'all' ? tr.pausedAllTitle : tr.pausedDeviceTitle(getTargetLabel(p.target));
+    heroSub = p.mode === 'timed'
+      ? tr.restoresSub(getDeadlineClock(Math.ceil(p.remainingSec / 60)))
+      : tr.indefiniteSub;
+  }
+
+  return `
+    <div class="v2-topbar">
+      <span class="v2-brand ltr-token">NetPause</span>
+      <div class="v2-top-pills">
+        <button class="v2-circle-btn" data-action="refresh" aria-label="${esc(tr.refresh)}">${iconSvg('refresh', 17)}</button>
+        <button class="v2-circle-btn" data-action="open-settings" aria-label="${esc(tr.settings)}">${iconSvg('settings', 17)}</button>
+      </div>
+    </div>
+
+    <div class="app-scroll">
+      ${renderBanners()}
+
+      <div class="v2-hero-stage">
+        <div class="v2-hero-card">
+          <div class="v2-squircle-orb">${heroOrb}</div>
+          <div class="v2-hero-copy">
+            <div class="v2-hero-eyebrow">${esc(heroEye)}</div>
+            <div class="v2-hero-headline">${esc(heroHead)}</div>
+            <div class="v2-hero-sub">${esc(heroSub)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="v2-section-label">
+        <span>${esc(tr.connectedHeader)}</span>
+        <span>${esc(tr.onlineCount(state.devices.length))}</span>
+      </div>
+
+      <div class="v2-grouped-list">
+        ${state.devices.map((dev) => {
+          const isExpanded = state.expandedV2Id === dev.id;
+          const isPaused = isTargetCurrentlyPaused(dev.id);
+          const isSpecificPaused = p && p.target === dev.id;
+          return `
+            <div class="v2-device-item ${isExpanded ? 'expanded' : ''} ${isPaused ? 'paused-row' : ''}">
+              <div class="v2-row-main" role="button" tabindex="0" data-action="v2-toggle-row" data-id="${dev.id}">
+                <div class="v2-avatar">${iconSvg(dev.kind, 19)}</div>
+                <div class="v2-row-info">
+                  <div class="v2-row-title">
+                    <span>${esc(getDeviceDisplayName(dev))}</span>
+                    ${dev.isSelf ? `<span class="v2-you-pill">${esc(tr.thisPhone)}</span>` : ''}
+                  </div>
+                  <div class="v2-row-sub">
+                    <span class="ltr-token">${esc(dev.ip)}</span> · ${esc(dev.band)}
+                  </div>
+                </div>
+                <span class="v2-quick-pill">
+                  ${esc(isSpecificPaused ? tr.activeNow : p ? tr.replaceShort : tr.minutesShort(10))}
+                </span>
+              </div>
+
+              ${isExpanded ? `
+                <div class="v2-inline-tray">
+                  ${dev.isSelf ? `<div style="font-size:11px;color:var(--v2-muted);line-height:1.38">${esc(tr.selfPauseWarn)}</div>` : ''}
+                  <div class="v2-chip-strip">
+                    ${isSpecificPaused ? `
+                      <button class="v2-action-chip" data-action="resume">${esc(tr.resumeNow)}</button>
+                    ` : `
+                      <button class="v2-action-chip" data-action="quick-pause" data-target="${dev.id}" data-min="10">${esc(p ? `${tr.swapVerb} · ${tr.minutesShort(10)}` : tr.minutesShort(10))}</button>
+                      <button class="v2-action-chip" data-action="quick-pause" data-target="${dev.id}" data-min="20">${esc(p ? `${tr.swapVerb} · ${tr.minutesShort(20)}` : tr.minutesShort(20))}</button>
+                      <button class="v2-action-chip tonal" data-action="open-custom-min" data-target="${dev.id}">${esc(tr.customMin)}</button>
+                      <button class="v2-action-chip tonal" data-action="quick-indef" data-target="${dev.id}">∞</button>
+                    `}
+                    <button class="v2-action-chip ghost" data-action="open-rename" data-id="${dev.id}" aria-label="${esc(tr.renameTitle)}">
+                      ${iconSvg('edit', 15)}
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- Bottom Thumb-Reachable Action Dock -->
+    <div class="v2-bottom-dock">
+      ${p ? `
+        <button class="v2-dock-primary" data-action="resume">
+          ${iconSvg('play', 16)}
+          <span>${esc(tr.resumeNow)}</span>
+        </button>
+        ${p.target !== 'all' ? `
+          <button class="v2-dock-secondary" data-action="quick-pause" data-target="all" data-min="20">
+            ${esc(tr.pauseAllNow)}
+          </button>
+        ` : ''}
+      ` : `
+        <button class="v2-dock-primary" data-action="quick-pause" data-target="all" data-min="20">
+          ${iconSvg('pause', 15)}
+          <span>${esc(tr.pauseAllNow)} · ${esc(tr.minutesShort(20))}</span>
+        </button>
+        <button class="v2-dock-secondary" data-action="quick-pause" data-target="all" data-min="10">
+          <span>${esc(tr.minutesShort(10))}</span>
+        </button>
+        <button class="v2-dock-secondary" data-action="quick-indef" data-target="all" title="${esc(tr.indefLabel)}">
+          <span>∞</span>
+        </button>
+      `}
+    </div>
+    ${renderPhoneModal('canopy')}
+  `;
+}
+
+/* ============================================================================
+   VARIANT 03 RENDERER: TOPOLOGY (Spatial Constellation + Arc Console)
+   ============================================================================ */
+function renderVariantTopology() {
+  const tr = t();
+  if (state.screen === 'settings') return renderSettingsScreen();
+
+  const p = state.activePause;
+  const allPaused = p && p.target === 'all';
+  // Orbital coordinates (% in 370x332 stage)
+  const hubX = 50, hubY = 54;
+  const wanX = 50, wanY = 12;
+  const angles = [-145, -35, 22, 72, 118, 162];
+  const rx = 36, ry = 33;
+
+  const nodePositions = state.devices.map((dev, i) => {
+    const rad = (angles[i] * Math.PI) / 180;
+    return {
+      dev,
+      x: hubX + rx * Math.cos(rad),
+      y: hubY + ry * Math.sin(rad)
+    };
+  });
+
+  const focusedDev = state.selectedTarget === 'all' ? null : getDevice(state.selectedTarget);
+  const focusedPaused = p && (p.target === 'all' || p.target === state.selectedTarget);
+  const showSelfWarn = !p && state.selectedTarget === 'dev-phone';
+
+  return `
+    <div class="v3-topbar">
+      <div class="v3-brand-row">
+        <span class="v3-brand-name ltr-token">NetPause</span>
+        <span class="v3-wan-pill ${p ? 'gated' : ''}">${esc(!p ? tr.wanOpen : allPaused ? tr.wanGated : tr.nodeGated)}</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="v3-top-btn" data-action="refresh" aria-label="${esc(tr.refresh)}">${iconSvg('refresh', 15)}</button>
+        <button class="v3-top-btn" data-action="open-settings" aria-label="${esc(tr.settings)}">${iconSvg('settings', 15)}</button>
+      </div>
+    </div>
+
+    ${renderBanners()}
+
+    <!-- Live SVG Spatial Network Graph -->
+    <div class="v3-map-stage ${allPaused ? 'paused-stage' : ''}">
+      <svg class="v3-svg-canvas" viewBox="0 0 370 332" preserveAspectRatio="xMidYMid meet">
+        <!-- Orbital Guide Ring -->
+        <ellipse cx="185" cy="179" rx="132" ry="109" fill="none" stroke="rgba(148,163,184,0.1)" stroke-dasharray="2 5" />
+
+        <!-- WAN <-> Router Uplink Beam -->
+        <line x1="185" y1="42" x2="185" y2="147"
+          stroke="${allPaused ? '#f59e0b' : '#38bdf8'}"
+          stroke-width="${allPaused ? '2' : '2.5'}"
+          class="${allPaused ? '' : 'v3-flow-line'}"
+          stroke-dasharray="${allPaused ? '3 6' : '4 4'}" />
+
+        ${allPaused ? `<circle cx="185" cy="95" r="9" fill="#171510" stroke="#f59e0b" stroke-width="2" />
+          <line x1="181" y1="91" x2="189" y2="99" stroke="#f59e0b" stroke-width="2" />` : ''}
+
+        <!-- Router <-> Device LAN Tethers -->
+        ${nodePositions.map(({ dev, x, y }) => {
+          const px = (x / 100) * 370;
+          const py = (y / 100) * 332;
+          const devBlocked = isTargetCurrentlyPaused(dev.id);
+          const isSel = state.selectedTarget === dev.id;
+          return `<line x1="185" y1="179" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}"
+            stroke="${devBlocked ? '#f59e0b' : isSel ? '#38bdf8' : 'rgba(129,140,248,0.34)'}"
+            stroke-width="${devBlocked || isSel ? '2.2' : '1.4'}"
+            class="${devBlocked ? '' : 'v3-flow-line'}" />`;
+        }).join('')}
+      </svg>
+
+      <!-- WAN Node -->
+      <div class="v3-node-overlay" style="left:${wanX}%;top:${wanY}%">
+        <div class="v3-node-bubble" style="width:32px;height:32px;border-color:${allPaused ? '#f59e0b' : '#38bdf8'}">
+          ${iconSvg('globe', 15)}
+        </div>
+      </div>
+
+      <!-- Central HG8245X6 Router Hub (Tap for All Devices) -->
+      <button class="v3-node-overlay ${state.selectedTarget === 'all' ? 'selected' : ''}" style="left:${hubX}%;top:${hubY}%" data-action="select-target" data-target="all">
+        <div class="v3-hub-bubble ${allPaused ? 'paused' : ''}">
+          ${state.verifying
+            ? `<span class="spinner-sm" style="color:#38bdf8"></span>`
+            : allPaused && p.mode === 'timed'
+              ? `<span class="ltr-token" data-live-countdown style="color:#fbbf24;font-size:12px">${formatMMSS(p.remainingSec)}</span>`
+              : `<span>HG8245</span>`}
+          <span style="font-size:8.5px;color:#94a3b8;margin-top:2px">${esc(tr.allDevices)}</span>
+        </div>
+      </button>
+
+      <!-- Orbiting Household Nodes -->
+      ${nodePositions.map(({ dev, x, y }) => {
+        const paused = isTargetCurrentlyPaused(dev.id);
+        const specificPaused = p && p.target === dev.id;
+        const sel = state.selectedTarget === dev.id;
+        return `
+          <button class="v3-node-overlay ${sel ? 'selected' : ''} ${paused ? 'paused' : ''}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%" data-action="select-target" data-target="${dev.id}">
+            <div class="v3-node-bubble">
+              ${specificPaused && p.mode === 'timed'
+                ? `<span class="ltr-token" data-live-countdown style="font-family:var(--font-mono);font-size:10px;font-weight:800;color:#fde68a">${formatMMSS(p.remainingSec)}</span>`
+                : iconSvg(dev.kind, 17)}
+            </div>
+            <span class="v3-node-caption">${esc(getDeviceDisplayName(dev))}</span>
+          </button>`;
+      }).join('')}
+    </div>
+
+    <!-- Quick Horizontal Node Selector -->
+    <div class="v3-pill-strip">
+      <button class="v3-target-chip ${state.selectedTarget === 'all' ? 'selected' : ''}" data-action="select-target" data-target="all">
+        ${esc(tr.allDevices)} (6)
+      </button>
+      ${state.devices.map((dev) => `
+        <button class="v3-target-chip ${state.selectedTarget === dev.id ? 'selected' : ''}" data-action="select-target" data-target="${dev.id}">
+          ${esc(getDeviceDisplayName(dev))}
+        </button>
+      `).join('')}
+    </div>
+
+    <!-- Docked Telemetry & Gate Console -->
+    <div class="v3-console">
+      <div class="v3-console-head">
+        <div style="min-width:0">
+          <div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+            ${esc(getTargetLabel(state.selectedTarget))}
+          </div>
+          <div style="font-size:11px;color:var(--v3-muted)" class="ltr-token">
+            ${esc(focusedDev ? `${focusedDev.ip} · ${focusedDev.band}` : `${state.router.ip} · ${tr.checkedJustNow}`)}
+          </div>
+        </div>
+        ${focusedDev ? `
+          <div class="v3-console-tabs">
+            <button class="v3-tab-btn ${state.v3ConsoleTab === 'gate' ? 'active' : ''}" data-action="v3-tab" data-tab="gate">${esc(tr.tabGate)}</button>
+            <button class="v3-tab-btn ${state.v3ConsoleTab === 'info' ? 'active' : ''}" data-action="v3-tab" data-tab="info">${esc(tr.tabIdentity)}</button>
+          </div>
+        ` : ''}
+      </div>
+
+      ${focusedDev && state.v3ConsoleTab === 'info' ? `
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--v3-muted)">
+            <span>${esc(tr.routerHostname)}</span>
+            <span class="ltr-token" style="color:#fff;font-family:var(--font-mono)">${esc(focusedDev.routerName)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--v3-muted)">
+            <span>MAC</span>
+            <span class="ltr-token" style="color:#fff;font-family:var(--font-mono)">${esc(focusedDev.mac)}</span>
+          </div>
+          <button class="v3-gate-cta" style="margin-top:4px" data-action="open-rename" data-id="${focusedDev.id}">
+            ${iconSvg('edit', 15)}
+            <span>${esc(tr.renameTitle)}</span>
+          </button>
+        </div>
+      ` : p && (p.target === state.selectedTarget || (p.target === 'all' && state.selectedTarget === 'all')) ? `
+        <div style="padding:10px 12px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);margin:8px 0">
+          <div style="font-size:12px;font-weight:700;color:#fde68a">
+            ${esc(p.mode === 'timed' ? tr.restoresSub(getDeadlineClock(Math.ceil(p.remainingSec / 60))) : tr.indefiniteSub)}
+          </div>
+        </div>
+        <button class="v3-gate-cta amber" data-action="resume">
+          ${iconSvg('play', 16)}
+          <span>${esc(tr.resumeNow)}</span>
+        </button>
+      ` : `
+        <div class="v3-dial-row" style="flex-direction:column;align-items:stretch;gap:8px">
+          <div style="display:flex;align-items:center;gap:14px">
+            <!-- Semi-Circular SVG Arc Gauge -->
+            <svg width="78" height="54" viewBox="0 0 84 58" style="flex-shrink:0">
+              <path d="M 8 50 A 34 34 0 0 1 76 50" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="6" stroke-linecap="round"/>
+              <path id="v3ArcPath" d="M 8 50 A 34 34 0 0 1 76 50" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"
+                stroke-dasharray="107"
+                stroke-dashoffset="${state.draftMode === 'indefinite' ? 0 : Math.max(6, 107 - (Math.min(state.draftMin, 90) / 90) * 107)}"/>
+              <text id="v3ArcText" x="42" y="46" text-anchor="middle" fill="#fff" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">
+                ${state.draftMode === 'indefinite' ? '∞' : `${state.draftMin}m`}
+              </text>
+            </svg>
+
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+              <div class="v3-arc-presets">
+                ${[10, 20, 'indef'].map((d) => {
+                  const isIndef = d === 'indef';
+                  const active = isIndef ? state.draftMode === 'indefinite' : (state.draftMode === 'timed' && state.draftMin === d);
+                  const lbl = isIndef ? tr.holdIndef : `${d}m`;
+                  return `<button class="v3-arc-btn ${active ? 'active' : ''}" data-action="v1-detent" data-val="${d}">${esc(lbl)}</button>`;
+                }).join('')}
+              </div>
+              <input class="v3-scrubber-slider ltr-token" type="range" min="5" max="90" step="5"
+                value="${Math.min(90, Math.max(5, state.draftMin))}"
+                data-input="v3-arc-scrub"
+                aria-label="${esc(tr.durationLabel)}" />
+            </div>
+          </div>
+        </div>
+
+        ${showSelfWarn ? `<div style="font-size:10.5px;color:#fcd34d;margin-bottom:6px">${esc(tr.selfPauseWarn)}</div>` : ''}
+
+        <button class="v3-gate-cta ${p ? 'amber' : ''}" data-action="engage-selected">
+          ${iconSvg(p ? 'swap' : 'pause', 15)}
+          <span>${esc(p ? `${tr.replaceShort} → ${getTargetLabel(state.selectedTarget)}` : `${tr.engagePause} · ${state.draftMode === 'indefinite' ? tr.untilResumed : getDeadlineClock(state.draftMin)}`)}</span>
+        </button>
+      `}
+    </div>
+    ${renderPhoneModal('topology')}
+  `;
+}
+
+/* ============================================================================
+   PHONE HARDWARE FRAME WRAPPER
+   ============================================================================ */
+function renderPhoneFrame(variantKey) {
+  const isPaused = Boolean(state.activePause);
+  let themeClass = 'theme-chronograph';
+  let bodyHtml = '';
+
+  if (variantKey === 'chronograph') {
+    themeClass = 'theme-chronograph';
+    bodyHtml = renderVariantChronograph();
+  } else if (variantKey === 'canopy') {
+    themeClass = `theme-canopy ${isPaused ? 'paused-mood' : ''}`;
+    bodyHtml = renderVariantCanopy();
+  } else {
+    themeClass = 'theme-topology';
+    bodyHtml = renderVariantTopology();
+  }
+
+  return `
+    <div class="phone-frame">
+      <div class="phone-screen ${themeClass}" dir="${state.lang === 'ar' ? 'rtl' : 'ltr'}" data-phone-variant="${variantKey}">
+        <div class="android-statusbar">
+          <span style="font-family:var(--font-mono);font-size:11.5px">19:05</span>
+          <div class="punch-hole"></div>
+          <div class="status-icons">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18l-8.5-9.5C6.2 6.2 9 5 12 5s5.8 1.2 8.5 3.5L12 18z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="7" width="16" height="10" rx="2"/><rect x="20" y="10" width="2" height="4" rx="1"/></svg>
+          </div>
+        </div>
+        <div class="app-viewport">
+          ${bodyHtml}
+        </div>
+        <div class="android-gesture-bar">
+          <div class="gesture-pill"></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   LIVE ANDROID HOME-SCREEN WIDGET LAB (All 3 Responsive RemoteViews Sizes)
+   ============================================================================ */
+function renderWidgetLab(variantKey) {
+  const tr = t();
+  const p = state.activePause;
+  const defMin = state.router.widgetDefaultMin;
+  const wTheme = variantKey === 'chronograph' ? 'w-v1' : variantKey === 'canopy' ? 'w-v2' : 'w-v3';
+  const pausedCls = p ? 'w-paused' : '';
+  const dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  const needsSetup = !state.router.remember || state.banner === 'auth_error';
+  const isStale = state.banner === 'conflict';
+
+  const primaryBtnStyle = variantKey === 'chronograph'
+    ? (p ? 'background:#f5f4f0;color:#16171a' : 'background:#e04324;color:#fff')
+    : variantKey === 'canopy'
+      ? (p ? 'background:#b8431e;color:#fff' : 'background:#1f5c3a;color:#fff')
+      : (p ? 'background:#f59e0b;color:#1a1002' : 'background:#38bdf8;color:#06121d');
+
+  const secondaryBtnStyle = variantKey === 'chronograph'
+    ? 'background:#e3e0d8;color:#16171a;border:1px solid #c9c5ba'
+    : variantKey === 'canopy'
+      ? 'background:#ffffff;color:#15261b'
+      : 'background:#172032;color:#e2e8f0;border:1px solid rgba(148,163,184,0.25)';
+
+  const targetText = p
+    ? (p.target === 'all' ? tr.allDevices : getTargetLabel(p.target))
+    : tr.allDevices;
+
+  const timerDisplay = p
+    ? (p.mode === 'timed'
+      ? `<span class="ltr-token" data-live-countdown style="font-family:var(--font-mono);font-size:24px;font-weight:800">${formatMMSS(p.remainingSec)}</span>`
+      : `<span style="font-size:14px;font-weight:800">${esc(tr.untilResumed)}</span>`)
+    : '';
+
+  return `
+    <div class="widget-lab-card">
+      <div class="widget-lab-head">
+        <div>
+          <h2>Android Home-Screen Widget Specimens (Live Synced)</h2>
+          <p>Responsive <code>RemoteViews</code> across all 3 verified breakpoints. Idle defaults to <strong>${defMin}m</strong> (configurable in Settings); active pauses follow any single-device or household rule.</p>
+        </div>
+      </div>
+
+      <div class="launcher-wallpaper" dir="${dir}">
+        <!-- 1. Minimum 2x2 (140 x 140 dp) -->
+        <div class="widget-specimen">
+          <span class="widget-size-tag ltr-token">2×2 Min · 140×140 dp</span>
+          <div class="w-box w-140x140 ${wTheme} ${pausedCls}">
+            <div style="font-size:11.5px;font-weight:700;opacity:0.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+              ${esc(needsSetup ? tr.widgetSetupNeeded : state.verifying ? tr.verifyingTitle : targetText)}
+            </div>
+            ${needsSetup ? `
+              <button class="w-btn" style="${primaryBtnStyle}" data-action="open-settings">${esc(tr.widgetOpenApp)}</button>
+            ` : state.verifying ? `
+              <div style="display:grid;place-items:center;flex:1"><span class="spinner-sm"></span></div>
+            ` : isStale ? `
+              <button class="w-btn" style="${secondaryBtnStyle}" data-action="dismiss-banner">${esc(tr.widgetStaleState)}</button>
+            ` : p ? `
+              <div>${timerDisplay}</div>
+              <button class="w-btn" style="${primaryBtnStyle}" data-action="resume">${esc(tr.resumeShort)}</button>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <button class="w-btn" style="${primaryBtnStyle}" data-action="quick-pause" data-target="all" data-min="${defMin}">
+                  ${esc(tr.pauseAllNow)} · ${esc(tr.minutesShort(defMin))}
+                </button>
+                <button class="w-btn" style="${secondaryBtnStyle}" data-action="quick-indef" data-target="all">
+                  ${esc(tr.indefLabel)}
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+
+        <!-- 2. Real Phone 2x2 (156 x 188 dp) -->
+        <div class="widget-specimen">
+          <span class="widget-size-tag ltr-token">2×2 Phone · 156×188 dp</span>
+          <div class="w-box w-156x188 ${wTheme} ${pausedCls}">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span class="ltr-token" style="font-weight:800;font-size:13px">NetPause</span>
+                <span style="font-size:10px;font-weight:700;opacity:0.75">${esc(needsSetup ? '!' : p ? tr.activeNow : tr.onlineState)}</span>
+              </div>
+              <div style="font-size:12px;font-weight:600;opacity:0.85;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                ${esc(needsSetup ? tr.widgetSetupNeeded : targetText)}
+              </div>
+            </div>
+
+            ${needsSetup ? `
+              <button class="w-btn" style="${primaryBtnStyle}" data-action="open-settings">${esc(tr.widgetOpenApp)}</button>
+            ` : state.verifying ? `
+              <div style="display:grid;place-items:center;flex:1"><span class="spinner-sm"></span></div>
+            ` : isStale ? `
+              <button class="w-btn" style="${secondaryBtnStyle}" data-action="dismiss-banner">${esc(tr.widgetStaleState)}</button>
+            ` : p ? `
+              <div style="margin:4px 0">${timerDisplay}</div>
+              <button class="w-btn" style="${primaryBtnStyle}" data-action="resume">${esc(tr.resumeShort)}</button>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <button class="w-btn" style="${primaryBtnStyle}" data-action="quick-pause" data-target="all" data-min="${defMin}">
+                  ${esc(tr.minutesShort(defMin))}
+                </button>
+                <button class="w-btn" style="${secondaryBtnStyle}" data-action="quick-indef" data-target="all">
+                  ${esc(tr.indefLabel)}
+                </button>
+              </div>
+            `}
+
+            <div style="font-size:9.5px;opacity:0.65">
+              ${esc(tr.checkedJustNow)}
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Expanded 4x2 (250 x 230+ dp) -->
+        <div class="widget-specimen">
+          <span class="widget-size-tag ltr-token">4×2 Wide · 250×230+ dp</span>
+          <div class="w-box w-260x190 ${wTheme} ${pausedCls}" style="flex-direction:row;gap:14px;align-items:stretch">
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0">
+              <div>
+                <div class="ltr-token" style="font-weight:800;font-size:14px">NetPause</div>
+                <div style="font-size:13.5px;font-weight:700;margin-top:6px;line-height:1.25">
+                  ${esc(needsSetup ? tr.widgetSetupNeeded : p ? (p.target === 'all' ? tr.pausedAllTitle : getTargetLabel(p.target)) : tr.internetOpen)}
+                </div>
+                <div style="font-size:11px;opacity:0.75;margin-top:4px">
+                  ${esc(p && p.mode === 'timed' ? tr.restoresAt(getDeadlineClock(Math.ceil(p.remainingSec / 60))) : tr.widgetIdleSub)}
+                </div>
+              </div>
+              <div style="font-size:10px;opacity:0.68">${esc(tr.checkedJustNow)}</div>
+            </div>
+
+            <div style="width:124px;display:flex;flex-direction:column;justify-content:center;gap:8px;flex-shrink:0">
+              ${needsSetup ? `
+                <button class="w-btn" style="${primaryBtnStyle}" data-action="open-settings">${esc(tr.widgetOpenApp)}</button>
+              ` : state.verifying ? `
+                <div style="display:grid;place-items:center"><span class="spinner-sm"></span></div>
+              ` : isStale ? `
+                <button class="w-btn" style="${secondaryBtnStyle}" data-action="dismiss-banner">${esc(tr.widgetStaleState)}</button>
+              ` : p ? `
+                <div style="text-align:center">${timerDisplay}</div>
+                <button class="w-btn" style="${primaryBtnStyle}" data-action="resume">${esc(tr.resumeShort)}</button>
+              ` : `
+                <button class="w-btn" style="${primaryBtnStyle}" data-action="quick-pause" data-target="all" data-min="${defMin}">
+                  ${esc(tr.pauseAllNow)} · ${esc(tr.minutesShort(defMin))}
+                </button>
+                <button class="w-btn" style="${secondaryBtnStyle}" data-action="quick-indef" data-target="all">
+                  ${esc(tr.indefLabel)}
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UX Improvements Summary Card -->
+      <div style="border-top:1px solid var(--studio-border);padding-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+        <div class="pillar-item">
+          <strong>1. Readback-Verified States</strong>
+          <p>Never shows optimistic pause success on HTTP 403/404; displays an explicit router readback step first.</p>
+        </div>
+        <div class="pillar-item">
+          <strong>2. Zero-Friction Target Swap</strong>
+          <p>Tapping any device during an active pause offers 1-step replacement instead of forcing manual resume first.</p>
+        </div>
+        <div class="pillar-item">
+          <strong>3. Same-Phone Wi-Fi Guard</strong>
+          <p>Warns before pausing "This phone" indefinitely, preventing the Nov 9 HG8245X6 DHCP/IPv6 lockout surprise.</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   WORKSPACE VIEWS (Studio | Compare All 3 | Compose Migration Blueprint)
+   ============================================================================ */
+function renderVariantBrief(variantKey) {
+  const meta = VARIANT_META[variantKey];
+  return `
+    <aside class="brief-card variant-brief-col">
+      <div>
+        <div class="brief-eyebrow">${esc(meta.number)}</div>
+        <h2 class="brief-title">${esc(meta.name)}</h2>
+        <p style="font-size:12.5px;font-weight:600;color:#e5e7eb;margin-top:4px">${esc(meta.tagline)}</p>
+      </div>
+      <p class="brief-subtitle">${esc(meta.summary)}</p>
+
+      <div class="swatch-row">
+        ${meta.swatches.map((s) => `
+          <span class="swatch-pill">
+            <span class="swatch-circle" style="background:${s.hex}"></span>
+            <span>${esc(s.label)}</span>
+          </span>
+        `).join('')}
+      </div>
+
+      <div class="brief-pillars">
+        ${meta.pillars.map((p) => `
+          <div class="pillar-item">
+            <strong>${esc(p.title)}</strong>
+            <p>${esc(p.body)}</p>
+          </div>
+        `).join('')}
+      </div>
+    </aside>
+  `;
+}
+
+function renderBlueprintView() {
+  return `
+    <div class="blueprint-wrap">
+      ${['chronograph', 'canopy', 'topology'].map((k) => {
+        const m = VARIANT_META[k];
+        return `
+          <section class="bp-card">
+            <div>
+              <span class="brief-eyebrow">${esc(m.number)}</span>
+              <h3>${esc(m.name)}</h3>
+              <p style="font-size:12.5px;color:var(--studio-muted);margin-top:4px">${esc(m.tagline)}</p>
+            </div>
+            <div class="bp-list">
+              ${m.pillars.map((p) => `<div><strong>${esc(p.title)}:</strong> ${esc(p.body)}</div>`).join('')}
+            </div>
+            <pre class="bp-code">${esc(m.composeSpec)}</pre>
+            <button class="seg-btn active" style="justify-content:center;padding:10px" data-action="jump-variant" data-variant="${k}">
+              Inspect ${esc(m.name)} Interactive Prototype →
+            </button>
+          </section>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function render() {
+  // Update header button states
+  document.querySelectorAll('#variantSwitcher .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.variant === state.variant);
+  });
+  document.querySelectorAll('#viewModeSwitcher .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.view === state.viewMode);
+  });
+  document.querySelectorAll('#langSwitcher .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.lang === state.lang);
+  });
+  document.querySelectorAll('#scenarioBar .scenario-chip').forEach((b) => {
+    b.classList.toggle('active', b.dataset.scenario === state.activeScenario);
+  });
+
+  const root = document.getElementById('studioRoot');
+  if (state.viewMode === 'blueprint') {
+    root.innerHTML = renderBlueprintView();
+    return;
+  }
+
+  if (state.viewMode === 'compare') {
+    root.innerHTML = `
+      <div class="compare-grid">
+        ${['chronograph', 'canopy', 'topology'].map((k) => `
+          <div class="compare-col">
+            <div class="compare-col-header">
+              <div>
+                <h3>${esc(VARIANT_META[k].number.split(' ')[1])} · ${esc(VARIANT_META[k].name)}</h3>
+                <span>${esc(VARIANT_META[k].tagline)}</span>
+              </div>
+            </div>
+            ${renderPhoneFrame(k)}
+          </div>
+        `).join('')}
+      </div>
+    `;
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="studio-grid">
+      ${renderVariantBrief(state.variant)}
+      <div class="phone-stage">
+        ${renderPhoneFrame(state.variant)}
+      </div>
+      <div class="widget-lab-col">
+        ${renderWidgetLab(state.variant)}
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   UNIFIED EVENT DELEGATION
+   ============================================================================ */
+document.addEventListener('click', (e) => {
+  // Studio Top Bar Switches
+  const varBtn = e.target.closest('#variantSwitcher .seg-btn');
+  if (varBtn) {
+    state.variant = varBtn.dataset.variant;
+    if (state.viewMode === 'blueprint') state.viewMode = 'studio';
+    render();
+    return;
+  }
+
+  const viewBtn = e.target.closest('#viewModeSwitcher .seg-btn');
+  if (viewBtn) {
+    state.viewMode = viewBtn.dataset.view;
+    render();
+    return;
+  }
+
+  const langBtn = e.target.closest('#langSwitcher .seg-btn');
+  if (langBtn) {
+    state.lang = langBtn.dataset.lang;
+    render();
+    return;
+  }
+
+  const scenBtn = e.target.closest('#scenarioBar .scenario-chip');
+  if (scenBtn) {
+    applyScenario(scenBtn.dataset.scenario);
+    return;
+  }
+
+  // Phone & Widget Actions
+  const actEl = e.target.closest('[data-action]');
+  if (!actEl) return;
+  const action = actEl.dataset.action;
+
+  if (action === 'close-modal-bg' && e.target !== actEl) return;
+
+  switch (action) {
+    case 'jump-variant':
+      state.variant = actEl.dataset.variant;
+      state.viewMode = 'studio';
+      render();
+      break;
+
+    case 'refresh':
+      triggerRefresh();
+      break;
+
+    case 'open-settings':
+      state.screen = 'settings';
+      render();
+      break;
+
+    case 'close-settings':
+    case 'save-settings':
+      state.screen = 'main';
+      state.banner = null;
+      triggerRefresh();
+      break;
+
+    case 'toggle-remember':
+      state.router.remember = !state.router.remember;
+      render();
+      break;
+
+    case 'set-lang-pref': {
+      const v = actEl.dataset.val;
+      state.langPref = v;
+      if (v === 'en' || v === 'ar') state.lang = v;
+      render();
+      break;
+    }
+
+    case 'set-widget-default':
+      state.router.widgetDefaultMin = Number(actEl.dataset.min);
+      render();
+      break;
+
+    case 'dismiss-banner':
+      state.banner = null;
+      render();
+      break;
+
+    case 'select-target':
+      state.selectedTarget = actEl.dataset.target;
+      state.v3ConsoleTab = 'gate';
+      render();
+      break;
+
+    case 'v1-tile-tap': {
+      if (e.target.closest('[data-action="open-rename"]')) return;
+      const id = actEl.dataset.id;
+      if (state.activePause) {
+        if (state.activePause.target === id) return;
+        state.modal = { type: 'replace', target: id, mode: 'timed', min: state.draftMin || 20 };
+      } else {
+        state.selectedTarget = id;
+      }
+      render();
+      break;
+    }
+
+    case 'v1-detent': {
+      const val = actEl.dataset.val;
+      if (val === 'indef') {
+        state.draftMode = 'indefinite';
+      } else if (val === 'custom') {
+        state.draftMode = 'timed';
+        state.modal = { type: 'customMin', target: state.selectedTarget };
+      } else {
+        state.draftMode = 'timed';
+        state.draftMin = Number(val);
+      }
+      render();
+      break;
+    }
+
+    case 'engage-selected':
+      requestPause(state.selectedTarget, state.draftMode, state.draftMin);
+      break;
+
+    case 'v2-toggle-row': {
+      const id = actEl.dataset.id;
+      state.expandedV2Id = state.expandedV2Id === id ? null : id;
+      render();
+      break;
+    }
+
+    case 'quick-pause':
+      requestPause(actEl.dataset.target, 'timed', Number(actEl.dataset.min));
+      break;
+
+    case 'quick-indef':
+      requestPause(actEl.dataset.target, 'indefinite', 0);
+      break;
+
+    case 'resume':
+      requestResume();
+      break;
+
+    case 'v3-tab':
+      state.v3ConsoleTab = actEl.dataset.tab;
+      render();
+      break;
+
+    case 'open-rename':
+      e.stopPropagation();
+      state.modal = { type: 'rename', deviceId: actEl.dataset.id };
+      render();
+      break;
+
+    case 'save-device-name': {
+      const inp = document.getElementById('renameInputField');
+      const dev = getDevice(actEl.dataset.id);
+      if (dev && inp) {
+        if (state.lang === 'ar') dev.customNameAr = inp.value.trim();
+        else dev.customName = inp.value.trim();
+      }
+      state.modal = null;
+      render();
+      break;
+    }
+
+    case 'reset-device-name': {
+      const dev = getDevice(actEl.dataset.id);
+      if (dev) {
+        dev.customName = '';
+        dev.customNameAr = '';
+      }
+      state.modal = null;
+      render();
+      break;
+    }
+
+    case 'open-custom-min':
+      state.modal = { type: 'customMin', target: actEl.dataset.target };
+      render();
+      break;
+
+    case 'step-custom-min': {
+      const inp = document.getElementById('customMinInput');
+      const cur = inp ? Number(inp.value) : state.draftMin;
+      state.draftMin = Math.max(1, Math.min(360, cur + Number(actEl.dataset.delta)));
+      render();
+      break;
+    }
+
+    case 'apply-custom-min': {
+      const inp = document.getElementById('customMinInput');
+      if (inp) state.draftMin = Math.max(1, Number(inp.value) || 15);
+      if (!crossesMidnight(state.draftMin)) {
+        state.draftMode = 'timed';
+        requestPause(actEl.dataset.target, 'timed', state.draftMin);
+      } else {
+        render();
+      }
+      break;
+    }
+
+    case 'modal-pick-dur': {
+      if (!state.modal) break;
+      const v = actEl.dataset.val;
+      if (v === 'indef') {
+        state.modal.mode = 'indefinite';
+      } else {
+        state.modal.mode = 'timed';
+        state.modal.min = Number(v);
+      }
+      render();
+      break;
+    }
+
+    case 'confirm-replace':
+      if (state.modal && state.modal.type === 'replace') {
+        commitPauseWithReadback(state.modal.target, state.modal.mode, state.modal.min);
+      }
+      break;
+
+    case 'close-modal':
+    case 'close-modal-bg':
+      state.modal = null;
+      render();
+      break;
+  }
+});
+
+document.addEventListener('input', (e) => {
+  if (e.target.matches('[data-input="router-ip"]')) {
+    state.router.ip = e.target.value;
+  } else if (e.target.matches('[data-input="router-user"]')) {
+    state.router.username = e.target.value;
+  } else if (e.target.id === 'customMinInput') {
+    state.draftMin = Math.max(1, Number(e.target.value) || 1);
+  } else if (e.target.matches('[data-input="v3-arc-scrub"]')) {
+    state.draftMode = 'timed';
+    state.draftMin = Number(e.target.value);
+    // Live-update SVG arc & CTA inside all V3 consoles without interrupting pointer drag
+    document.querySelectorAll('#v3ArcText').forEach((el) => { el.textContent = `${state.draftMin}m`; });
+    document.querySelectorAll('#v3ArcPath').forEach((el) => {
+      el.setAttribute('stroke-dashoffset', String(Math.max(6, 107 - (Math.min(state.draftMin, 90) / 90) * 107)));
+    });
+  }
+});
+
+document.addEventListener('change', (e) => {
+  if (e.target.matches('[data-input="v3-arc-scrub"]')) {
+    render();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    const roleBtn = e.target.closest('[role="button"]');
+    if (roleBtn && e.target === roleBtn) {
+      e.preventDefault();
+      roleBtn.click();
+    }
+  }
+});
+
+// Initial Render
+render();
+</script>
+</body>
+</html>

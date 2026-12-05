@@ -1,0 +1,1367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetPause — three UI/UX directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   PAGE CHROME
+   ========================================================= */
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+input{font:inherit;color:inherit}
+:root{--pg:#ECE9E3;--ink:#17171A;--mut:#6C6A66;--ln:#D8D3C9;--card:#F7F5F1}
+html{scroll-behavior:smooth}
+body{background:var(--pg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1360px;margin:0 auto;padding:0 32px}
+.topbar{position:sticky;top:0;z-index:100;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(236,233,227,.85);border-bottom:1px solid var(--ln)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.tb-brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.tb-brand i{width:26px;height:26px;border-radius:8px;background:var(--ink);display:grid;place-items:center;color:#fff;font-style:normal}
+.tb-brand small{font-weight:500;color:var(--mut)}
+.tabs{display:flex;gap:2px;background:#DFDAD1;padding:4px;border-radius:999px;margin-inline-start:auto}
+.tabs button,.seg button{padding:7px 15px;border-radius:999px;font-weight:600;font-size:13.5px;color:var(--mut);white-space:nowrap;transition:background .2s,color .2s}
+.tabs button.on,.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tabs button b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:rgba(0,0,0,.07);font-size:11px;margin-inline-end:6px}
+.seg{display:flex;gap:2px;background:#DFDAD1;padding:4px;border-radius:999px}
+.ctl{display:flex;gap:10px;align-items:center}
+.ctl label{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+
+.hero{padding:76px 0 30px}
+.kick{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.hero h1{font-size:clamp(40px,6vw,76px);line-height:1;letter-spacing:-.04em;font-weight:700;max-width:980px;margin:14px 0 22px}
+.hero h1 em{font-family:Fraunces,serif;font-weight:400;font-style:italic;letter-spacing:-.02em}
+.hero p.lead{font-size:19px;line-height:1.5;color:#3d3b38;max-width:760px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:54px 0 10px}
+.trio-card{background:var(--card);border:1px solid var(--ln);border-radius:28px;padding:26px 22px 22px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),box-shadow .35s}
+.trio-card:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+.trio-card h3{font-size:22px;letter-spacing:-.02em;margin-top:18px;align-self:stretch;display:flex;justify-content:space-between;align-items:baseline}
+.trio-card h3 span{font-size:12px;color:var(--mut);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.trio-card p{font-size:14px;color:var(--mut);align-self:stretch}
+.brief{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:56px 0 0}
+.brief div{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:18px}
+.brief h4{font-size:14px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.brief h4 i{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--ink);border-radius:6px;padding:1px 6px}
+.brief p{font-size:13px;color:var(--mut);line-height:1.5}
+.principles{margin:64px 0 0;display:grid;grid-template-columns:320px 1fr;gap:40px;border-top:1px solid var(--ln);padding-top:40px}
+.principles h2,.sec-h h2{font-size:32px;letter-spacing:-.03em;line-height:1.1}
+.principles ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:18px 34px;counter-reset:p}
+.principles li{counter-increment:p;padding-inline-start:44px;position:relative;font-size:14px;color:#45423e}
+.principles li::before{content:counter(p,decimal-leading-zero);position:absolute;inset-inline-start:0;top:0;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mut);border:1px solid var(--ln);border-radius:8px;padding:2px 6px}
+.principles li b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+
+.vsec{padding:70px 0 20px;border-top:1px solid var(--ln);margin-top:60px}
+.vhead{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:end;margin-bottom:34px}
+.vhead h2{font-size:clamp(44px,6vw,84px);letter-spacing:-.045em;line-height:.95}
+.vhead .tag{font-size:21px;color:#3d3b38;margin-top:12px;max-width:640px}
+.vnav{display:flex;gap:8px}
+.vnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;background:var(--card)}
+.stage{display:grid;grid-template-columns:minmax(280px,1fr) 380px minmax(280px,330px);gap:40px;align-items:start}
+.about p{font-size:15px;color:#3d3b38;margin-bottom:14px}
+.about h4{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:26px 0 10px}
+.sig{list-style:none;display:grid;gap:10px}
+.sig li{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;font-size:13.5px;color:#45423e}
+.sig li b{color:var(--ink);display:block;font-size:14px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:66px}
+.sw i{display:block;height:54px;border-radius:14px;border:1px solid rgba(0,0,0,.08);margin-bottom:6px}
+.sw b{display:block;font-size:12px}
+.sw small{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mut)}
+.typespec{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px}
+.typespec .big{font-size:34px;line-height:1.05;letter-spacing:-.02em}
+.typespec .ar{font-size:24px;direction:rtl;margin-top:6px}
+.typespec small{color:var(--mut);font-size:12px;display:block;margin-top:8px}
+.sidep{display:grid;gap:18px}
+.panel{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:18px}
+.panel h4{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:12px}
+.panel p.hint{font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.45}
+.simb{display:grid;gap:8px}
+.simb button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:#fff;font-size:13px;font-weight:600}
+.simb button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.simb button span{margin-inline-start:auto;font-weight:500;font-size:11px;opacity:.6}
+.livewall{border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.cap{font-size:12px;color:var(--mut);text-align:center}
+.sec-h{display:flex;justify-content:space-between;align-items:end;margin:70px 0 24px;gap:30px}
+.sec-h p{color:var(--mut);max-width:520px;font-size:14px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:34px 22px}
+.gcell figcaption{margin-top:12px;font-size:13px;color:var(--mut);line-height:1.45;padding-inline-end:8px}
+.gcell figcaption b{color:var(--ink);display:flex;gap:8px;align-items:baseline;font-size:14px;margin-bottom:2px}
+.gcell figcaption b i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut)}
+.mini{--s:.64;width:calc(380px*var(--s));height:calc(780px*var(--s));position:relative}
+.mini>.phone{transform:scale(var(--s));transform-origin:0 0;position:absolute;top:0;left:0}
+.mini *{pointer-events:none!important}
+.trio .mini{--s:.74}
+.walls{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.wall{border-radius:26px;padding:22px;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:14px}
+.wall .cap{color:rgba(255,255,255,.85);font-weight:600}
+.wall.light .cap{color:rgba(0,0,0,.6)}
+.wall *{pointer-events:none}
+.mig{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--ln)}
+.mig th,.mig td{text-align:start;padding:13px 18px;border-bottom:1px solid var(--ln);vertical-align:top}
+.mig th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);background:#efece6}
+.mig td:first-child{font-weight:600;width:28%}
+.mig code{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:#ebe7df;padding:1px 5px;border-radius:5px}
+.compare{padding:80px 0 120px;border-top:1px solid var(--ln);margin-top:80px}
+.foot{padding:30px 0 60px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--ln)}
+@media (max-width:1180px){.stage{grid-template-columns:1fr 380px}.sidep{grid-column:1/-1;grid-template-columns:1fr 1fr}.brief{grid-template-columns:1fr 1fr}.trio{grid-template-columns:1fr}.walls{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){.stage{grid-template-columns:1fr}.principles{grid-template-columns:1fr}.principles ol{grid-template-columns:1fr}.topbar .ctl label{display:none}}
+
+/* =========================================================
+   PHONE FRAME (shared)
+   ========================================================= */
+.phone{width:380px;height:780px;border-radius:52px;padding:10px;background:#0d0d0f;box-shadow:0 0 0 1.5px #2a2a2e inset,0 50px 90px -40px rgba(0,0,0,.55),0 18px 30px -18px rgba(0,0,0,.4);position:relative;flex:none}
+.phone::before{content:"";position:absolute;top:21px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#050506;z-index:60;box-shadow:0 0 0 2px #151518}
+.scr{position:relative;width:360px;height:760px;border-radius:42px;overflow:hidden;isolation:isolate}
+.sb{height:40px;display:flex;justify-content:space-between;align-items:center;padding:4px 28px 0;font-size:13px;font-weight:600;position:relative;z-index:30}
+.sb-i{display:flex;gap:6px;align-items:center}
+.view{position:absolute;inset:40px 0 0 0;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:30px}
+.scroll::-webkit-scrollbar{display:none}
+.gbar{position:absolute;bottom:8px;left:50%;width:120px;height:4px;border-radius:4px;transform:translateX(-50%);opacity:.32;background:currentColor;z-index:80;pointer-events:none}
+.scrim{position:absolute;inset:0;z-index:40;background:rgba(10,10,14,.38)}
+.scrim.lite{background:rgba(0,0,0,.25)}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.phone[dir=rtl]{--o:right}
+.ic{flex:none;display:block}
+.fx-sheet{animation:sheetUp .46s cubic-bezier(.16,1,.3,1) both}
+.fx-scrim{animation:fadeIn .3s both}
+.fx-dlg{animation:dlgIn .42s cubic-bezier(.2,1.2,.3,1) both}
+.fx-screen{animation:screenIn .42s cubic-bezier(.16,1,.3,1) both}
+[dir=rtl] .fx-screen{animation-name:screenInR}
+.stag>*{animation:rise .55s cubic-bezier(.16,1,.3,1) both}
+.stag>*:nth-child(2){animation-delay:.04s}.stag>*:nth-child(3){animation-delay:.08s}.stag>*:nth-child(4){animation-delay:.12s}.stag>*:nth-child(5){animation-delay:.16s}.stag>*:nth-child(6){animation-delay:.2s}.stag>*:nth-child(7){animation-delay:.24s}.stag>*:nth-child(8){animation-delay:.28s}.stag>*:nth-child(9){animation-delay:.32s}.stag>*:nth-child(n+10){animation-delay:.36s}
+.toast{position:absolute;left:16px;right:16px;bottom:30px;z-index:70;padding:13px 16px;border-radius:16px;font-size:13.5px;font-weight:600;display:flex;gap:10px;align-items:center;animation:toastIn .5s cubic-bezier(.2,1.3,.3,1) both}
+.spin .ic{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sheetUp{from{transform:translateY(105%)}to{transform:none}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.88) translateY(14px)}}
+@keyframes screenIn{from{opacity:0;transform:translateX(26px)}}
+@keyframes screenInR{from{opacity:0;transform:translateX(-26px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.06);opacity:.9}}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes dash{to{stroke-dashoffset:-40}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes hatch{to{background-position:32px 0}}
+body.reduced *,body.reduced *::before,body.reduced *::after{animation:none!important;transition:none!important}
+
+/* =========================================================
+   VARIANT A — HALO
+   ========================================================= */
+.vA{--bg:#F3F1EC;--sf:#FFFFFF;--sf2:#ECE9E2;--ink:#14201E;--mut:#69736F;--ln:#E3DFD6;--pri:#0F766E;--pri2:#D5EFEA;--pz:#E5623A;--pz2:#FCE5DB;--err:#C2412D;font-family:Manrope,'IBM Plex Sans Arabic',sans-serif;background:var(--bg);color:var(--ink)}
+.vA[dir=rtl]{font-family:'IBM Plex Sans Arabic',Manrope,sans-serif}
+.vA .scr{background:radial-gradient(120% 60% at 50% 0%,#FBFAF7 0%,var(--bg) 60%)}
+.a-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 18px;min-height:58px}
+.a-bar h2{font-size:17px;font-weight:700}
+.a-brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.a-logo{width:30px;height:30px;border-radius:10px;background:var(--ink);display:grid;place-items:center;color:#fff;position:relative}
+.a-logo::after{content:"";position:absolute;inset:-3px;border-radius:13px;border:1.5px solid var(--pri);opacity:.35}
+.a-acts{display:flex;gap:8px}
+.a-ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--sf);box-shadow:0 0 0 1px var(--ln),0 4px 10px -6px rgba(20,32,30,.2);transition:transform .2s}
+.a-ib:active{transform:scale(.92)}
+.a-halo{position:relative;width:300px;height:300px;margin:0 auto}
+.a-ring{position:absolute;inset:0;overflow:visible}
+.a-ring .trk{fill:none;stroke:var(--ln);stroke-width:2}
+.a-ring .orbit{fill:none;stroke:var(--ink);stroke-opacity:.14;stroke-width:1.2;stroke-dasharray:1 7;stroke-linecap:round;transform-origin:150px 150px;animation:rot 90s linear infinite}
+.a-ring .prog{fill:none;stroke:var(--pz);stroke-width:7;stroke-linecap:round;stroke-dasharray:653.45;stroke-dashoffset:calc(653.45px * (1 - var(--p,1)));transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 4px 8px rgba(229,98,58,.35))}
+.a-ring .inf{fill:none;stroke:var(--pz);stroke-width:5;stroke-dasharray:14 6;stroke-linecap:round;animation:dash 2.4s linear infinite}
+.a-ring .wait{fill:none;stroke:var(--pri);stroke-width:4;stroke-dasharray:60 593;stroke-linecap:round;transform-origin:150px 150px;animation:rot 1.4s linear infinite}
+.a-orb{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--sf);display:grid;place-items:center;color:var(--ink);box-shadow:0 0 0 1px var(--ln),0 8px 18px -8px rgba(20,32,30,.35);animation:orbIn .7s cubic-bezier(.2,1.3,.3,1) both;animation-delay:calc(var(--d)*55ms);transition:background .3s,color .3s,transform .3s}
+.a-orb.is-me{box-shadow:0 0 0 2px var(--pri),0 8px 18px -8px rgba(15,118,110,.5)}
+.a-orb.is-me::after{content:"";position:absolute;bottom:-2px;inset-inline-end:-2px;width:14px;height:14px;border-radius:50%;background:var(--pri);border:2.5px solid var(--bg)}
+.a-orb.is-p{background:var(--pz);color:#fff;box-shadow:0 8px 20px -6px rgba(229,98,58,.6)}
+.a-orb.is-p::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--pz);animation:pulse 2s ease-out infinite}
+.a-orb.is-dim{opacity:.45}
+@keyframes orbIn{from{opacity:0;transform:scale(.3)}}
+.a-core{position:absolute;left:50%;top:50%;width:196px;height:196px;margin:-98px 0 0 -98px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fff,#F8F6F1);box-shadow:0 0 0 1px var(--ln),0 24px 50px -24px rgba(20,32,30,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+.a-core.idle::before{content:"";position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,rgba(15,118,110,.12),transparent 70%);animation:breathe 4.5s ease-in-out infinite;z-index:-1}
+.a-core.paused{background:radial-gradient(circle at 50% 30%,#fff,#FFF4EF)}
+.a-n{font-size:56px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.a-cl{font-size:12.5px;color:var(--mut);font-weight:600;margin:2px 0 10px}
+.a-pall{display:flex;gap:7px;align-items:center;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 10px 20px -10px rgba(20,32,30,.6);transition:transform .2s}
+.a-pall:active{transform:scale(.95)}
+.a-tl{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--pz);max-width:150px}
+.a-tl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-cd{font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.a-sm{font-size:11.5px;color:var(--mut);font-weight:600;margin-bottom:9px}
+.a-res{display:flex;gap:7px;align-items:center;background:var(--pz);color:#fff;padding:9px 18px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 10px 20px -10px rgba(229,98,58,.8)}
+.a-res:disabled{opacity:.5}
+.a-spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--pri2);border-top-color:var(--pri);animation:spin .9s linear infinite;margin-bottom:10px}
+.a-wt{font-size:13.5px;font-weight:700;line-height:1.3}
+.a-chk{display:flex;justify-content:center;margin:2px 0 6px}
+.a-chk button{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:600;color:var(--mut);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px var(--ln)}
+.a-chk i{width:7px;height:7px;border-radius:50%;background:#22A06B;box-shadow:0 0 0 3px rgba(34,160,107,.18)}
+.a-chk.stale i{background:#D99A1E;box-shadow:0 0 0 3px rgba(217,154,30,.2)}
+.a-sec{display:flex;justify-content:space-between;align-items:center;padding:16px 22px 8px;font-size:13px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.a-sec b{color:var(--ink);background:var(--sf);border-radius:999px;padding:1px 9px;box-shadow:0 0 0 1px var(--ln)}
+.a-list{margin:0 14px;background:var(--sf);border-radius:24px;box-shadow:0 0 0 1px var(--ln);overflow:hidden}
+.a-row{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;position:relative;transition:background .2s}
+.a-row+.a-row::before{content:"";position:absolute;top:0;inset-inline-start:66px;inset-inline-end:0;height:1px;background:var(--ln)}
+.a-row:active{background:var(--sf2)}
+.a-av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--sf2);color:var(--ink);flex:none}
+.a-row.is-p .a-av{background:var(--pz2);color:var(--pz)}
+.a-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.a-nm{font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.a-nm span{overflow:hidden;text-overflow:ellipsis}
+.a-me{font-style:normal;font-size:10.5px;font-weight:700;color:var(--pri);background:var(--pri2);padding:1px 7px;border-radius:999px;flex:none}
+.a-mt{font-size:12px;color:var(--mut);display:flex;gap:4px;align-items:center;white-space:nowrap;overflow:hidden}
+.a-pb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--sf2);color:var(--ink);flex:none}
+.a-pc{font-size:12.5px;font-weight:800;color:var(--pz);background:var(--pz2);padding:5px 10px;border-radius:999px;display:flex;gap:4px;align-items:center;font-variant-numeric:tabular-nums}
+.a-wc{font-size:11.5px;font-weight:700;color:var(--pri);background:var(--pri2);padding:5px 10px;border-radius:999px;animation:blink 1.2s infinite}
+.a-off{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 28px);margin:12px 14px 0;padding:12px 16px;border-radius:18px;font-size:13px;font-weight:700;color:var(--mut);box-shadow:0 0 0 1px var(--ln) inset}
+.a-row.off{opacity:.55}
+.a-ban{margin:4px 14px 6px;padding:13px 14px;border-radius:20px;display:flex;gap:11px;align-items:flex-start;background:#FFF7E6;box-shadow:0 0 0 1px #F3DFB2;font-size:13px}
+.a-ban.err{background:#FDECE8;box-shadow:0 0 0 1px #F6C9BE}
+.a-ban .ic{margin-top:1px;color:#B7791F}
+.a-ban.err .ic{color:var(--err)}
+.a-ban b{display:block;font-size:13.5px}
+.a-ban p{color:var(--mut);font-size:12.5px;line-height:1.4}
+.a-ban .acts{display:flex;gap:14px;margin-top:6px}
+.a-ban .acts button{font-weight:700;font-size:12.5px;color:var(--ink)}
+.a-sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--sf);border-radius:32px 32px 0 0;padding:10px 20px 34px;box-shadow:0 -20px 50px -20px rgba(0,0,0,.3)}
+.a-handle{width:40px;height:4px;border-radius:4px;background:var(--ln);margin:0 auto 14px}
+.a-sh-h{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.a-sh-h .a-av{width:48px;height:48px;border-radius:16px}
+.a-sh-h h3{font-size:19px;letter-spacing:-.02em;line-height:1.15}
+.a-sh-h p{font-size:12.5px;color:var(--mut)}
+.a-sh-h .a-ib{margin-inline-start:auto;width:38px;height:38px;background:var(--sf2);box-shadow:none}
+.a-note{display:flex;gap:10px;padding:11px 13px;border-radius:16px;background:#FFF7E6;font-size:12.5px;line-height:1.4;margin-bottom:12px;color:#5f4a1c}
+.a-note.swap{background:var(--pz2);color:#7a2f17}
+.a-note .ic{margin-top:1px}
+.a-segc{display:grid;grid-template-columns:1fr 1fr;background:var(--sf2);border-radius:16px;padding:4px;position:relative;margin-bottom:6px}
+.a-segc::before{content:"";position:absolute;top:4px;bottom:4px;inset-inline-start:4px;width:calc(50% - 4px);border-radius:12px;background:var(--sf);box-shadow:0 2px 8px -2px rgba(0,0,0,.15);transition:transform .35s cubic-bezier(.2,1.2,.3,1)}
+.a-segc.r::before{transform:translateX(100%)}
+[dir=rtl] .a-segc.r::before{transform:translateX(-100%)}
+.a-segc button{position:relative;z-index:1;display:flex;gap:7px;justify-content:center;align-items:center;padding:10px;font-size:13.5px;font-weight:700;color:var(--mut)}
+.a-segc button.on{color:var(--ink)}
+.a-dial{position:relative;width:232px;height:232px;margin:4px auto 0;touch-action:none;cursor:grab}
+.a-dial svg{width:100%;height:100%;overflow:visible}
+.a-dial .tk line{stroke:var(--ink);stroke-opacity:.18;stroke-width:1.4;stroke-linecap:round}
+.a-dial .tk line.maj{stroke-opacity:.45;stroke-width:2}
+.a-dial .d-trk{fill:none;stroke:var(--sf2);stroke-width:16}
+.a-dial .d-lap{fill:none;stroke:#F6B8A2;stroke-width:16}
+.a-dial .d-arc{fill:none;stroke:var(--pz);stroke-width:16;stroke-linecap:round;transition:stroke-dashoffset .12s}
+.a-dial .d-knob{transform-origin:116px 116px;transform-box:view-box}
+.a-dial .d-knob circle{fill:#fff;stroke:var(--pz);stroke-width:4;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.a-dial .d-lbl{font-size:10px;font-weight:700;fill:var(--mut);text-anchor:middle;dominant-baseline:middle;font-family:Manrope,sans-serif}
+.a-dial-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.a-dial-n{font-size:58px;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.a-dial-u{font-size:13px;font-weight:700;color:var(--mut)}
+.a-dial-e{font-size:11px;font-weight:700;color:var(--pz);margin-top:6px;background:var(--pz2);padding:3px 9px;border-radius:999px}
+.a-chips{display:flex;gap:6px;justify-content:center;margin:8px 0 14px}
+.a-chips button{min-width:46px;padding:8px 10px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--ln) inset;transition:all .2s}
+.a-chips button.on{background:var(--ink);color:#fff;box-shadow:none}
+.a-inf{text-align:center;padding:18px 10px 12px}
+.a-inf .big{width:120px;height:120px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--pz2);color:var(--pz);position:relative}
+.a-inf .big::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1.5px dashed var(--pz);opacity:.4;animation:rot 14s linear infinite}
+.a-inf p{font-size:13px;color:var(--mut);max-width:270px;margin:0 auto;line-height:1.45}
+.a-cta{width:100%;height:56px;border-radius:18px;background:var(--ink);color:#fff;font-weight:700;font-size:15.5px;display:flex;gap:9px;align-items:center;justify-content:center;box-shadow:0 14px 26px -14px rgba(20,32,30,.7);transition:transform .2s}
+.a-cta:active{transform:scale(.98)}
+.a-cta.pz{background:var(--pz);box-shadow:0 14px 26px -14px rgba(229,98,58,.8)}
+.a-cta:disabled{opacity:.45}
+.a-ghost{width:100%;height:48px;border-radius:16px;font-weight:700;font-size:14.5px;color:var(--ink);margin-top:6px}
+.a-act{text-align:center;padding:10px 0 16px}
+.a-act .a-cd{font-size:54px}
+.a-dlg{position:absolute;left:18px;right:18px;top:50%;transform:translateY(-50%);z-index:41;background:var(--sf);border-radius:30px;padding:24px 22px 16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);text-align:center}
+.a-dlg.fx-dlg{animation-name:dlgInA}
+@keyframes dlgInA{from{opacity:0;transform:translateY(-44%) scale(.9)}}
+.a-swap{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:16px}
+.a-swap .a-av{width:58px;height:58px;border-radius:20px}
+.a-swap .a-av.p{background:var(--pz2);color:var(--pz)}
+.a-swap .a-av.n{background:var(--ink);color:#fff}
+.a-swap .arr{color:var(--mut)}
+.a-dlg h3{font-size:20px;letter-spacing:-.02em;margin-bottom:8px}
+.a-dlg p{font-size:13.5px;color:var(--mut);line-height:1.5;margin-bottom:14px}
+.a-dlg-m{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;text-align:start}
+.a-dlg-m div{background:var(--sf2);border-radius:14px;padding:9px 11px;font-size:12px;color:var(--mut)}
+.a-dlg-m b{display:block;color:var(--ink);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-devh{text-align:center;padding:10px 20px 18px}
+.a-devh .a-av{width:88px;height:88px;border-radius:30px;margin:0 auto 14px;background:var(--sf);box-shadow:0 0 0 1px var(--ln),0 18px 30px -18px rgba(0,0,0,.3)}
+.a-devh h1{font-size:26px;letter-spacing:-.03em;line-height:1.15}
+.a-devh .sub{font-size:13px;color:var(--mut);margin-top:3px}
+.a-devh .row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.a-pill{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--pri2);color:var(--pri)}
+.a-pill.p{background:var(--pz2);color:var(--pz)}
+.a-pill.btn{background:var(--sf);color:var(--ink);box-shadow:0 0 0 1px var(--ln)}
+.a-card{margin:0 14px 12px;background:var(--sf);border-radius:24px;box-shadow:0 0 0 1px var(--ln);overflow:hidden}
+.a-kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;font-size:13.5px}
+.a-kv+.a-kv{border-top:1px solid var(--ln)}
+.a-kv span{color:var(--mut)}
+.a-kv b{font-weight:700;text-align:end}
+.a-foot{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;color:var(--mut);padding:4px 24px 12px;text-align:center}
+.a-bot{padding:12px 16px 28px;background:linear-gradient(transparent,var(--bg) 30%)}
+.a-field{display:block;margin-bottom:12px}
+.a-field span{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:0 4px 6px}
+.a-inp{display:flex;align-items:center;gap:8px;background:var(--sf);border-radius:16px;box-shadow:0 0 0 1px var(--ln);padding:0 14px;height:52px}
+.a-inp input{flex:1;border:0;outline:0;background:none;font-size:15px;font-weight:600;min-width:0}
+.a-inp:focus-within{box-shadow:0 0 0 2px var(--pri)}
+.a-inp .ic{color:var(--mut)}
+.a-toggle{width:46px;height:28px;border-radius:999px;background:var(--ln);position:relative;flex:none;transition:background .25s}
+.a-toggle::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .3s cubic-bezier(.2,1.3,.3,1)}
+.a-toggle.on{background:var(--pri)}
+.a-toggle.on::after{transform:translateX(18px)}
+[dir=rtl] .a-toggle.on::after{transform:translateX(-18px)}
+.a-set-h{font-size:12px;font-weight:800;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;padding:14px 26px 8px}
+.a-srow{display:flex;align-items:center;gap:12px;padding:13px 16px;width:100%}
+.a-srow+.a-srow{border-top:1px solid var(--ln)}
+.a-srow .t{flex:1;min-width:0}
+.a-srow .t b{display:block;font-size:14.5px}
+.a-srow .t small{font-size:12px;color:var(--mut)}
+.a-srow .ico{width:36px;height:36px;border-radius:12px;background:var(--sf2);display:grid;place-items:center;flex:none}
+.a-radio{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px var(--ln) inset;flex:none;position:relative}
+.a-radio.on{box-shadow:0 0 0 2px var(--pri) inset}
+.a-radio.on::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--pri)}
+.a-step{display:flex;align-items:center;gap:4px;background:var(--sf2);border-radius:999px;padding:4px}
+.a-step button{width:32px;height:32px;border-radius:50%;background:var(--sf);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.a-step b{min-width:56px;text-align:center;font-size:14px}
+.a-con{padding:10px 22px 30px}
+.a-art{position:relative;height:170px;display:grid;place-items:center;margin-bottom:10px}
+.a-art i{position:absolute;left:50%;top:50%;border-radius:50%;border:1.5px solid var(--pri);transform:translate(-50%,-50%)}
+.a-art i:nth-child(1){width:90px;height:90px;opacity:.5}
+.a-art i:nth-child(2){width:140px;height:140px;opacity:.25;border-style:dashed;animation:rot 30s linear infinite}
+.a-art i:nth-child(3){width:190px;height:190px;opacity:.12}
+.a-art .core{width:64px;height:64px;border-radius:22px;background:var(--ink);color:#fff;display:grid;place-items:center;position:relative;z-index:1;box-shadow:0 18px 30px -12px rgba(20,32,30,.6)}
+.a-con h1{font-size:28px;letter-spacing:-.035em;line-height:1.1;margin-bottom:8px}
+.a-con>p{font-size:14px;color:var(--mut);line-height:1.5;margin-bottom:20px}
+.a-rem{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--pri2);margin:4px 0 16px}
+.a-rem b{display:block;font-size:14px}
+.a-rem small{font-size:12px;color:#2f5f5a;line-height:1.35;display:block}
+.vA .toast{background:var(--ink);color:#fff}
+
+/* =========================================================
+   VARIANT B — CONSOLE
+   ========================================================= */
+.vB{--bg:#0B0D10;--sf:#14171C;--sf2:#1B1F25;--sf3:#232830;--ln:#262B33;--ink:#ECEFF3;--mut:#828B98;--acc:#C8F542;--acc2:rgba(200,245,66,.12);--pz:#FFB224;--pz2:rgba(255,178,36,.13);--err:#FF6B5E;font-family:'Space Grotesk','IBM Plex Sans Arabic',sans-serif;background:var(--bg);color:var(--ink)}
+.vB[dir=rtl]{font-family:'IBM Plex Sans Arabic','Space Grotesk',sans-serif}
+.vB .mono,.vB .b-lbl{font-family:'JetBrains Mono',monospace}
+.vB[dir=rtl] .b-lbl{font-family:'IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
+.vB .scr{background:radial-gradient(90% 40% at 50% 0%,#151a12 0%,var(--bg) 70%)}
+.b-top{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 4px;min-height:54px}
+.b-word{font-weight:700;font-size:18px;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px}
+.b-word span{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mut);font-weight:500;letter-spacing:.05em}
+.b-acts{display:flex;gap:8px}
+.b-ib{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--sf);border:1px solid var(--ln);color:var(--ink)}
+.b-lbl{font-size:10.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);display:flex;gap:6px;align-items:center}
+.b-islw{display:flex;justify-content:center;padding:2px 0 12px}
+.b-isl{height:36px;padding:0 16px;border-radius:999px;background:#000;border:1px solid var(--ln);display:flex;gap:9px;align-items:center;font-size:12.5px;color:var(--ink);position:relative;overflow:hidden;transition:all .5s cubic-bezier(.2,1.3,.3,1);white-space:nowrap}
+.b-isl .mono{font-size:12px}
+.b-isl.live{background:var(--pz);color:#1a1100;border-color:transparent;height:40px;padding:0 18px;font-weight:700;box-shadow:0 10px 30px -10px rgba(255,178,36,.6)}
+.b-isl.live b{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.b-isl.wait{border-color:var(--acc);color:var(--acc)}
+.b-isl.stale{border-color:var(--pz);color:var(--pz)}
+.b-isl-bar{position:absolute;bottom:0;inset-inline-start:0;height:3px;width:calc(var(--p,1)*100%);background:rgba(0,0,0,.35);transition:width 1s linear}
+.b-dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--acc2);flex:none}
+.b-dot.pz{background:#1a1100;box-shadow:none;animation:blink 1.4s infinite}
+.b-dot.st{background:var(--pz);box-shadow:0 0 0 3px var(--pz2)}
+.b-sp{width:12px;height:12px;border-radius:50%;border:2px solid var(--acc2);border-top-color:var(--acc);animation:spin .8s linear infinite;flex:none}
+.b-pad{padding:0 14px}
+.b-hero{border-radius:26px;padding:16px 16px 16px;background:linear-gradient(160deg,#1C2119,#14171C 60%);border:1px solid var(--ln);position:relative;overflow:hidden;margin-bottom:12px}
+.b-hero::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(200,245,66,.13),transparent 65%);top:-90px;inset-inline-end:-70px;pointer-events:none}
+.b-hero.is-p{background:repeating-linear-gradient(-45deg,rgba(255,178,36,.12) 0 9px,transparent 9px 18px),linear-gradient(160deg,#241c0d,#14171C 70%);border-color:rgba(255,178,36,.45);animation:hatch 1.6s linear infinite}
+.b-hero.is-p::after{background:radial-gradient(circle,rgba(255,178,36,.22),transparent 65%)}
+.b-ht{display:flex;justify-content:space-between;align-items:center}
+.b-glyphs{display:flex;gap:6px;margin:16px 0 14px;flex-wrap:wrap}
+.b-glyphs span{width:30px;height:30px;border-radius:10px;background:var(--sf3);display:grid;place-items:center;color:var(--ink);animation:rise .5s both;animation-delay:calc(var(--d)*40ms)}
+.b-glyphs span.me{background:var(--acc2);color:var(--acc);box-shadow:0 0 0 1px rgba(200,245,66,.4) inset}
+.b-hr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.b-h1{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.b-sub{font-size:12px;color:var(--mut);margin-top:3px}
+.b-go{width:60px;height:60px;border-radius:20px;background:var(--acc);color:#0B0D10;display:grid;place-items:center;flex:none;box-shadow:0 12px 26px -10px rgba(200,245,66,.55);transition:transform .2s}
+.b-go:active{transform:scale(.92)}
+.b-big{font-family:'JetBrains Mono',monospace;font-size:58px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--pz);margin:14px 0 4px;font-variant-numeric:tabular-nums}
+.b-res{margin-top:14px;width:100%;height:50px;border-radius:16px;background:var(--ink);color:#0B0D10;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center;font-size:15px}
+.b-res:disabled{opacity:.4}
+.b-sh{display:flex;justify-content:space-between;align-items:center;padding:8px 4px 10px}
+.b-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b-tile{height:136px;border-radius:22px;background:var(--sf);border:1px solid var(--ln);padding:12px;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform .25s,border-color .25s;text-align:start}
+.b-tile:active{transform:scale(.97)}
+.b-tile.is-sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.b-tile.is-p{background:repeating-linear-gradient(-45deg,rgba(255,178,36,.1) 0 7px,transparent 7px 14px),var(--sf);border-color:rgba(255,178,36,.5)}
+.b-tile.is-w{border-color:var(--acc);border-style:dashed}
+.b-tt{display:flex;justify-content:space-between;align-items:flex-start}
+.b-ico{width:40px;height:40px;border-radius:13px;background:var(--sf3);display:grid;place-items:center}
+.b-tile.is-p .b-ico{background:var(--pz);color:#1a1100}
+.b-badge{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;padding:3px 7px;border-radius:7px;background:var(--sf3);color:var(--mut);letter-spacing:.04em}
+.b-badge.me{background:var(--acc);color:#0B0D10}
+.b-tn{margin-top:auto;font-size:15px;font-weight:600;line-height:1.2;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.b-tm{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);margin-top:3px}
+.b-tile.is-p .b-tm{color:var(--pz);font-weight:700}
+.b-tile.is-w .b-tm{color:var(--acc)}
+.b-tbar{position:absolute;bottom:0;inset-inline-start:0;height:3px;width:calc(var(--p,1)*100%);background:var(--pz);transition:width 1s linear}
+.b-offl{margin-top:14px;border-radius:20px;border:1px solid var(--ln);overflow:hidden}
+.b-orow{display:flex;gap:12px;align-items:center;padding:11px 14px;opacity:.55;font-size:14px}
+.b-orow+.b-orow{border-top:1px solid var(--ln)}
+.b-orow .mono{margin-inline-start:auto;font-size:10.5px;color:var(--mut)}
+.b-offh{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px}
+.b-ban{border-radius:18px;padding:12px 14px;display:flex;gap:10px;margin-bottom:12px;border:1px solid rgba(255,178,36,.4);background:var(--pz2);font-size:13px}
+.b-ban.err{border-color:rgba(255,107,94,.5);background:rgba(255,107,94,.1)}
+.b-ban .ic{color:var(--pz);margin-top:1px}
+.b-ban.err .ic{color:var(--err)}
+.b-ban p{color:var(--mut);font-size:12px}
+.b-ban .acts{display:flex;gap:8px;margin-top:8px}
+.b-ban .acts button{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--ink);color:var(--bg);letter-spacing:.05em}
+.b-ban .acts button+button{background:transparent;color:var(--ink);border:1px solid var(--ln)}
+.b-dock{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#111418;border-top:1px solid var(--ln);border-radius:30px 30px 0 0;padding:14px 16px 30px;box-shadow:0 -30px 60px -10px rgba(0,0,0,.7)}
+.b-dock::before{content:"";display:block;width:36px;height:4px;border-radius:4px;background:var(--sf3);margin:0 auto 12px}
+.b-dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.b-dn{font-size:20px;font-weight:700;letter-spacing:-.02em;display:flex;gap:8px;align-items:center;margin-top:2px;max-width:230px}
+.b-dn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-warn{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:16px;background:var(--pz2);border:1px solid rgba(255,178,36,.35);margin-bottom:10px;font-size:12.5px;transition:all .3s}
+.b-warn .ic{color:var(--pz);margin-top:1px}
+.b-warn b{display:block;color:var(--pz);font-size:13px}
+.b-warn span{color:#c9b48d}
+.b-warn.hl{box-shadow:0 0 0 2px var(--pz);animation:blink 1s 2}
+.b-warn.me{background:rgba(236,239,243,.06);border-color:var(--ln)}
+.b-warn.me .ic{color:var(--ink)}
+.b-warn.me span{color:var(--mut)}
+.b-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.b-modes button{height:54px;border-radius:16px;border:1px solid var(--ln);background:var(--sf);display:flex;gap:8px;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:var(--mut);transition:all .25s}
+.b-modes button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.b-ro{display:flex;align-items:baseline;gap:8px;justify-content:center;margin-top:2px}
+.b-num{font-family:'JetBrains Mono',monospace;font-size:64px;font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.b-unit{font-size:14px;color:var(--mut);font-weight:600}
+[dir=rtl] .b-ends,[dir=rtl] .b-ban .acts button{font-family:'IBM Plex Sans Arabic',sans-serif!important;letter-spacing:0!important}
+.b-ends{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--acc);text-align:center;margin:4px 0 8px}
+.b-ruler{position:relative;height:58px;overflow:hidden;touch-action:none;cursor:ew-resize;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);margin:0 -16px}
+.b-tape{position:absolute;top:0;bottom:0;inset-inline-start:50%;width:2534px;transition:transform .18s ease-out}
+.b-ruler.drag .b-tape{transition:none}
+.b-tape i{position:absolute;top:8px;width:2px;height:14px;margin-inline-start:-1px;background:var(--sf3);border-radius:2px}
+.b-tape i.m{height:22px;background:#3a414c}
+.b-tape i.l{height:28px;background:#5a6370}
+.b-tape i b{position:absolute;top:32px;left:50%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mut);font-weight:500}
+.b-needle{position:absolute;top:2px;left:50%;width:3px;height:36px;margin-left:-1.5px;background:var(--acc);border-radius:3px;box-shadow:0 0 12px rgba(200,245,66,.8)}
+.b-quick{display:flex;gap:6px;justify-content:center;margin:6px 0 14px}
+.b-quick button{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;border:1px solid var(--ln);color:var(--mut)}
+.b-quick button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.b-indef{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:var(--sf);border:1px solid var(--ln);margin-bottom:14px}
+.b-indef .g{width:64px;height:64px;border-radius:18px;background:var(--pz2);color:var(--pz);display:grid;place-items:center;flex:none}
+.b-indef p{font-size:12.5px;color:var(--mut);line-height:1.45}
+.b-hold{width:100%;height:62px;border-radius:20px;background:var(--acc);color:#0B0D10;font-weight:700;font-size:15px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:none;letter-spacing:.01em}
+.b-hold .b-fill{position:absolute;inset:0;background:#0B0D10;opacity:.22;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+[dir=rtl] .b-hold .b-fill{transform-origin:right}
+.b-hold.holding .b-fill{transform:scaleX(1);transition:transform .7s linear}
+.b-hold.holding{transform:scale(.985)}
+.b-hold .hl{position:relative;display:flex;gap:8px;align-items:center}
+.b-hold:disabled{opacity:.4}
+.b-actv{text-align:center;padding:4px 0 6px}
+.b-top2{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 4px;min-height:54px}
+.b-dvh{display:flex;justify-content:space-between;align-items:flex-start;margin:6px 0 16px}
+.b-ico.xl{width:84px;height:84px;border-radius:26px}
+.b-dvn{font-size:34px;font-weight:700;letter-spacing:-.035em;line-height:1.05;margin-bottom:10px}
+.b-chipb{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid var(--ln);font-size:13px;font-weight:600}
+.b-spec{margin-top:18px;border-top:1px solid var(--ln)}
+.b-spec div{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--ln);font-size:13.5px}
+.b-spec div b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:12.5px;text-align:end}
+.b-ren label{display:block;margin-bottom:6px}
+.b-ren input{width:100%;height:58px;border-radius:16px;border:1px solid var(--acc);background:var(--sf);padding:0 14px;font-size:22px;font-weight:700;outline:0;letter-spacing:-.02em}
+.b-ren .r{display:flex;gap:8px;margin-top:10px}
+.b-ren p{font-size:12px;color:var(--mut);margin-top:10px;display:flex;gap:6px}
+.b-btn{height:48px;padding:0 18px;border-radius:15px;background:var(--acc);color:#0B0D10;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center}
+.b-btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ln)}
+.b-btn.wide{width:100%;height:58px;border-radius:18px;font-size:15px}
+.b-foot{padding:10px 14px 28px;background:linear-gradient(transparent,var(--bg) 30%)}
+.b-sec{margin-bottom:16px}
+.b-secH{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;color:var(--acc);margin:0 4px 8px}
+[dir=rtl] .b-secH{font-family:'IBM Plex Sans Arabic',sans-serif;letter-spacing:0;font-size:12px}
+.b-card{background:var(--sf);border:1px solid var(--ln);border-radius:20px;overflow:hidden}
+.b-srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;font-size:14px;width:100%}
+.b-srow+.b-srow{border-top:1px solid var(--ln)}
+.b-srow small{display:block;font-size:11.5px;color:var(--mut)}
+.b-srow .val{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink)}
+.b-segs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px}
+.b-segs button{text-align:center;height:42px;border-radius:13px;font-size:13px;font-weight:600;color:var(--mut)}
+.b-segs button.on{background:var(--sf3);color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.b-stp{display:flex;align-items:center;gap:6px}
+.b-stp button{width:34px;height:34px;border-radius:11px;border:1px solid var(--ln);display:grid;place-items:center}
+.b-stp b{font-family:'JetBrains Mono',monospace;min-width:62px;text-align:center}
+.b-sw{width:46px;height:26px;border-radius:8px;background:var(--sf3);position:relative;flex:none}
+.b-sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:6px;background:var(--mut);transition:transform .25s}
+.b-sw.on{background:var(--acc2)}
+.b-sw.on::after{transform:translateX(20px);background:var(--acc)}
+[dir=rtl] .b-sw.on::after{transform:translateX(-20px)}
+.b-con{padding:16px 20px 30px}
+.b-con .st{display:flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);padding:8px 12px;border:1px solid var(--ln);border-radius:999px;width:max-content;margin-bottom:28px}
+.b-con h1{font-size:40px;font-weight:700;letter-spacing:-.045em;line-height:1;margin-bottom:12px}
+.b-con h1 em{font-style:normal;color:var(--acc)}
+.b-con>p{font-size:14px;color:var(--mut);margin-bottom:22px;line-height:1.5}
+.b-fld{margin-bottom:10px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:9px 14px 8px;display:block}
+.b-fld:focus-within{border-color:var(--acc)}
+.b-fld .r{display:flex;align-items:center;gap:8px}
+.b-fld input{flex:1;background:none;border:0;outline:0;font-size:16px;font-weight:600;min-width:0;padding-top:2px}
+.b-chk{display:grid;gap:6px;margin-top:20px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut)}
+.b-chk span{display:flex;gap:8px;align-items:center}
+.b-chk .ic{color:var(--acc)}
+[dir=rtl] .b-chk{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px}
+.vB .toast{background:var(--acc);color:#0B0D10}
+
+/* =========================================================
+   VARIANT C — FOLIO
+   ========================================================= */
+.vC{--paper:#F4EDE1;--paper2:#EBE2D2;--card:#FBF7EF;--ink:#1D1915;--mut:#7A6E5F;--rule:#D6CAB5;--red:#C8402A;--red2:#F4D9CF;--olive:#5A7038;font-family:Inter,'IBM Plex Sans Arabic',sans-serif;background:var(--paper);color:var(--ink)}
+.vC[dir=rtl]{font-family:'IBM Plex Sans Arabic',Inter,sans-serif}
+.vC .serif{font-family:Fraunces,'Noto Naskh Arabic',serif}
+.vC[dir=rtl] .serif{font-family:'Noto Naskh Arabic',Fraunces,serif}
+.vC .scr{background-color:var(--paper);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.28  0 0 0 0 0.2  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.c-mast{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 10px;border-bottom:3px double var(--ink);margin:0 0 0}
+.c-date{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);width:96px}
+[dir=rtl] .c-date{letter-spacing:0;font-size:12px}
+.c-word{font-size:23px;font-weight:600;letter-spacing:-.02em;font-style:italic}
+.c-acts{display:flex;gap:4px;width:96px;justify-content:flex-end}
+.c-ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.c-ib:active{background:var(--paper2)}
+.c-pad{padding:0 20px}
+.c-head{font-size:44px;line-height:1.02;letter-spacing:-.03em;font-weight:500;margin:22px 0 10px}
+.c-head em{font-style:italic;color:var(--red)}
+[dir=rtl] .c-head{font-size:42px;line-height:1.25;letter-spacing:0;font-weight:600}
+[dir=rtl] .c-head em{font-style:normal}
+.c-deck{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.c-link{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.c-comp{padding:18px 0 20px;border-bottom:1px solid var(--rule)}
+.c-kick{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+[dir=rtl] .c-kick{letter-spacing:0;font-size:12px}
+.c-sent{font-size:30px;line-height:1.28;letter-spacing:-.02em}
+[dir=rtl] .c-sent{font-size:28px;line-height:1.6;letter-spacing:0}
+.c-sent.sm{font-size:24px}
+[dir=rtl] .c-sent.sm{font-size:23px}
+.c-w{color:var(--red);font-style:italic;border-bottom:2px dotted var(--red);padding:0 2px;line-height:1.1;transition:background .2s}
+.c-w:active{background:var(--red2)}
+[dir=rtl] .c-w{font-style:normal}
+.c-w.st{border-bottom-style:solid}
+.c-when{font-size:13px;color:var(--mut);margin:10px 0 16px;display:flex;gap:6px;align-items:center}
+.c-go{width:100%;height:56px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:600;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;padding:0 10px 0 24px;transition:transform .2s}
+[dir=rtl] .c-go{padding:0 24px 0 10px}
+.c-go .arr{width:40px;height:40px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff;transition:transform .3s}
+.c-go:active .arr{transform:translateX(4px)}
+.c-go:disabled{opacity:.4}
+.c-tkt{position:relative;margin:18px 0 6px;background:var(--card);border:1px solid var(--ink);border-radius:6px;padding:16px 18px 0;box-shadow:6px 6px 0 var(--paper2)}
+.c-tk-top{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+[dir=rtl] .c-tk-top{letter-spacing:0;font-size:12px}
+.c-tk-n{display:flex;gap:8px;align-items:center;font-size:18px;margin-top:10px}
+.c-tk-big{font-size:76px;line-height:1;letter-spacing:-.04em;margin:2px 0 2px;font-variant-numeric:tabular-nums;font-weight:400}
+.c-tk-sub{font-size:13px;color:var(--mut);font-style:italic}
+[dir=rtl] .c-tk-sub{font-style:normal}
+.c-tk-bar{height:2px;background:var(--rule);margin:14px 0 0;position:relative}
+.c-tk-bar i{position:absolute;inset-block:0;inset-inline-start:0;width:calc(var(--p,1)*100%);background:var(--red);transition:width 1s linear}
+.c-perf{position:relative;height:22px;margin:0 -18px;border-bottom:1.5px dashed var(--rule);margin-bottom:0}
+.c-perf::before,.c-perf::after{content:"";position:absolute;bottom:-11px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:1px solid var(--ink)}
+.c-perf::before{left:-12px;clip-path:inset(0 0 0 50%)}
+.c-perf::after{right:-12px;clip-path:inset(0 50% 0 0)}
+.c-tk-f{display:flex;justify-content:space-between;align-items:center;padding:14px 0 14px;font-size:12.5px;color:var(--mut)}
+.c-res{background:var(--red);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
+.c-res:disabled{opacity:.45}
+.c-stamp{position:absolute;top:38px;inset-inline-end:16px;transform:rotate(-12deg);border:2.5px solid var(--red);color:var(--red);font-weight:700;font-size:15px;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;border-radius:6px;opacity:.85;animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both .15s}
+[dir=rtl] .c-stamp{letter-spacing:0;transform:rotate(12deg)}
+@keyframes stamp{from{opacity:0;transform:rotate(-12deg) scale(2.2)}}
+.c-tkt.wait .c-tk-big{color:var(--mut);animation:blink 1.2s infinite}
+.c-else{font-size:13.5px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;padding:10px 0 4px;display:block}
+.c-dirh{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding-bottom:6px;border-bottom:1.5px solid var(--ink)}
+.c-dirh h3{font-size:21px;font-weight:500;font-style:italic}
+[dir=rtl] .c-dirh h3{font-style:normal;font-weight:600}
+.c-dirh span{font-size:12px;color:var(--mut)}
+.c-tip{font-size:11.5px;color:var(--mut);margin:6px 0 2px;font-style:italic}
+.c-rw{position:relative;overflow:hidden;border-bottom:1px solid var(--rule)}
+.c-rbg{position:absolute;inset:0;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 20px;gap:8px;font-weight:600;font-size:14px}
+.c-row{position:relative;display:grid;grid-template-columns:30px 1fr auto 26px;gap:8px;align-items:center;padding:13px 0;background:var(--paper);width:100%;touch-action:pan-y;transition:transform .3s cubic-bezier(.2,1.2,.3,1)}
+.vC .scr .c-row{background-color:var(--paper)}
+.c-num{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.c-rn{min-width:0}
+.c-rn b{display:block;font-size:19px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[dir=rtl] .c-rn b{font-size:18px;font-weight:600}
+.c-rn small{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-st{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--olive);display:flex;gap:5px;align-items:center}
+[dir=rtl] .c-st{letter-spacing:0;font-size:12px}
+.c-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-row.is-p .c-st{color:var(--red)}
+.c-row.is-p b{color:var(--red)}
+.c-row.off{opacity:.5}
+.c-row.off .c-st{color:var(--mut)}
+.c-more{width:26px;height:26px;display:grid;place-items:center;color:var(--mut)}
+.c-me{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:1px 5px;border-radius:3px;margin-inline-start:6px;vertical-align:middle;font-family:Inter,'IBM Plex Sans Arabic',sans-serif}
+[dir=rtl] .c-me{letter-spacing:0;font-size:10.5px}
+.c-offb{font-size:13px;color:var(--mut);padding:14px 0;display:flex;gap:6px;align-items:center}
+.c-ban{margin-top:14px;padding:12px 14px;border-inline-start:3px solid #C88B1E;background:#F1E6CC;font-size:13px}
+.c-ban.err{border-color:var(--red);background:var(--red2)}
+.c-ban b{display:block;font-family:Fraunces,'Noto Naskh Arabic',serif;font-size:16px;font-weight:500}
+.c-ban p{font-size:12.5px;color:#5a4d3d}
+.c-ban .acts{display:flex;gap:16px;margin-top:6px}
+.c-ban .acts button{font-weight:700;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.c-sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-top:1.5px solid var(--ink);border-radius:22px 22px 0 0;padding:12px 20px 30px;box-shadow:0 -20px 60px -20px rgba(40,25,10,.45)}
+.c-hdl{width:36px;height:4px;border-radius:4px;background:var(--rule);margin:0 auto 14px}
+.c-note{font-size:12.5px;line-height:1.45;padding:10px 12px;border-inline-start:3px solid #C88B1E;background:#F3EAD6;margin:12px 0 4px}
+.c-note.swap{border-color:var(--red);background:var(--red2)}
+.c-tabs{display:flex;gap:22px;border-bottom:1px solid var(--rule);margin:14px 0 10px}
+.c-tabs button{padding:8px 0;font-size:14px;font-weight:600;color:var(--mut);position:relative}
+.c-tabs button.on{color:var(--ink)}
+.c-tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--red)}
+.c-disp{display:flex;align-items:baseline;gap:10px;justify-content:center}
+.c-dig{font-size:64px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:40px;text-align:center}
+.c-dig.empty{color:var(--rule)}
+.c-dig::after{content:"";display:inline-block;width:2px;height:48px;background:var(--red);margin-inline-start:4px;vertical-align:-4px;animation:blink 1s steps(1) infinite}
+.c-dispu{font-size:18px;color:var(--mut);font-style:italic}
+.c-ends{text-align:center;font-size:12.5px;color:var(--mut);margin:4px 0 10px}
+.c-chips{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.c-chips button{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--rule);font-weight:600}
+.c-chips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.c-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:14px}
+.c-kp button{height:46px;border-radius:12px;font-size:24px;display:grid;place-items:center;font-family:Fraunces,serif}
+.c-kp button:active{background:var(--paper2)}
+.c-kp button.fn{font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--mut)}
+.c-indef{text-align:center;padding:20px 10px 18px}
+.c-indef .g{font-size:84px;line-height:1;color:var(--red);font-family:Fraunces,serif;font-style:italic}
+.c-indef p{font-size:15px;color:var(--mut);font-style:italic;max-width:270px;margin:6px auto 0;line-height:1.45}
+[dir=rtl] .c-indef p{font-style:normal}
+.c-tlist{display:grid;max-height:440px;overflow:auto;scrollbar-width:none}
+.c-topt{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.c-topt b{font-size:19px;font-weight:500}
+.c-topt small{font-size:11.5px;color:var(--mut)}
+.c-rad{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink);position:relative}
+.c-topt.on .c-rad::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:var(--red)}
+.c-shh{font-size:26px;font-weight:500;letter-spacing:-.02em;margin-bottom:4px}
+.c-letter{position:absolute;left:22px;right:22px;top:50%;transform:translateY(-50%) rotate(-1.2deg);z-index:41;background:#FFFCF5;padding:30px 22px 18px;box-shadow:0 30px 60px -20px rgba(40,25,10,.5),0 0 0 1px var(--rule)}
+.c-letter.fx-dlg{animation-name:letterIn}
+@keyframes letterIn{from{opacity:0;transform:translateY(-40%) rotate(-5deg)}}
+.c-letter::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;margin-left:-45px;background:rgba(200,64,42,.25);transform:rotate(2deg)}
+.c-letter h3{font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1.1;margin-bottom:10px}
+.c-letter p{font-size:14px;line-height:1.55;color:#4a3f33;margin-bottom:16px}
+.c-letter .pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:13px;margin-bottom:18px;padding:10px 0;border-block:1px solid var(--rule)}
+.c-letter .pair b{display:block;font-family:Fraunces,'Noto Naskh Arabic',serif;font-size:16px;font-weight:500}
+.c-letter .pair small{color:var(--mut)}
+.c-txtb{width:100%;padding:12px;font-size:14px;font-weight:600;color:var(--mut);text-align:center}
+.c-back{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;padding:12px 20px 4px;color:var(--mut)}
+.c-pn{font-size:44px;line-height:1.02;letter-spacing:-.03em;font-weight:500;margin:14px 0 6px}
+[dir=rtl] .c-pn{line-height:1.3;letter-spacing:0;font-weight:600}
+.c-pk{font-size:14px;color:var(--mut);font-style:italic}
+[dir=rtl] .c-pk{font-style:normal}
+.c-ren input{width:100%;font-size:38px;font-weight:500;letter-spacing:-.03em;border:0;border-bottom:2px solid var(--red);background:transparent;outline:0;padding:6px 0;margin-top:14px;font-family:Fraunces,'Noto Naskh Arabic',serif}
+.c-ren .r{display:flex;gap:18px;align-items:center;margin-top:12px}
+.c-btn{background:var(--ink);color:var(--paper);padding:10px 20px;border-radius:999px;font-weight:600;font-size:14px}
+.c-dl{margin:22px 0}
+.c-dl div{display:flex;align-items:baseline;gap:8px;padding:9px 0;font-size:14px}
+.c-dl dt{color:var(--mut);white-space:nowrap}
+.c-dl i{flex:1;border-bottom:1.5px dotted var(--rule);transform:translateY(-4px)}
+.c-dl dd{font-weight:600;white-space:nowrap}
+.c-sen2{display:block;width:100%;text-align:start;padding:16px 0;border-top:1px solid var(--rule);font-size:21px;line-height:1.3}
+.c-sen2 .arr{float:inline-end;color:var(--red)}
+.c-sech{display:flex;gap:12px;align-items:baseline;margin:24px 0 8px;padding-bottom:6px;border-bottom:1.5px solid var(--ink)}
+.c-sech i{font-family:Fraunces,serif;font-size:14px;color:var(--red)}
+.c-sech h3{font-size:22px;font-weight:500}
+.c-srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px;width:100%}
+.c-srow small{display:block;font-size:12px;color:var(--mut)}
+.c-langs{display:flex;gap:18px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.c-langs button{font-size:20px;color:var(--mut);padding-bottom:2px}
+.c-langs button.on{color:var(--ink);border-bottom:2px solid var(--red)}
+.c-stp{display:flex;align-items:center;gap:10px}
+.c-stp button{width:34px;height:34px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center}
+.c-stp b{font-size:20px;font-weight:500;min-width:80px;text-align:center}
+.c-sw{width:44px;height:26px;border-radius:999px;border:1.5px solid var(--ink);position:relative;flex:none}
+.c-sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:17px;height:17px;border-radius:50%;background:var(--ink);transition:transform .25s}
+.c-sw.on{background:var(--ink)}
+.c-sw.on::after{background:var(--paper);transform:translateX(18px)}
+[dir=rtl] .c-sw.on::after{transform:translateX(-18px)}
+.c-con{padding:22px 22px 30px}
+.c-con h1{font-size:46px;line-height:1;letter-spacing:-.035em;font-weight:500;margin:20px 0 14px}
+.c-con h1 em{color:var(--red)}
+[dir=rtl] .c-con h1{line-height:1.3;letter-spacing:0;font-weight:600}
+[dir=rtl] .c-con h1 em{font-style:normal}
+.c-con>p{font-size:14.5px;color:#4a3f33;line-height:1.55;margin-bottom:22px}
+.c-fld{display:block;border-bottom:1.5px solid var(--ink);padding:10px 0 6px;margin-bottom:16px}
+.c-fld span{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+[dir=rtl] .c-fld span{letter-spacing:0;font-size:12px}
+.c-fld .r{display:flex;align-items:center}
+.c-fld input{flex:1;border:0;background:none;outline:0;font-size:21px;padding-top:4px;min-width:0;font-family:Fraunces,'Noto Naskh Arabic',serif}
+.c-fld:focus-within{border-color:var(--red)}
+.c-cb{display:flex;gap:12px;align-items:flex-start;margin:6px 0 22px;font-size:14px}
+.c-cb .box{width:22px;height:22px;border:1.5px solid var(--ink);display:grid;place-items:center;flex:none;background:var(--ink);color:var(--paper)}
+.c-cb small{display:block;color:var(--mut);font-size:12px;line-height:1.4}
+.vC .toast{background:var(--ink);color:var(--paper);border-radius:6px}
+
+/* =========================================================
+   WIDGETS
+   ========================================================= */
+.w{position:relative;overflow:hidden;flex:none;display:flex;flex-direction:column}
+.w.sm{width:168px;height:168px}
+.w.md{width:344px;height:168px;flex-direction:row}
+.w button{display:flex;align-items:center;justify-content:center;gap:6px}
+/* A */
+.wA{background:rgba(255,255,255,.94);border-radius:28px;padding:14px;color:#14201E;font-family:Manrope,'IBM Plex Sans Arabic',sans-serif;box-shadow:0 20px 40px -20px rgba(0,0,0,.35)}
+.wA[dir=rtl]{font-family:'IBM Plex Sans Arabic',Manrope,sans-serif}
+.wA .h{display:flex;gap:6px;align-items:center;font-size:11px;font-weight:800;color:#69736F}
+.wA .h i{width:16px;height:16px;border-radius:5px;background:#14201E;color:#fff;display:grid;place-items:center}
+.wA .h .ck{margin-inline-start:auto;font-weight:600}
+.wA .t{font-size:16px;font-weight:800;letter-spacing:-.02em;margin-top:8px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wA .s{font-size:11px;color:#69736F;font-weight:600}
+.wA .bt{display:grid;gap:6px;margin-top:auto}
+.wA .bt button{height:38px;border-radius:13px;background:#ECE9E2;font-size:12.5px;font-weight:700}
+.wA .bt button.p{background:#14201E;color:#fff}
+.wA .bt button.pz{background:#E5623A;color:#fff}
+.wA .rg{display:flex;align-items:center;gap:10px;margin-top:8px}
+.wA .rg svg{flex:none}
+.wA .rg .cd{font-size:24px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.wA.md .col{flex:1;display:flex;flex-direction:column;min-width:0}
+.wA.md .col+.col{margin-inline-start:14px}
+.wA.md .bt{height:100%;margin:0;grid-template-rows:1fr 1fr}
+.wA.md .bt button{height:auto;border-radius:16px;font-size:13.5px}
+/* B */
+.wB{background:#0B0D10;border-radius:24px;padding:13px;color:#ECEFF3;font-family:'Space Grotesk','IBM Plex Sans Arabic',sans-serif;border:1px solid #262B33;box-shadow:0 20px 40px -20px rgba(0,0,0,.6)}
+.wB[dir=rtl]{font-family:'IBM Plex Sans Arabic','Space Grotesk',sans-serif}
+.wB .h{display:flex;gap:6px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:#828B98}
+.wB .h .d{width:7px;height:7px;border-radius:50%;background:#C8F542}
+.wB .h .ck{margin-inline-start:auto}
+.wB .t{font-size:22px;font-weight:700;letter-spacing:-.03em;margin-top:8px;line-height:1}
+.wB .t.mono{font-family:'JetBrains Mono',monospace;color:#FFB224;font-size:34px;letter-spacing:-.05em}
+.wB .s{font-size:11px;color:#828B98;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wB .bt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
+.wB .bt button{height:44px;border-radius:13px;background:#1B1F25;font-size:12px;font-weight:700;flex-direction:column;gap:1px;border:1px solid #262B33}
+.wB .bt button small{font-family:'JetBrains Mono',monospace;font-size:9px;color:#828B98;font-weight:500}
+.wB .bt button.p{background:#C8F542;color:#0B0D10;border-color:transparent}
+.wB .bt button.p small{color:#3c4a12}
+.wB .bt.one{grid-template-columns:1fr}
+.wB .bt button.r{background:#ECEFF3;color:#0B0D10;flex-direction:row}
+.wB .bar{height:4px;border-radius:4px;background:#1B1F25;margin-top:8px;overflow:hidden}
+.wB .bar i{display:block;height:100%;width:calc(var(--p,1)*100%);background:repeating-linear-gradient(-45deg,#FFB224 0 4px,#c98a12 4px 8px);transition:width 1s linear}
+.wB.md .col{flex:1;display:flex;flex-direction:column;min-width:0}
+.wB.md .col+.col{margin-inline-start:12px;max-width:140px}
+.wB.md .bt{grid-template-columns:1fr;height:100%;margin:0}
+.wB.md .bt button{height:auto}
+.wB.hatch{background:repeating-linear-gradient(-45deg,rgba(255,178,36,.08) 0 7px,transparent 7px 14px),#0B0D10;border-color:rgba(255,178,36,.4)}
+/* C */
+.wC{background:#F4EDE1;border-radius:20px;padding:14px 15px;color:#1D1915;font-family:Inter,'IBM Plex Sans Arabic',sans-serif;box-shadow:0 20px 40px -20px rgba(0,0,0,.4);border:1px solid #D6CAB5}
+.wC[dir=rtl]{font-family:'IBM Plex Sans Arabic',Inter,sans-serif}
+.wC .h{display:flex;justify-content:space-between;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7A6E5F;border-bottom:1px solid #1D1915;padding-bottom:5px}
+.wC[dir=rtl] .h{letter-spacing:0;font-size:11px}
+.wC .h b{font-family:Fraunces,serif;font-style:italic;letter-spacing:0;text-transform:none;font-size:12px;color:#1D1915}
+.wC .t{font-family:Fraunces,'Noto Naskh Arabic',serif;font-size:21px;line-height:1.1;letter-spacing:-.02em;margin-top:8px;font-weight:500}
+.wC[dir=rtl] .t{font-family:'Noto Naskh Arabic',serif;line-height:1.35;letter-spacing:0;font-size:19px}
+.wC .t em{color:#C8402A}
+.wC[dir=rtl] .t em{font-style:normal}
+.wC .big{font-family:Fraunces,serif;font-size:40px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-top:2px}
+.wC .s{font-size:11px;color:#7A6E5F;font-style:italic}
+.wC .bt{display:flex;gap:6px;margin-top:auto}
+.wC .bt button{flex:1;height:38px;border-radius:999px;border:1px solid #1D1915;font-size:12px;font-weight:600}
+.wC .bt button.p{background:#1D1915;color:#F4EDE1}
+.wC .bt button.r{background:#C8402A;color:#fff;border-color:#C8402A}
+.wC.md .col{flex:1;display:flex;flex-direction:column;min-width:0}
+.wC.md .col+.col{margin-inline-start:14px;padding-inline-start:14px;border-inline-start:1px dashed #D6CAB5;max-width:130px}
+.wC.md .bt{flex-direction:column;height:100%}
+.wC.md .bt button{height:auto;flex:1;border-radius:18px}
+.wC.sm .t{font-size:18px}
+.wC.sm .bt{flex-direction:column;gap:5px}
+.wC.sm .bt button{flex:none;height:31px}
+.wsp{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(128,128,128,.25);border-top-color:currentColor;animation:spin .8s linear infinite}
+.wall.wa{background:linear-gradient(150deg,#9CC9C0,#E9D9C3 60%,#E7A98F)}
+.wall.wb{background:radial-gradient(80% 60% at 20% 10%,#2b3a17,transparent),radial-gradient(70% 60% at 90% 90%,#3a2a0b,transparent),#08090b}
+.wall.wc{background:linear-gradient(170deg,#6E5A45,#B49470 50%,#D9C3A0)}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <div class="tb-brand"><i>❚❚</i>NetPause <small>· UI/UX directions</small></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="ctl">
+    <label>Lang</label><div class="seg" id="langSeg"><button data-lang="en">EN</button><button data-lang="ar">ع</button></div>
+    <label>Motion</label><div class="seg" id="motSeg"><button data-mot="lively">Lively</button><button data-mot="reduced">Reduced</button></div>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="kick">Design exploration · December 2026</div>
+    <h1>NetPause, rethought <em>three ways.</em></h1>
+    <p class="lead">Three complete directions for the same app. Each has its own layout, interaction model and personality, and they differ in more than colour. All three are built around what NetPause has to get right: one pause at a time, states that only change after the router confirms, minutes-first timers, a widget that follows the pause, and full Arabic RTL support.</p>
+    <div class="trio" id="trio"></div>
+    <div class="brief">
+      <div><h4><i>01</i>Devices</h4><p>Online devices with type, connection (Wi‑Fi band / LAN port), and how long they've been connected. IP and MAC only appear on the details screen. Custom names are stored locally, and this phone is always marked.</p></div>
+      <div><h4><i>02</i>The one pause</h4><p>Shows the target (one device or everyone), whether it's timed or indefinite, a live countdown with the time the internet comes back, and a Resume button that's always available.</p></div>
+      <div><h4><i>03</i>Starting a pause</h4><p>Pick a target, then set minutes (10 and 20 are one tap away) or choose “until I resume”. If another pause is running, you're asked whether to replace it.</p></div>
+      <div><h4><i>04</i>Router truth</h4><p>Shows pending, failed and stale states, when the router was last checked, and a refresh button. Nothing shows as paused until the router reads it back.</p></div>
+      <div><h4><i>05</i>Setup</h4><p>Router address (default 192.168.1.1), username and password, remembered with Android Keystore so the widget works without signing in.</p></div>
+      <div><h4><i>06</i>Settings</h4><p>Language (System / English / العربية), widget timer length (default 15 min), router credentials, and whether to show recently seen devices.</p></div>
+      <div><h4><i>07</i>Widget</h4><p>When idle: pause everyone indefinitely, or for the default minutes. When a pause is running: the target, a countdown if timed, and Resume, for any target.</p></div>
+      <div><h4><i>08</i>Bilingual</h4><p>English and Arabic with full mirroring. The brand stays “NetPause”. Numbers, IPs and countdowns stay left-to-right inside RTL text.</p></div>
+    </div>
+    <div class="principles">
+      <div><div class="kick">Shared by all three</div><h2 style="margin-top:10px">UX decisions every variant follows</h2></div>
+      <ol>
+        <li><b>The pause is the hero</b>The active pause always holds the most prominent spot on the home screen, never a small row in a list.</li>
+        <li><b>Honest states</b>“Confirming with router…” stays on screen until readback. A failure says “Nothing was changed” rather than leaving you guessing.</li>
+        <li><b>Minutes first, clock second</b>You enter minutes and see the exact clock time the internet returns (“Back online at 03:18”).</li>
+        <li><b>Replace, don't stack</b>Changing the target names both devices and makes it clear the old one gets internet back.</li>
+        <li><b>Self-pause caution</b>Pausing this phone, or everyone, warns that Wi‑Fi may drop on this phone and recommends a timer, based on the observed lockout.</li>
+        <li><b>Shared truth</b>A “Checked 2 min ago” indicator and a stale-state banner make refresh-based sharing between phones visible.</li>
+        <li><b>Local names, clearly local</b>Unknown hostnames like <i>android-7f3a…</i> prompt a rename, and the screen states that names stay on this phone.</li>
+        <li><b>No surprise edits</b>A running pause can only be resumed or replaced. It is never silently extended, which matches the spec.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="vsec" id="vsec"></section>
+
+  <section class="compare">
+    <div class="sec-h" style="margin-top:0"><div><div class="kick">Side by side</div><h2 style="margin-top:8px">How the three differ</h2></div><p>All three share one state model and one set of strings, so whichever direction you pick, the logic carries straight over to Compose.</p></div>
+    <table class="mig" id="cmp"></table>
+  </section>
+</main>
+<div class="foot"><div class="wrap">All device names, IPs and MAC addresses are synthetic (locally administered <span style="font-family:JetBrains Mono">02:</span> prefixes). The prototypes simulate router latency, failures and other-phone changes, and contact no real network. Try the language and motion toggles in the top bar.</div></div>
+
+<script>
+/* =========================================================
+   DATA & I18N
+   ========================================================= */
+const DEVICES=[
+ {id:'me',type:'phone',name:{en:'My Pixel',ar:'هاتفي'},host:'Pixel-9-Pro',ip:'192.168.1.23',mac:'02:1A:7F:3C:9E:41',conn:'w5',since:184,me:true,online:true},
+ {id:'tv',type:'tv',name:{en:'Living-room TV',ar:'تلفاز الصالة'},host:'HUAWEI-SmartTV',ip:'192.168.1.31',mac:'02:5C:11:A8:20:7D',conn:'lan1',since:412,online:true},
+ {id:'ipad',type:'tablet',name:{en:"Sara's iPad",ar:'آيباد سارة'},host:'Saras-iPad',ip:'192.168.1.44',mac:'02:9E:33:0B:C4:12',conn:'w5',since:96,online:true},
+ {id:'ps5',type:'console',name:{en:'PlayStation 5',ar:'بلايستيشن 5'},host:'PS5-729',ip:'192.168.1.52',mac:'02:44:D0:6E:19:A3',conn:'lan2',since:58,online:true},
+ {id:'laptop',type:'laptop',name:{en:"Dad's laptop",ar:'حاسوب أبي'},host:'DESKTOP-K2M8Q',ip:'192.168.1.17',mac:'02:71:B9:5A:3F:08',conn:'w5',since:640,online:true},
+ {id:'tab',type:'tablet',name:{en:"Lina's tablet",ar:'جهاز لينا'},host:'Galaxy-Tab-S9',ip:'192.168.1.61',mac:'02:13:8C:E4:77:5B',conn:'w24',since:22,online:true},
+ {id:'speaker',type:'speaker',name:{en:'Kitchen speaker',ar:'سماعة المطبخ'},host:'Nest-Mini',ip:'192.168.1.70',mac:'02:2F:6A:91:D5:C0',conn:'w24',since:1500,online:true},
+ {id:'unk',type:'unknown',name:null,host:'android-7f3a2c91',ip:'192.168.1.88',mac:'02:B4:05:7C:E2:96',conn:'w24',since:7,online:true},
+ {id:'watch',type:'watch',name:{en:'Galaxy Watch',ar:'ساعة جالاكسي'},host:'Galaxy-Watch6',ip:'192.168.1.39',mac:'02:6D:20:C1:8A:33',conn:'w24',online:false,seen:{en:'yesterday',ar:'أمس'}},
+ {id:'kindle',type:'reader',name:{en:'Kindle',ar:'كيندل'},host:'kindle-8b1f',ip:'192.168.1.74',mac:'02:E1:4B:93:06:5F',conn:'w24',online:false,seen:{en:'3 days ago',ar:'قبل 3 أيام'}},
+];
+const I18N={en:{
+everyone:'Everyone',everyoneLc:'everyone',allDevices:'All devices',thisPhone:'This phone',you:'YOU',online:'online',onlineWord:'Online',pausedWord:'Paused',paused:'Paused',
+devicesOnline:'devices online',checked:'Checked {t}',justNow:'just now',minAgo:'{n} min ago',refresh:'Refresh',settings:'Settings',device:'Device',
+pauseEveryone:'Pause everyone',inclPhone:'Includes this phone',pause:'Pause',pauseX:'Pause {d}',pauseXMin:'Pause {d} · {n} min',resume:'Resume',resumeNow:'Resume now',
+timer:'Timer',untilResume:'Until I resume',untilResumeLong:'Until you resume it',pausedIndef:'Paused until you resume',min:'min',minShort:'{n} min',minutesLong:'{n} minutes',minutesWord:'minutes',
+backAt:'Back online at {t}',confirming:'Confirming with router…',resuming:'Restoring internet…',pausingX:'Pausing {d}',resumingX:'Resuming {d}',
+indefExplain:'Internet stays off until someone resumes it: from this phone, another phone, or the widget.',alreadyPaused:'Already paused',alreadyBody:'A running pause can be resumed or replaced, not edited.',
+replaceTitle:'Replace the current pause?',replaceBody:'NetPause runs one pause at a time. {a} gets internet back as soon as the router confirms {b} is paused.',replace:'Replace',keepCurrent:'Keep current',
+replacesX:'Replaces the pause on {d}',replaceShort:'{d} comes back online when this starts.',nowLbl:'Now',nextLbl:'Next',leftLbl:'{t} left',
+cautionMe:'This phone may lose Wi‑Fi while it’s paused. Use a timer, or resume from another phone.',cautionAll:'Includes this phone, which may lose Wi‑Fi until the pause ends.',
+errTitle:'Router didn’t confirm',errBody:'Nothing was changed. Check you’re on the home Wi‑Fi, then try again.',retry:'Try again',dismiss:'Dismiss',staleTitle:'This may be out of date',staleBody:'Another phone may have changed the pause.',
+recentlySeen:'Recently seen',lastSeen:'Seen {t}',showOffline:'Show recently seen devices',rename:'Rename',customName:'Name on this phone',renameHint:'Saved only on this phone. The router keeps its own name.',save:'Save',cancel:'Cancel',unnamed:'Not named yet',
+routerName:'Router name',ipAddr:'IP address',macAddr:'MAC address',connection:'Connection',connectedFor:'Connected for',status:'Status',pauseThis:'Pause this device',
+router:'Router',routerAddr:'Router address',username:'Username',password:'Password',credentials:'Credentials',credSaved:'Saved · Android Keystore',testConn:'Test connection',forget:'Forget credentials',
+language:'Language',langSystem:'System',langEn:'English',langAr:'العربية',widget:'Home-screen widget',widgetLen:'Widget timer',widgetHint:'Used by the widget’s timer button. In the app you can pick any length.',
+devices:'Devices',about:'About',aboutBody:'Huawei HG8245X6 · local network only · no cloud, no account.',
+connectTitle:'Connect to your router',connectSub:'NetPause talks to your Huawei router directly over home Wi‑Fi. Nothing leaves your network.',remember:'Remember securely',rememberHint:'Encrypted with Android Keystore so the widget works without signing in.',connect:'Connect',connecting:'Signing in…',onWifi:'Make sure you’re on the home Wi‑Fi.',
+toastResumed:'Internet is back for {d}',toastPaused:'{d} paused. Router confirmed.',toastExpired:'Timer ended. {d} is back online.',toastSaved:'Name saved on this phone',toastForgot:'Credentials removed from this phone',toastTest:'Router reachable · signed in',toastRemote:'Updated from router',
+target:'Target',details:'Details',holdToPause:'Hold to pause',holdMin:'Hold to pause · {n} min',household:'The household',swipeTip:'Swipe a name to pause it, or tap it for options.',
+cAllOnline:'Everyone’s <em>online</em>.',cIsPaused:'{d} is <em>paused</em>.',cAllPaused:'Everyone is <em>paused</em>.',cMoment:'One <em>moment</em>…',cDeck:'{n} devices on your network',
+composeKicker:'Compose a pause',sVerb:'Pause',sFor:'for',sUntil:'until I resume',cGo:'Pause now',ticket:'Pause ticket',startedAt:'Started {t}',pausedStamp:'Paused',pauseSomeoneElse:'Pause someone else instead…',
+forAWhile:'For a while',whoToPause:'Who should be paused?',noteTitle:'One pause at a time.',swapPause:'Swap the pause',keepX:'Keep {d} paused',
+wAllOnline:'All online',wPauseAll:'Pause all',wIndef:'Indefinitely',wUntil:'Until resumed',wPaused:'{d} paused',wAllPaused:'Everyone paused',wConfirm:'Confirming…',
+midnight:'Timers must end before 23:59. Pick up to {n} min, or pause until you resume.',
+w5:'Wi‑Fi · 5 GHz',w24:'Wi‑Fi · 2.4 GHz',lan:'Ethernet · LAN {n}',sinceM:'{m} min',sinceH:'{h} h {m} min',sinceHH:'{h} h',sinceD:'over a day',
+devCount:'{n} devices',inclMe:'{n} devices · including this phone',back:'Back',tapDial:'Drag the dial · each lap is an hour'
+},ar:{
+everyone:'الجميع',everyoneLc:'الجميع',allDevices:'كل الأجهزة',thisPhone:'هذا الهاتف',you:'أنت',online:'متصل',onlineWord:'متصل',pausedWord:'متوقف',paused:'متوقف مؤقتًا',
+devicesOnline:'أجهزة متصلة',checked:'آخر تحقق {t}',justNow:'الآن',minAgo:'قبل {n} د',refresh:'تحديث',settings:'الإعدادات',device:'الجهاز',
+pauseEveryone:'إيقاف الجميع',inclPhone:'يشمل هذا الهاتف',pause:'إيقاف',pauseX:'إيقاف {d}',pauseXMin:'إيقاف {d} · {n} د',resume:'استئناف',resumeNow:'استئناف الآن',
+timer:'مؤقّت',untilResume:'حتى أستأنف',untilResumeLong:'حتى تستأنفه',pausedIndef:'متوقف حتى تستأنف',min:'دقيقة',minShort:'{n} د',minutesLong:'{n} دقيقة',minutesWord:'دقيقة',
+backAt:'يعود الاتصال {t}',confirming:'جارٍ التأكيد مع الراوتر…',resuming:'جارٍ إعادة الإنترنت…',pausingX:'إيقاف {d}',resumingX:'استئناف {d}',
+indefExplain:'يبقى الإنترنت متوقفًا حتى يستأنفه أحد: من هذا الهاتف أو من هاتف آخر أو من الأداة.',alreadyPaused:'متوقف بالفعل',alreadyBody:'يمكن استئناف الإيقاف الجاري أو استبداله، لا تعديله.',
+replaceTitle:'استبدال الإيقاف الحالي؟',replaceBody:'يسمح NetPause بإيقاف واحد في كل مرة. سيعود الإنترنت إلى {a} فور تأكيد الراوتر إيقاف {b}.',replace:'استبدال',keepCurrent:'إبقاء الحالي',
+replacesX:'يستبدل إيقاف {d}',replaceShort:'سيعود {d} للاتصال عند بدء هذا الإيقاف.',nowLbl:'الآن',nextLbl:'التالي',leftLbl:'متبقٍ {t}',
+cautionMe:'قد يفقد هذا الهاتف اتصال Wi‑Fi أثناء الإيقاف. يُفضّل استخدام مؤقّت أو الاستئناف من هاتف آخر.',cautionAll:'يشمل هذا الهاتف، وقد يفقد اتصال Wi‑Fi حتى ينتهي الإيقاف.',
+errTitle:'لم يؤكد الراوتر',errBody:'لم يتغير شيء. تأكد من اتصالك بشبكة Wi‑Fi المنزلية ثم أعد المحاولة.',retry:'إعادة المحاولة',dismiss:'إغلاق',staleTitle:'قد تكون الحالة قديمة',staleBody:'ربما غيّر هاتف آخر الإيقاف.',
+recentlySeen:'شوهدت مؤخرًا',lastSeen:'شوهد {t}',showOffline:'إظهار الأجهزة التي شوهدت مؤخرًا',rename:'إعادة تسمية',customName:'الاسم على هذا الهاتف',renameHint:'يُحفظ على هذا الهاتف فقط. يحتفظ الراوتر باسمه الخاص.',save:'حفظ',cancel:'إلغاء',unnamed:'بلا اسم بعد',
+routerName:'الاسم في الراوتر',ipAddr:'عنوان IP',macAddr:'عنوان MAC',connection:'الاتصال',connectedFor:'متصل منذ',status:'الحالة',pauseThis:'إيقاف هذا الجهاز',
+router:'الراوتر',routerAddr:'عنوان الراوتر',username:'اسم المستخدم',password:'كلمة المرور',credentials:'بيانات الدخول',credSaved:'محفوظة · Android Keystore',testConn:'اختبار الاتصال',forget:'نسيان بيانات الدخول',
+language:'اللغة',langSystem:'لغة النظام',langEn:'English',langAr:'العربية',widget:'أداة الشاشة الرئيسية',widgetLen:'مؤقّت الأداة',widgetHint:'يستخدمه زر المؤقّت في الأداة. داخل التطبيق يمكنك اختيار أي مدة.',
+devices:'الأجهزة',about:'حول التطبيق',aboutBody:'هواوي HG8245X6 · الشبكة المحلية فقط · بلا سحابة ولا حساب.',
+connectTitle:'اتصل بالراوتر',connectSub:'يتواصل NetPause مع راوتر هواوي مباشرة عبر شبكة Wi‑Fi المنزلية. لا يغادر أي شيء شبكتك.',remember:'تذكّر بأمان',rememberHint:'مشفّرة عبر Android Keystore لتعمل الأداة دون تسجيل الدخول.',connect:'اتصال',connecting:'جارٍ تسجيل الدخول…',onWifi:'تأكد من اتصالك بشبكة Wi‑Fi المنزلية.',
+toastResumed:'عاد الإنترنت إلى {d}',toastPaused:'تم إيقاف {d}، وأكّد الراوتر ذلك',toastExpired:'انتهى المؤقّت، وعاد {d} للاتصال',toastSaved:'حُفظ الاسم على هذا الهاتف',toastForgot:'حُذفت بيانات الدخول من هذا الهاتف',toastTest:'الراوتر متاح · تم تسجيل الدخول',toastRemote:'تم التحديث من الراوتر',
+target:'الهدف',details:'التفاصيل',holdToPause:'اضغط مطولًا للإيقاف',holdMin:'اضغط مطولًا للإيقاف · {n} د',household:'أجهزة المنزل',swipeTip:'اسحب اسمًا لإيقافه، أو اضغط عليه لرؤية الخيارات.',
+cAllOnline:'الجميع <em>متصل</em>.',cIsPaused:'{d} <em>متوقف</em>.',cAllPaused:'الجميع <em>متوقف</em>.',cMoment:'<em>لحظة</em>…',cDeck:'{n} أجهزة على شبكتك',
+composeKicker:'صِغ إيقافًا',sVerb:'أوقف',sFor:'لمدة',sUntil:'حتى أستأنف',cGo:'أوقف الآن',ticket:'تذكرة إيقاف',startedAt:'بدأ {t}',pausedStamp:'متوقف',pauseSomeoneElse:'إيقاف جهاز آخر بدلًا منه…',
+forAWhile:'لفترة',whoToPause:'من تريد إيقافه؟',noteTitle:'إيقاف واحد في كل مرة.',swapPause:'تبديل الإيقاف',keepX:'إبقاء {d} متوقفًا',
+wAllOnline:'الكل متصل',wPauseAll:'إيقاف الكل',wIndef:'بلا مدة',wUntil:'حتى الاستئناف',wPaused:'{d} متوقف',wAllPaused:'الجميع متوقف',wConfirm:'جارٍ التأكيد…',
+midnight:'يجب أن ينتهي المؤقّت قبل 23:59. اختر حتى {n} د، أو أوقف حتى تستأنف.',
+w5:'Wi‑Fi · 5 غيغاهرتز',w24:'Wi‑Fi · 2.4 غيغاهرتز',lan:'إيثرنت · LAN {n}',sinceM:'{m} د',sinceH:'{h} س {m} د',sinceHH:'{h} س',sinceD:'أكثر من يوم',
+devCount:'{n} أجهزة',inclMe:'{n} أجهزة · يشمل هذا الهاتف',back:'رجوع',tapDial:'اسحب القرص · كل دورة ساعة'
+}};
+let LANG='en';
+const T=(k,v={})=>{let s=I18N[LANG][k]??I18N.en[k]??k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const byId=id=>DEVICES.find(d=>d.id===id);
+const online=()=>DEVICES.filter(d=>d.online);
+const offlineDevs=()=>DEVICES.filter(d=>!d.online);
+const nameOf=(st,id)=>{if(id==='all')return T('everyone');const d=byId(id);return st.names[id]||(d.name?d.name[LANG]:d.host)};
+const fmtClock=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const endClock=min=>{const d=new Date(Date.now()+min*60000);if(d.getSeconds()>0||d.getMilliseconds()>0)d.setMinutes(d.getMinutes()+1,0,0);return fmtClock(d)};
+const fmtCd=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return h?`${h}:${pad(m)}:${pad(ss)}`:`${m}:${pad(ss)}`};
+const frac=p=>p&&p.endsAt?clamp((p.endsAt-Date.now())/(p.endsAt-p.startedAt),0,1):1;
+const cd=p=>`<span class="ltr" data-cd="${p.endsAt}">${fmtCd(p.endsAt-Date.now())}</span>`;
+const pg=p=>p&&p.endsAt?`data-pg="${p.startedAt},${p.endsAt}" style="--p:${frac(p)}"`:'';
+const ago=ts=>{const s=(Date.now()-ts)/1000;return s<45?T('justNow'):T('minAgo',{n:Math.max(1,Math.round(s/60))})};
+const agoEl=ts=>`<span data-ago="${ts}">${T('checked',{t:ago(ts)})}</span>`;
+const connLabel=d=>d.conn==='w5'?T('w5'):d.conn==='w24'?T('w24'):T('lan',{n:d.conn.slice(3)});
+const connShort=d=>d.conn==='w5'?'5G':d.conn==='w24'?'2.4G':'LAN'+d.conn.slice(3);
+const connIc=d=>d.conn.startsWith('lan')?'eth':'wifi';
+const since=m=>m>=1440?T('sinceD'):m<60?T('sinceM',{m}):(m%60?T('sinceH',{h:Math.floor(m/60),m:m%60}):T('sinceHH',{h:m/60}));
+const mask=mac=>mac.slice(0,5)+':••:••:'+mac.slice(-5);
+const isPaused=(st,id)=>!!st.pause&&(st.pause.target==='all'||st.pause.target===id);
+const isPend=(st,id)=>!!st.pending&&(st.pending.target===id||st.pending.target==='all');
+const typeOf=(t)=>t==='all'?'users':byId(t).type;
+const maxToday=()=>{const n=new Date(),e=new Date(n);e.setHours(23,59,0,0);return Math.floor((e-n)/60000)};
+const overMidnight=min=>min>maxToday();
+
+const IC={
+phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 18.5h2"/>',
+tv:'<rect x="2.5" y="4.5" width="19" height="12.5" rx="2.2"/><path d="M8 20.5h8"/>',
+tablet:'<rect x="4.5" y="2.5" width="15" height="19" rx="2.6"/><path d="M11 18.5h2"/>',
+console:'<path d="M6.6 8h10.8a4 4 0 0 1 3.9 4.9l-.9 4a2.4 2.4 0 0 1-4.1 1.1L14.6 16H9.4l-1.7 2a2.4 2.4 0 0 1-4.1-1.1l-.9-4A4 4 0 0 1 6.6 8z"/><path d="M8 10.8v3.4M6.3 12.5h3.4M15.5 11.5h.01M17.5 13.5h.01"/>',
+laptop:'<rect x="4" y="5" width="16" height="11" rx="1.6"/><path d="M2 19.5h20"/>',
+speaker:'<rect x="6" y="2.5" width="12" height="19" rx="3.2"/><circle cx="12" cy="14" r="3"/><path d="M12 6.8h.01"/>',
+unknown:'<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="M10 10a2 2 0 1 1 2.7 1.9c-.5.2-.7.5-.7 1v.3M12 16h.01"/>',
+watch:'<circle cx="12" cy="12" r="5.5"/><path d="M9 6.8l.6-4.3h4.8l.6 4.3M9 17.2l.6 4.3h4.8l.6-4.3M12 10v2l1.3 1"/>',
+reader:'<rect x="5" y="2.5" width="14" height="19" rx="2.2"/><path d="M8.5 7h7M8.5 10.5h7M8.5 14h4"/>',
+users:'<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0M16 4.9a3.4 3.4 0 0 1 0 6.2M18 14.3a6.2 6.2 0 0 1 3.2 5.7"/>',
+wifi:'<path d="M2.5 9a14 14 0 0 1 19 0M5.6 12.4a9.5 9.5 0 0 1 12.8 0M8.8 15.7a5 5 0 0 1 6.4 0M12 19.2h.01"/>',
+eth:'<path d="M4 9h16v8H4zM8 9V6h8v3M8 13v1M12 13v1M16 13v1"/>',
+pause:'<path d="M9 5.5v13M15 5.5v13" stroke-width="2.6"/>',
+play:'<path d="M7.5 5v14l11-7z" fill="currentColor" stroke-width="1.2"/>',
+tune:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+refresh:'<path d="M20 11.5a8 8 0 1 0-2.4 5.6M20 4.5v7h-7"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 6l6 6-6 6"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+close:'<path d="M6 6l12 12M18 6L6 18"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+inf:'<path d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.3-5.5 4z"/>',
+timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.5 2.5h5M18.6 6.4l1.4-1.4"/>',
+alert:'<path d="M12 3.5L2.5 20h19L12 3.5zM12 10v4.5M12 17.4h.01"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+widget:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="17" height="7" rx="1.6"/>',
+router:'<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M10.5 16.5h.01M12 13V9.5M8.6 7a5 5 0 0 1 6.8 0M6.2 4.4a8.6 8.6 0 0 1 11.6 0"/>',
+eye:'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/>',
+swap:'<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+del:'<path d="M9 5h11v14H9l-6-7z M12.5 9.5l5 5M17.5 9.5l-5 5"/>',shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+bat:'<rect x="2.5" y="7" width="17" height="10" rx="2.5"/><rect x="4.5" y="9" width="11" height="6" rx="1" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3"/>'
+};
+const ic=(n,s=20,cls='')=>`<svg class="ic ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+
+/* =========================================================
+   STATE
+   ========================================================= */
+function baseState(){return{screen:'home',sheet:null,draft:{target:'all',mode:'timed',min:20},pause:null,pending:null,error:false,stale:false,checkedAt:Date.now(),names:{},widgetMin:15,showOffline:false,langSetting:'system',renaming:false,renameDraft:'',sel:'tv',toast:null,connecting:false,refreshing:false,fx:null,addr:'192.168.1.1',user:'',pass:'',showPass:false,remember:true,keyFresh:true,failNext:false}}
+function mkPause(target,mode,min,elapsedMin){const now=Date.now(),startedAt=now-elapsedMin*60000;return{target,mode,min,startedAt,endsAt:mode==='timed'?startedAt+min*60000:null}}
+const SNAPS=[
+ {k:'connect',t:'Connect & remember',n:'First run. The router address is prefilled. “Remember securely” is on by default and explains why: the widget needs it.',f:s=>{s.screen='connect';s.user='user';s.pass='••••••••'}},
+ {k:'home',t:'Home · everyone online',n:'Idle home. The pause-everyone action and the device list are one tap away, with the last-checked time visible.',f:s=>{}},
+ {k:'pause',t:'Setting up a timed pause',n:'Target, mode and minutes in one surface. Quick chips cover the common 10/20 cases, and the return time is shown live.',f:s=>{s.sheet='pause';s.draft={target:'tv',mode:'timed',min:20}}},
+ {k:'pending',t:'Waiting for readback',n:'Nothing is shown as paused until the router confirms it. Controls are disabled while the write is in flight.',f:s=>{s.pending={kind:'pause',target:'tv',mode:'timed',min:20}}},
+ {k:'devTimed',t:'One device paused · timer',n:'The active pause takes over the hero area, with a live countdown, the return time and Resume.',f:s=>{s.pause=mkPause('tv','timed',20,7.9)}},
+ {k:'allIndef',t:'Everyone paused · indefinitely',n:'An indefinite pause stays clearly “until you resume” and uses a different visual rhythm from a countdown.',f:s=>{s.pause=mkPause('all','indef',0,23)}},
+ {k:'replace',t:'Replacing the current pause',n:'Picking a new target while a pause runs asks for explicit replacement and names both sides.',f:s=>{s.pause=mkPause('tv','timed',20,7.9);s.sheet='replace';s.draft={target:'ipad',mode:'timed',min:10}}},
+ {k:'thisPhone',t:'Pausing this phone',n:'Self-pause warns about the observed Wi‑Fi lockout and steers you toward a timer.',f:s=>{s.sheet='pause';s.draft={target:'me',mode:'indef',min:20}}},
+ {k:'device',t:'Details & local rename',n:'An unknown hostname gets a human name. Router data stays visible, and the screen states that the name is local only.',f:s=>{s.screen='device';s.sel='unk';s.renaming=true;s.renameDraft=LANG==='ar'?'هاتف الضيف':'Guest phone'}},
+ {k:'settings',t:'Settings',n:'Router and credentials, a language override, and the widget timer length, with a live widget preview.',f:s=>{s.screen='settings'}},
+ {k:'error',t:'Failure & out-of-date state',n:'A failed write says nothing changed. A stale banner explains that another phone may have changed things.',f:s=>{s.pause=mkPause('tv','timed',20,7.9);s.error=true;s.stale=true;s.checkedAt=Date.now()-6*60000}},
+];
+let LIVE=baseState();
+const S={variant:'A',motion:'lively'};
+
+/* =========================================================
+   COMMON RENDER PIECES
+   ========================================================= */
+const statusBar=()=>`<div class="sb"><span class="ltr" data-clock>${fmtClock(new Date())}</span><span class="sb-i">${ic('wifi',15)}${ic('bat',19)}</span></div>`;
+function phoneHTML(V,st,live){
+  const fx=live?st.fx:null;
+  return `<div class="phone v${V.id}" dir="${LANG==='ar'?'rtl':'ltr'}" lang="${LANG}"><div class="scr">${statusBar()}<div class="view ${fx==='screen'?'fx-screen':''}">${V.screen(st,fx)}</div>${V.overlay(st,fx)}${st.toast?`<div class="toast">${ic('check',18)}<span>${esc(st.toast)}</span></div>`:''}<div class="gbar"></div></div></div>`;
+}
+const scrim=(fx,lite)=>`<div class="scrim ${lite?'lite':''} ${fx==='sheet'?'fx-scrim':''}" data-act="dismiss"></div>`;
+const ctaLabel=(st)=>{const n=nameOf(st,st.draft.target);return st.draft.mode==='timed'?T('pauseXMin',{d:n,n:st.draft.min}):T('pauseX',{d:n})};
+const selfWarn=t=>t==='me'?'me':t==='all'?'all':null;
+
+/* =========================================================
+   VARIANT A — HALO
+   ========================================================= */
+const A={id:'A',inlineReplace:false};
+A.logo=()=>`<span class="a-logo">${ic('pause',14)}</span>`;
+A.screen=(st,fx)=>st.screen==='connect'?A.connect(st):st.screen==='settings'?A.settings(st):st.screen==='device'?A.device(st):A.home(st,fx);
+A.bar=(st,title)=>title?`<div class="a-bar"><button class="a-ib" data-act="go:home" aria-label="${T('back')}">${ic('back',20,'flip')}</button><h2>${title}</h2><span style="width:42px"></span></div>`:
+ `<div class="a-bar"><div class="a-brand">${A.logo()}<span>NetPause</span></div><div class="a-acts"><button class="a-ib ${st.refreshing?'spin':''}" data-act="refresh" aria-label="${T('refresh')}">${ic('refresh')}</button><button class="a-ib" data-act="go:settings" aria-label="${T('settings')}">${ic('tune')}</button></div></div>`;
+A.banners=st=>(st.error?`<div class="a-ban err">${ic('alert',18)}<div><b>${T('errTitle')}</b><p>${T('errBody')}</p><div class="acts"><button data-act="retry">${T('retry')}</button><button data-act="errx">${T('dismiss')}</button></div></div></div>`:'')+
+ (st.stale&&!st.error?`<div class="a-ban">${ic('refresh',18)}<div><b>${T('staleTitle')}</b><p>${T('staleBody')}</p><div class="acts"><button data-act="refresh">${T('refresh')}</button></div></div></div>`:'');
+A.halo=st=>{
+  const on=online(),p=st.pause,pend=st.pending,R=128;
+  const orbs=on.map((d,i)=>{const a=(-90+i*360/on.length)*Math.PI/180;const x=150+R*Math.cos(a),y=150+R*Math.sin(a);const P=isPaused(st,d.id);const dim=p&&p.target!=='all'&&!P;
+    return `<button class="a-orb ${P?'is-p':''} ${d.me?'is-me':''} ${dim?'is-dim':''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--d:${i}" data-act="open:${d.id}" aria-label="${esc(nameOf(st,d.id))}">${ic(d.type,20)}</button>`}).join('');
+  let ring=`<circle cx="150" cy="150" r="104" class="trk"/><circle cx="150" cy="150" r="146" class="orbit"/>`;
+  if(pend)ring+=`<circle cx="150" cy="150" r="104" class="wait"/>`;
+  else if(p&&p.mode==='timed')ring+=`<circle cx="150" cy="150" r="104" class="prog" transform="rotate(-90 150 150)" ${pg(p)}/>`;
+  else if(p)ring+=`<circle cx="150" cy="150" r="104" class="inf"/>`;
+  let core;
+  if(pend){core=`<div class="a-core"><div class="a-spin"></div><div class="a-wt">${T('confirming')}</div><div class="a-sm" style="margin:4px 0 0">${esc(T(pend.kind==='resume'?'resumingX':'pausingX',{d:nameOf(st,pend.target)}))}</div></div>`}
+  else if(p){core=`<div class="a-core paused"><div class="a-tl">${ic(typeOf(p.target),14)}<span>${esc(nameOf(st,p.target))}</span></div>${p.mode==='timed'?`<div class="a-cd">${cd(p)}</div><div class="a-sm">${T('backAt',{t:fmtClock(new Date(p.endsAt))})}</div>`:`<div style="color:var(--pz);margin:4px 0 2px">${ic('inf',44)}</div><div class="a-sm">${T('pausedIndef')}</div>`}<button class="a-res" data-act="resume">${ic('play',14)} ${T('resume')}</button></div>`}
+  else core=`<div class="a-core idle"><div class="a-n">${on.length}</div><div class="a-cl">${T('devicesOnline')}</div><button class="a-pall" data-act="open:all">${ic('pause',15)} ${T('pauseEveryone')}</button></div>`;
+  return `<div class="a-halo"><svg class="a-ring" viewBox="0 0 300 300">${ring}</svg>${core}${orbs}</div>`;
+};
+A.row=(st,d)=>{const P=isPaused(st,d.id),W=isPend(st,d.id),p=st.pause;
+  const tr=P?(p.mode==='timed'?`<span class="a-pc">${cd(p)}</span>`:`<span class="a-pc">${ic('inf',14)}</span>`):W?`<span class="a-wc">•••</span>`:`<span class="a-pb">${ic('pause',15)}</span>`;
+  return `<button class="a-row ${P?'is-p':''}" data-act="open:${d.id}"><span class="a-av">${ic(d.type,21)}</span><span class="a-rt"><span class="a-nm"><span>${esc(nameOf(st,d.id))}</span>${d.me?`<i class="a-me">${T('thisPhone')}</i>`:''}</span><span class="a-mt">${ic(connIc(d),13)} <bdi>${connLabel(d)}</bdi> · <bdi>${since(d.since)}</bdi></span></span>${tr}</button>`};
+A.home=(st,fx)=>{const on=online(),off=offlineDevs();
+  return `${A.bar(st)}<div class="scroll ${fx==='screen'?'stag':''}">${A.halo(st)}<div class="a-chk ${st.stale?'stale':''}"><button data-act="refresh"><i></i>${agoEl(st.checkedAt)}</button></div>${A.banners(st)}
+  <div class="a-sec"><span>${T('devices')}</span><b>${on.length}</b></div><div class="a-list">${on.map(d=>A.row(st,d)).join('')}</div>
+  <button class="a-off" data-act="offline"><span>${T('recentlySeen')} · ${off.length}</span>${ic('chev',16,st.showOffline?'':'flip')}</button>
+  ${st.showOffline?`<div class="a-list" style="margin-top:8px">${off.map(d=>`<div class="a-row off"><span class="a-av">${ic(d.type,21)}</span><span class="a-rt"><span class="a-nm"><span>${esc(nameOf(st,d.id))}</span></span><span class="a-mt">${T('lastSeen',{t:d.seen[LANG]})}</span></span></div>`).join('')}</div>`:''}</div>`};
+A.dialV=min=>{const m=min%60,f=(m===0&&min>0)?1:m/60;return{off:(603.19*(1-f)).toFixed(2),deg:(f*360).toFixed(1),lap:min>=60?1:0}};
+A.dial=st=>{const min=st.draft.min,v=A.dialV(min);let t='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,maj=i%5===0,r1=maj?104:107,r2=113;t+=`<line x1="${(116+r1*Math.sin(a)).toFixed(1)}" y1="${(116-r1*Math.cos(a)).toFixed(1)}" x2="${(116+r2*Math.sin(a)).toFixed(1)}" y2="${(116-r2*Math.cos(a)).toFixed(1)}" class="${maj?'maj':''}"/>`}
+  const lb=[0,15,30,45].map(n=>{const a=n*6*Math.PI/180;return `<text class="d-lbl" x="${(116+76*Math.sin(a)).toFixed(1)}" y="${(116-76*Math.cos(a)).toFixed(1)}">${n}</text>`}).join('');
+  return `<div class="a-dial" data-dial><svg viewBox="0 0 232 232"><g class="tk">${t}</g>${lb}<circle cx="116" cy="116" r="96" class="d-trk"/><circle cx="116" cy="116" r="96" class="d-lap" data-k="lap" style="opacity:${v.lap}"/><circle cx="116" cy="116" r="96" class="d-arc" data-k="arc" transform="rotate(-90 116 116)" style="stroke-dasharray:603.19;stroke-dashoffset:${v.off}"/><g class="d-knob" data-k="knob" style="transform:rotate(${v.deg}deg)"><circle cx="116" cy="20" r="12"/></g></svg><div class="a-dial-c"><span class="a-dial-n ltr" data-k="num">${min}</span><span class="a-dial-u">${T('min')}</span><span class="a-dial-e" data-k="ends">${T('backAt',{t:endClock(min)})}</span></div></div>`};
+A.patch=(root,st)=>{const v=A.dialV(st.draft.min),q=k=>root.querySelector(`[data-k=${k}]`);
+  if(q('arc'))q('arc').style.strokeDashoffset=v.off;if(q('lap'))q('lap').style.opacity=v.lap;if(q('knob'))q('knob').style.transform=`rotate(${v.deg}deg)`;
+  if(q('num'))q('num').textContent=st.draft.min;if(q('ends'))q('ends').textContent=T('backAt',{t:endClock(st.draft.min)});if(q('cta'))q('cta').textContent=ctaLabel(st);
+  root.querySelectorAll('[data-chip]').forEach(b=>b.classList.toggle('on',+b.dataset.chip===st.draft.min))};
+A.note=(st)=>{const t=st.draft.target,p=st.pause,w=selfWarn(t);let h='';
+  if(p&&p.target!==t)h+=`<div class="a-note swap">${ic('swap',17)}<span><b>${T('replacesX',{d:esc(nameOf(st,p.target))})}</b><br>${T('replaceShort',{d:esc(nameOf(st,p.target))})}</span></div>`;
+  if(w)h+=`<div class="a-note">${ic('alert',17)}<span>${T(w==='me'?'cautionMe':'cautionAll')}</span></div>`;
+  if(st.draft.mode==='timed'&&overMidnight(st.draft.min))h+=`<div class="a-note">${ic('timer',17)}<span>${T('midnight',{n:maxToday()})}</span></div>`;return h};
+A.pauseSheet=(st,fx)=>{const t=st.draft.target,isAll=t==='all',d=isAll?null:byId(t),p=st.pause,already=p&&p.target===t,timed=st.draft.mode==='timed';
+  const head=`<div class="a-sh-h"><span class="a-av">${ic(typeOf(t),24)}</span><div style="min-width:0"><h3>${esc(nameOf(st,t))}</h3><p>${isAll?T('inclMe',{n:online().length}):`${connLabel(d)} · <span class="ltr">${d.ip}</span>`}</p></div>${isAll?'':`<button class="a-ib" data-act="go:device:${t}" aria-label="${T('details')}">${ic('info',19)}</button>`}</div>`;
+  let body;
+  if(already){body=`<div class="a-act"><div class="a-pill p" style="margin-bottom:10px">${ic('pause',13)} ${T('alreadyPaused')}</div>${p.mode==='timed'?`<div class="a-cd">${cd(p)}</div><div class="a-sm">${T('backAt',{t:fmtClock(new Date(p.endsAt))})}</div>`:`<div style="color:var(--pz);display:flex;justify-content:center">${ic('inf',56)}</div><div class="a-sm">${T('pausedIndef')}</div>`}<p class="a-sm" style="margin-top:6px">${T('alreadyBody')}</p></div><button class="a-cta pz" data-act="resume">${ic('play',16)} ${T('resumeNow')}</button>`}
+  else body=`${A.note(st)}<div class="a-segc ${timed?'':'r'}"><button class="${timed?'on':''}" data-act="mode:timed">${ic('timer',17)} ${T('timer')}</button><button class="${timed?'':'on'}" data-act="mode:indef">${ic('inf',17)} ${T('untilResume')}</button></div>
+   ${timed?`${A.dial(st)}<div class="a-chips">${[10,15,20,30,45,60].map(n=>`<button data-chip="${n}" data-act="min:${n}" class="${st.draft.min===n?'on':''}"><span class="ltr">${n}</span></button>`).join('')}</div>`:`<div class="a-inf"><div class="big">${ic('inf',56)}</div><p>${T('indefExplain')}</p></div>`}
+   <button class="a-cta" data-act="confirm" ${timed&&overMidnight(st.draft.min)?'disabled':''}>${ic('pause',16)} <span data-k="cta">${esc(ctaLabel(st))}</span></button>`;
+  return `${scrim(fx)}<div class="a-sheet ${fx==='sheet'?'fx-sheet':''}"><div class="a-handle"></div>${head}${body}</div>`};
+A.replaceDlg=(st,fx)=>{const p=st.pause,t=st.draft.target,a=nameOf(st,p.target),b=nameOf(st,t);
+  return `${scrim(fx)}<div class="a-dlg ${fx==='sheet'?'fx-dlg':''}"><div class="a-swap"><span class="a-av p">${ic(typeOf(p.target),26)}</span><span class="arr">${ic('arrow',22,'flip')}</span><span class="a-av n">${ic(typeOf(t),26)}</span></div><h3>${T('replaceTitle')}</h3><p>${esc(T('replaceBody',{a,b}))}</p>
+  <div class="a-dlg-m"><div>${T('nowLbl')}<b>${esc(a)}</b>${p.mode==='timed'?T('leftLbl',{t:cd(p)}):T('untilResume')}</div><div>${T('nextLbl')}<b>${esc(b)}</b>${st.draft.mode==='timed'?T('minShort',{n:st.draft.min}):T('untilResume')}</div></div>
+  <button class="a-cta pz" data-act="commit">${ic('swap',17)} ${T('replace')}</button><button class="a-ghost" data-act="dismiss">${T('keepCurrent')}</button></div>`};
+A.renameSheet=(st,fx)=>`${scrim(fx)}<div class="a-sheet ${fx==='sheet'?'fx-sheet':''}"><div class="a-handle"></div><div class="a-sh-h"><span class="a-av">${ic(byId(st.sel).type,24)}</span><div><h3>${T('rename')}</h3><p class="ltr">${byId(st.sel).host}</p></div></div><label class="a-field"><span>${T('customName')}</span><div class="a-inp">${ic('edit',18)}<input data-model="renameDraft" value="${esc(st.renameDraft)}"></div></label><div class="a-note" style="background:var(--pri2);color:#1f4f4a">${ic('lock',17)}<span>${T('renameHint')}</span></div><button class="a-cta" data-act="renameSave">${ic('check',17)} ${T('save')}</button><button class="a-ghost" data-act="dismiss">${T('cancel')}</button></div>`;
+A.overlay=(st,fx)=>st.renaming?A.renameSheet(st,fx):st.sheet==='pause'?A.pauseSheet(st,fx):st.sheet==='replace'?A.replaceDlg(st,fx):'';
+A.device=st=>{const d=byId(st.sel),P=isPaused(st,d.id),custom=st.names[d.id]||d.name;
+  return `${A.bar(st,T('device'))}<div class="scroll"><div class="a-devh"><span class="a-av" style="display:grid">${ic(d.type,40)}</span><h1>${esc(nameOf(st,d.id))}</h1><div class="sub ltr">${custom?d.host:T('unnamed')}</div><div class="row"><span class="a-pill ${P?'p':''}">${P?ic('pause',13)+' '+T('paused'):'● '+T('onlineWord')}</span>${d.me?`<span class="a-pill">${ic('phone',13)} ${T('thisPhone')}</span>`:''}<button class="a-pill btn" data-act="rename">${ic('edit',13)} ${T('rename')}</button></div></div>
+  <div class="a-card"><div class="a-kv"><span>${T('routerName')}</span><b class="ltr">${d.host}</b></div><div class="a-kv"><span>${T('ipAddr')}</span><b class="ltr">${d.ip}</b></div><div class="a-kv"><span>${T('macAddr')}</span><b class="ltr">${mask(d.mac)}</b></div><div class="a-kv"><span>${T('connection')}</span><b>${connLabel(d)}</b></div><div class="a-kv"><span>${T('connectedFor')}</span><b>${since(d.since)}</b></div></div>
+  <div class="a-foot">${ic('lock',14)} ${T('renameHint')}</div></div><div class="a-bot">${P?`<button class="a-cta pz" data-act="resume">${ic('play',16)} ${T('resumeNow')}</button>`:`<button class="a-cta" data-act="open:${d.id}">${ic('pause',16)} ${T('pauseThis')}</button>`}</div>`};
+A.settings=st=>`${A.bar(st,T('settings'))}<div class="scroll">
+  <div class="a-set-h">${T('router')}</div><div class="a-card"><div class="a-srow"><span class="ico">${ic('router',18)}</span><div class="t"><b>${T('routerAddr')}</b><small class="ltr">${st.addr}</small></div></div><div class="a-srow"><span class="ico">${ic('lock',18)}</span><div class="t"><b>${T('credentials')}</b><small>${T('credSaved')}</small></div>${ic('check',18)}</div><button class="a-srow" data-act="test"><span class="ico">${ic('refresh',18)}</span><div class="t"><b>${T('testConn')}</b></div>${ic('chev',16,'flip')}</button><button class="a-srow" data-act="forget" style="color:var(--err)"><span class="ico">${ic('close',18)}</span><div class="t"><b>${T('forget')}</b></div></button></div>
+  <div class="a-set-h">${T('language')}</div><div class="a-card">${['system','en','ar'].map(l=>`<button class="a-srow" data-act="lang:${l}"><div class="t"><b>${T(l==='system'?'langSystem':l==='en'?'langEn':'langAr')}</b>${l==='system'?`<small>English</small>`:''}</div><span class="a-radio ${st.langSetting===l?'on':''}"></span></button>`).join('')}</div>
+  <div class="a-set-h">${T('widget')}</div><div class="a-card"><div class="a-srow"><span class="ico">${ic('widget',18)}</span><div class="t"><b>${T('widgetLen')}</b><small>${T('widgetHint')}</small></div></div><div class="a-srow" style="justify-content:space-between"><div style="transform:scale(.62);transform-origin:var(--o,left) center;width:105px;height:105px;margin-inline-end:-10px">${WG(A,st,'sm',{kind:'idle'})}</div><div class="a-step"><button data-act="wmin:-5">${ic('minus',16)}</button><b>${T('minShort',{n:st.widgetMin})}</b><button data-act="wmin:5">${ic('plus',16)}</button></div></div></div>
+  <div class="a-set-h">${T('devices')}</div><div class="a-card"><button class="a-srow" data-act="offline"><div class="t"><b>${T('showOffline')}</b></div><span class="a-toggle ${st.showOffline?'on':''}"></span></button></div>
+  <div class="a-set-h">${T('about')}</div><div class="a-card"><div class="a-srow"><span class="ico">${ic('shield',18)}</span><div class="t"><small>${T('aboutBody')}</small></div></div></div></div>`;
+A.connect=st=>`<div class="scroll"><div class="a-con"><div class="a-art"><i></i><i></i><i></i><span class="core">${ic('router',30)}</span></div><h1>${T('connectTitle')}</h1><p>${T('connectSub')}</p>
+  <label class="a-field"><span>${T('routerAddr')}</span><div class="a-inp">${ic('globe',18)}<input class="ltr" data-model="addr" value="${esc(st.addr)}" style="direction:ltr;text-align:start"></div></label>
+  <label class="a-field"><span>${T('username')}</span><div class="a-inp">${ic('user',18)}<input data-model="user" value="${esc(st.user)}"></div></label>
+  <label class="a-field"><span>${T('password')}</span><div class="a-inp">${ic('lock',18)}<input data-model="pass" type="${st.showPass?'text':'password'}" value="${esc(st.pass)}"><button data-act="eye" aria-label="show">${ic('eye',18)}</button></div></label>
+  <button class="a-rem" data-act="remember" style="width:100%;text-align:start"><div style="flex:1"><b>${T('remember')}</b><small>${T('rememberHint')}</small></div><span class="a-toggle ${st.remember?'on':''}"></span></button>
+  <button class="a-cta" data-act="connect" ${st.connecting?'disabled':''}>${st.connecting?`<span class="a-spin" style="width:18px;height:18px;margin:0;border-width:2px"></span> ${T('connecting')}`:T('connect')}</button>
+  <div class="a-foot" style="margin-top:14px">${ic('wifi',14)} ${T('onWifi')}</div></div></div>`;
+
+/* =========================================================
+   VARIANT B — CONSOLE
+   ========================================================= */
+const B={id:'B',inlineReplace:true,PX:14};
+B.screen=(st,fx)=>st.screen==='connect'?B.connect(st):st.screen==='settings'?B.settings(st):st.screen==='device'?B.device(st):B.home(st,fx);
+B.top=st=>`<div class="b-top"><div class="b-word">NetPause<span class="ltr">HG8245X6</span></div><div class="b-acts"><button class="b-ib ${st.refreshing?'spin':''}" data-act="refresh" aria-label="${T('refresh')}">${ic('refresh',19)}</button><button class="b-ib" data-act="go:settings" aria-label="${T('settings')}">${ic('tune',19)}</button></div></div>`;
+B.island=st=>{const p=st.pause,pend=st.pending;
+  if(pend)return `<div class="b-isl wait"><span class="b-sp"></span>${T('confirming')}</div>`;
+  if(p)return `<button class="b-isl live" data-act="open:${p.target}"><span class="b-dot pz"></span><b>${esc(nameOf(st,p.target))}</b><span class="mono">${p.mode==='timed'?cd(p):'∞'}</span>${p.mode==='timed'?`<i class="b-isl-bar" ${pg(p)}></i>`:''}</button>`;
+  return `<button class="b-isl ${st.stale?'stale':''}" data-act="refresh"><span class="b-dot ${st.stale?'st':''}"></span><span class="mono ltr">${online().length}</span> ${T('online')} · ${agoEl(st.checkedAt)}</button>`};
+B.banners=st=>(st.error?`<div class="b-ban err">${ic('alert',18)}<div><b>${T('errTitle')}</b><p>${T('errBody')}</p><div class="acts"><button data-act="retry">${T('retry')}</button><button data-act="errx">${T('dismiss')}</button></div></div></div>`:'')+(st.stale&&!st.error?`<div class="b-ban">${ic('refresh',18)}<div><b>${T('staleTitle')}</b><p>${T('staleBody')}</p><div class="acts"><button data-act="refresh">${T('refresh')}</button></div></div></div>`:'');
+B.hero=st=>{const on=online(),p=st.pause,allP=p&&p.target==='all',W=st.pending&&st.pending.target==='all';
+  if(allP)return `<div class="b-hero is-p"><div class="b-ht"><span class="b-lbl">${ic('users',14)} ${T('allDevices')}</span><span class="b-lbl">${p.mode==='timed'?T('timer'):'∞'}</span></div><div class="b-big">${p.mode==='timed'?cd(p):ic('inf',58)}</div><div class="b-sub">${p.mode==='timed'?T('backAt',{t:fmtClock(new Date(p.endsAt))}):T('pausedIndef')}</div><button class="b-res" data-act="resume" ${st.pending?'disabled':''}>${ic('play',16)} ${T('resume')}</button></div>`;
+  return `<div class="b-hero ${W?'is-w':''}"><div class="b-ht"><span class="b-lbl">${ic('users',14)} ${T('allDevices')}</span><span class="b-lbl ltr">${on.length}/${on.length} ${LANG==='ar'?'':'UP'}</span></div><div class="b-glyphs">${on.map((d,i)=>`<span class="${d.me?'me':''}" style="--d:${i}">${ic(d.type,16)}</span>`).join('')}</div><div class="b-hr"><div><div class="b-h1">${T('pauseEveryone')}</div><div class="b-sub">${T('inclPhone')}</div></div><button class="b-go" data-act="open:all" aria-label="${T('pauseEveryone')}" ${st.pending?'disabled':''}>${ic('pause',24)}</button></div></div>`};
+B.tile=(st,d)=>{const P=isPaused(st,d.id),W=isPend(st,d.id),p=st.pause,sel=(st.sheet==='pause'||st.sheet==='replace')&&st.draft.target===d.id;
+  return `<button class="b-tile ${P?'is-p':''} ${W?'is-w':''} ${sel?'is-sel':''}" data-act="open:${d.id}"><div class="b-tt"><span class="b-ico">${ic(d.type,21)}</span><span class="b-badge ${d.me?'me':''} ltr">${d.me?T('you'):connShort(d)}</span></div><div class="b-tn">${esc(nameOf(st,d.id))}</div><div class="b-tm">${P?(p.mode==='timed'?`⏸ ${cd(p)}`:`⏸ ∞`):W?'SYNC…':`<span class="ltr">${d.ip}</span>`}</div>${P&&p.mode==='timed'?`<i class="b-tbar" ${pg(p)}></i>`:''}</button>`};
+B.home=(st,fx)=>{const on=online(),off=offlineDevs();
+  return `${B.top(st)}<div class="b-islw">${B.island(st)}</div><div class="scroll b-pad ${fx==='screen'?'stag':''}">${B.banners(st)}${B.hero(st)}<div class="b-sh"><span class="b-lbl">${T('devices')} · ${on.length}</span><span class="b-lbl">${T('holdToPause')}</span></div><div class="b-grid stag">${on.map(d=>B.tile(st,d)).join('')}</div>
+  <div class="b-offl"><button class="b-offh" data-act="offline"><span class="b-lbl">${T('recentlySeen')} · ${off.length}</span>${ic(st.showOffline?'minus':'plus',16)}</button>${st.showOffline?off.map(d=>`<div class="b-orow">${ic(d.type,18)}<span>${esc(nameOf(st,d.id))}</span><span class="mono">${d.seen[LANG]}</span></div>`).join(''):''}</div></div>`};
+B.tape=st=>{let t='';for(let i=0;i<=180;i++)t+=`<i style="inset-inline-start:${i*B.PX}px" class="${i%5?'':'m'} ${i%10?'':'l'}">${i%10===0?`<b>${i}</b>`:''}</i>`;return t};
+B.tx=min=>`translateX(${(LANG==='ar'?1:-1)*min*B.PX}px)`;
+B.patch=(root,st)=>{const q=k=>root.querySelector(`[data-k=${k}]`);if(q('num'))q('num').textContent=st.draft.min;if(q('ends'))q('ends').textContent='→ '+T('backAt',{t:endClock(st.draft.min)});if(q('tape'))q('tape').style.transform=B.tx(st.draft.min);if(q('cta'))q('cta').textContent=T('holdMin',{n:st.draft.min});root.querySelectorAll('[data-chip]').forEach(b=>b.classList.toggle('on',+b.dataset.chip===st.draft.min))};
+B.dock=(st,fx)=>{const t=st.draft.target,p=st.pause,already=p&&p.target===t,rep=p&&!already,timed=st.draft.mode==='timed',w=selfWarn(t);
+  let body;
+  if(already)body=`<div class="b-actv"><div class="b-lbl" style="justify-content:center">${T('alreadyPaused')}</div><div class="b-big" style="margin:10px 0 2px;display:flex;justify-content:center">${p.mode==='timed'?cd(p):ic('inf',58)}</div><div class="b-sub">${p.mode==='timed'?T('backAt',{t:fmtClock(new Date(p.endsAt))}):T('pausedIndef')}</div><div class="b-sub" style="margin-top:6px">${T('alreadyBody')}</div></div><button class="b-res" data-act="resume">${ic('play',16)} ${T('resumeNow')}</button>`;
+  else body=`${rep?`<div class="b-warn ${st.sheet==='replace'?'hl':''}">${ic('swap',18)}<div><b>${T('replacesX',{d:esc(nameOf(st,p.target))})}</b><span>${p.mode==='timed'?T('leftLbl',{t:cd(p)})+' · ':''}${T('replaceShort',{d:esc(nameOf(st,p.target))})}</span></div></div>`:''}
+   ${w?`<div class="b-warn me">${ic('alert',18)}<div><span>${T(w==='me'?'cautionMe':'cautionAll')}</span></div></div>`:''}
+   <div class="b-modes"><button class="${timed?'on':''}" data-act="mode:timed">${ic('timer',18)} ${T('timer')}</button><button class="${timed?'':'on'}" data-act="mode:indef">${ic('inf',18)} ${T('untilResume')}</button></div>
+   ${timed?`<div class="b-ro"><span class="b-num ltr" data-k="num">${st.draft.min}</span><span class="b-unit">${T('min')}</span></div><div class="b-ends" data-k="ends">→ ${T('backAt',{t:endClock(st.draft.min)})}</div><div class="b-ruler" data-ruler><div class="b-tape" data-k="tape" style="transform:${B.tx(st.draft.min)}">${B.tape(st)}</div><i class="b-needle"></i></div><div class="b-quick">${[10,15,20,30,60].map(n=>`<button data-chip="${n}" data-act="min:${n}" class="${st.draft.min===n?'on':''}">${n}</button>`).join('')}</div>${overMidnight(st.draft.min)?`<div class="b-warn">${ic('timer',18)}<div><span>${T('midnight',{n:maxToday()})}</span></div></div>`:''}`
+   :`<div class="b-indef"><span class="g">${ic('inf',34)}</span><p>${T('indefExplain')}</p></div>`}
+   <button class="b-hold" data-hold="confirm" ${timed&&overMidnight(st.draft.min)?'disabled':''}><span class="b-fill"></span><span class="hl">${ic('pause',18)}<span data-k="cta">${timed?T('holdMin',{n:st.draft.min}):T('holdToPause')}</span></span></button>`;
+  return `${scrim(fx,true)}<div class="b-dock ${fx==='sheet'?'fx-sheet':''}"><div class="b-dh"><div><div class="b-lbl">${T('target')}</div><div class="b-dn">${ic(typeOf(t),20)}<span>${esc(nameOf(st,t))}</span></div></div><div class="b-acts">${t!=='all'?`<button class="b-ib" data-act="go:device:${t}" aria-label="${T('details')}">${ic('info',18)}</button>`:''}<button class="b-ib" data-act="dismiss" aria-label="close">${ic('close',18)}</button></div></div>${body}</div>`};
+B.overlay=(st,fx)=>(st.sheet==='pause'||st.sheet==='replace')?B.dock(st,fx):'';
+B.device=st=>{const d=byId(st.sel),P=isPaused(st,d.id);
+  return `<div class="b-top2"><button class="b-ib" data-act="go:home" aria-label="${T('back')}">${ic('back',19,'flip')}</button><span class="b-lbl">${T('device')}</span><span style="width:40px"></span></div><div class="scroll b-pad">
+  <div class="b-dvh"><span class="b-ico xl" style="${P?'background:var(--pz);color:#1a1100':''}">${ic(d.type,40)}</span><span class="b-badge ${P?'':'me'}" style="${P?'background:var(--pz);color:#1a1100':''}">${P?T('pausedWord').toUpperCase():T('onlineWord').toUpperCase()}</span></div>
+  ${st.renaming?`<div class="b-ren"><label class="b-lbl">${T('customName')}</label><input data-model="renameDraft" value="${esc(st.renameDraft)}"><div class="r"><button class="b-btn" data-act="renameSave">${ic('check',17)} ${T('save')}</button><button class="b-btn ghost" data-act="dismiss">${T('cancel')}</button></div><p>${ic('lock',14)} ${T('renameHint')}</p></div>`:`<h1 class="b-dvn">${esc(nameOf(st,d.id))}</h1><button class="b-chipb" data-act="rename">${ic('edit',15)} ${T('rename')}</button>${d.me?` <span class="b-badge me" style="margin-inline-start:6px">${T('thisPhone')}</span>`:''}`}
+  <div class="b-spec"><div><span class="b-lbl">${T('routerName')}</span><b class="ltr">${d.host}</b></div><div><span class="b-lbl">${T('ipAddr')}</span><b class="ltr">${d.ip}</b></div><div><span class="b-lbl">${T('macAddr')}</span><b class="ltr">${mask(d.mac)}</b></div><div><span class="b-lbl">${T('connection')}</span><b>${connLabel(d)}</b></div><div><span class="b-lbl">${T('connectedFor')}</span><b>${since(d.since)}</b></div></div></div>
+  <div class="b-foot">${P?`<button class="b-res" data-act="resume">${ic('play',16)} ${T('resumeNow')}</button>`:`<button class="b-btn wide" data-act="open:${d.id}">${ic('pause',18)} ${T('pauseThis')}</button>`}</div>`};
+B.settings=st=>`<div class="b-top2"><button class="b-ib" data-act="go:home" aria-label="${T('back')}">${ic('back',19,'flip')}</button><span class="b-lbl">${T('settings')}</span><span style="width:40px"></span></div><div class="scroll b-pad">
+  <div class="b-sec"><div class="b-secH">01 · ${T('router').toUpperCase()}</div><div class="b-card"><div class="b-srow"><span>${T('routerAddr')}</span><span class="val ltr">${st.addr}</span></div><div class="b-srow"><span>${T('credentials')}<small>${T('credSaved')}</small></span><span style="color:var(--acc)">${ic('lock',18)}</span></div><div class="b-srow" style="gap:8px"><button class="b-btn ghost" style="flex:1;height:42px" data-act="test">${T('testConn')}</button><button class="b-btn ghost" style="flex:1;height:42px;color:var(--err)" data-act="forget">${T('forget')}</button></div></div></div>
+  <div class="b-sec"><div class="b-secH">02 · ${T('language').toUpperCase()}</div><div class="b-card"><div class="b-segs">${['system','en','ar'].map(l=>`<button class="${st.langSetting===l?'on':''}" data-act="lang:${l}">${T(l==='system'?'langSystem':l==='en'?'langEn':'langAr')}</button>`).join('')}</div></div></div>
+  <div class="b-sec"><div class="b-secH">03 · ${T('widget').toUpperCase()}</div><div class="b-card"><div class="b-srow"><span>${T('widgetLen')}<small>${T('widgetHint')}</small></span></div><div class="b-srow"><div style="transform:scale(.62);transform-origin:var(--o,left) center;width:105px;height:105px">${WG(B,st,'sm',{kind:'idle'})}</div><div class="b-stp"><button data-act="wmin:-5">${ic('minus',16)}</button><b class="ltr">${st.widgetMin} MIN</b><button data-act="wmin:5">${ic('plus',16)}</button></div></div></div></div>
+  <div class="b-sec"><div class="b-secH">04 · ${T('devices').toUpperCase()}</div><div class="b-card"><button class="b-srow" data-act="offline"><span>${T('showOffline')}</span><span class="b-sw ${st.showOffline?'on':''}"></span></button></div></div>
+  <div class="b-sec"><div class="b-secH">05 · ${T('about').toUpperCase()}</div><div class="b-card"><div class="b-srow"><small style="font-size:12px">${T('aboutBody')}</small></div></div></div></div>`;
+B.connect=st=>`<div class="scroll"><div class="b-con"><div class="st"><span class="b-dot"></span><span class="ltr">Wi‑Fi · 192.168.1.0/24</span></div><h1>${LANG==='ar'?'اتصل<br><em>بالراوتر.</em>':'Connect<br>your <em>router.</em>'}</h1><p>${T('connectSub')}</p>
+  <label class="b-fld"><span class="b-lbl">${T('routerAddr')}</span><div class="r"><input data-model="addr" value="${esc(st.addr)}" style="direction:ltr;text-align:start;font-family:'JetBrains Mono',monospace"></div></label>
+  <label class="b-fld"><span class="b-lbl">${T('username')}</span><div class="r"><input data-model="user" value="${esc(st.user)}"></div></label>
+  <label class="b-fld"><span class="b-lbl">${T('password')}</span><div class="r"><input data-model="pass" type="${st.showPass?'text':'password'}" value="${esc(st.pass)}"><button data-act="eye" style="color:var(--mut)">${ic('eye',18)}</button></div></label>
+  <button class="b-srow" data-act="remember" style="padding:12px 4px 18px"><span style="text-align:start">${T('remember')}<small>${T('rememberHint')}</small></span><span class="b-sw ${st.remember?'on':''}"></span></button>
+  <button class="b-btn wide" data-act="connect" ${st.connecting?'disabled':''}>${st.connecting?`<span class="b-sp" style="border-color:rgba(0,0,0,.2);border-top-color:#0B0D10"></span> ${T('connecting')}`:T('connect')+' '+ic('arrow',18,'flip')}</button>
+  <div class="b-chk"><span>${ic('check',14)} ${LANG==='ar'?'الشبكة المحلية فقط':'Local network only'}</span><span>${ic('check',14)} ${LANG==='ar'?'عناوين IPv4 خاصة فقط':'Private IPv4 router address'}</span><span>${ic('check',14)} ${LANG==='ar'?'مشفّرة عبر Android Keystore':'Encrypted by Android Keystore'}</span></div></div></div>`;
+
+/* =========================================================
+   VARIANT C — FOLIO
+   ========================================================= */
+const C={id:'C',inlineReplace:false};
+C.date=()=>new Intl.DateTimeFormat(LANG==='ar'?'ar-u-nu-latn':'en-GB',{weekday:'short',day:'numeric',month:'short'}).format(new Date());
+C.screen=(st,fx)=>st.screen==='connect'?C.connect(st):st.screen==='settings'?C.settings(st):st.screen==='device'?C.device(st):C.home(st,fx);
+C.mast=st=>`<div class="c-mast"><span class="c-date">${C.date()}</span><span class="c-word serif">NetPause</span><span class="c-acts"><button class="c-ib ${st.refreshing?'spin':''}" data-act="refresh" aria-label="${T('refresh')}">${ic('refresh',19)}</button><button class="c-ib" data-act="go:settings" aria-label="${T('settings')}">${ic('tune',19)}</button></span></div>`;
+C.sentence=(st,inter)=>{const d=st.draft,tgt=d.target==='all'?T('everyoneLc'):nameOf(st,d.target),timed=d.mode==='timed';
+  const W=(a,txt)=>inter?`<button class="c-w serif" data-act="${a}">${esc(txt)}</button>`:`<span class="c-w st">${esc(txt)}</span>`;
+  return `${T('sVerb')} ${W('sheet:target',tgt)} ${timed?`${T('sFor')} ${W('sheet:pause',T('minutesLong',{n:d.min||0}))}`:W('sheet:pause',T('sUntil'))}.`};
+C.banners=st=>(st.error?`<div class="c-ban err"><b>${T('errTitle')}</b><p>${T('errBody')}</p><div class="acts"><button data-act="retry">${T('retry')}</button><button data-act="errx">${T('dismiss')}</button></div></div>`:'')+(st.stale&&!st.error?`<div class="c-ban"><b>${T('staleTitle')}</b><p>${T('staleBody')}</p><div class="acts"><button data-act="refresh">${T('refresh')}</button></div></div>`:'');
+C.head=st=>{const p=st.pause;if(st.pending)return T('cMoment');if(!p)return T('cAllOnline');if(p.target==='all')return T('cAllPaused');return T('cIsPaused',{d:esc(nameOf(st,p.target))})};
+C.ticket=st=>{const p=st.pause,pend=st.pending;
+  if(pend)return `<div class="c-tkt wait"><div class="c-tk-top"><span>${T('ticket')}</span><span class="b-sp" style="border-color:var(--rule);border-top-color:var(--red)"></span></div><div class="c-tk-n serif">${ic(typeOf(pend.target),18)} ${esc(nameOf(st,pend.target))}</div><div class="c-tk-big serif">· · ·</div><div class="c-tk-sub">${T(pend.kind==='resume'?'resuming':'confirming')}</div><div class="c-perf"></div><div class="c-tk-f"><span>${esc(T(pend.kind==='resume'?'resumingX':'pausingX',{d:nameOf(st,pend.target)}))}</span></div></div>`;
+  const no=pad(Math.floor(p.startedAt/60000)%97);
+  return `<div class="c-tkt"><div class="c-tk-top"><span>${T('ticket')}</span><span class="ltr">Nº ${no}</span></div><div class="c-tk-n serif">${ic(typeOf(p.target),18)} ${esc(nameOf(st,p.target))}</div><div class="c-tk-big serif">${p.mode==='timed'?cd(p):'∞'}</div><div class="c-tk-sub">${p.mode==='timed'?T('backAt',{t:fmtClock(new Date(p.endsAt))}):T('untilResumeLong')}</div>${p.mode==='timed'?`<div class="c-tk-bar"><i ${pg(p)}></i></div>`:''}<div class="c-perf"></div><div class="c-tk-f"><span>${T('startedAt',{t:fmtClock(new Date(p.startedAt))})}</span><button class="c-res" data-act="resume">${ic('play',13)} ${T('resumeNow')}</button></div><div class="c-stamp serif">${T('pausedStamp')}</div></div><button class="c-else" data-act="sheet:target">${T('pauseSomeoneElse')}</button>`};
+C.composer=st=>`<div class="c-comp"><div class="c-kick">${T('composeKicker')}</div><p class="c-sent serif">${C.sentence(st,true)}</p><div class="c-when">${ic(st.draft.mode==='timed'?'timer':'inf',15)} ${st.draft.mode==='timed'?T('backAt',{t:endClock(st.draft.min)}):T('untilResumeLong')}</div><button class="c-go" data-act="confirm" ${st.draft.mode==='timed'&&(st.draft.min<1||overMidnight(st.draft.min))?'disabled':''}><span>${T('cGo')}</span><span class="arr">${ic('arrow',18,'flip')}</span></button></div>`;
+C.row=(st,d,i)=>{const P=isPaused(st,d.id),W=isPend(st,d.id),p=st.pause;
+  return `<div class="c-rw" data-swipe="${d.id}"><div class="c-rbg">${ic('pause',16)} ${T('pause')}</div><div class="c-row ${P?'is-p':''}" data-act="open:${d.id}"><span class="c-num ltr">${pad(i+1)}</span><span class="c-rn"><b class="serif">${esc(nameOf(st,d.id))}${d.me?`<span class="c-me">${T('you')}</span>`:''}</b><small><bdi>${connLabel(d)}</bdi> · <bdi>${since(d.since)}</bdi></small></span><span class="c-st">${P?(p.mode==='timed'?cd(p):T('pausedWord')):W?'…':T('onlineWord')}</span><button class="c-more" data-act="go:device:${d.id}" aria-label="${T('details')}">${ic('chev',17,'flip')}</button></div></div>`};
+C.home=(st,fx)=>{const on=online(),off=offlineDevs();
+  return `${C.mast(st)}<div class="scroll c-pad ${fx==='screen'?'stag':''}">${C.banners(st)}<h1 class="c-head serif">${C.head(st)}</h1><p class="c-deck"><span>${T('cDeck',{n:on.length})}</span>·${agoEl(st.checkedAt)}·<button class="c-link" data-act="refresh">${T('refresh')}</button></p>
+  ${st.pause||st.pending?C.ticket(st):C.composer(st)}
+  <div class="c-dirh"><h3 class="serif">${T('household')}</h3><span>${on.length}</span></div><p class="c-tip">${T('swipeTip')}</p>${on.map((d,i)=>C.row(st,d,i)).join('')}
+  <button class="c-offb" data-act="offline">${ic(st.showOffline?'minus':'plus',14)} ${T('recentlySeen')} (${off.length})</button>${st.showOffline?off.map((d,i)=>`<div class="c-row off" style="grid-template-columns:30px 1fr auto"><span class="c-num">—</span><span class="c-rn"><b class="serif">${esc(nameOf(st,d.id))}</b><small>${T('lastSeen',{t:d.seen[LANG]})}</small></span><span class="c-st">—</span></div>`).join(''):''}</div>`};
+C.note=st=>{const t=st.draft.target,p=st.pause,w=selfWarn(t);let h='';if(p&&p.target!==t)h+=`<div class="c-note swap"><b>${T('replacesX',{d:esc(nameOf(st,p.target))})}.</b> ${T('replaceShort',{d:esc(nameOf(st,p.target))})}</div>`;if(w)h+=`<div class="c-note">${T(w==='me'?'cautionMe':'cautionAll')}</div>`;if(st.draft.mode==='timed'&&overMidnight(st.draft.min))h+=`<div class="c-note">${T('midnight',{n:maxToday()})}</div>`;return h};
+C.pauseSheet=(st,fx)=>{const t=st.draft.target,p=st.pause,already=p&&p.target===t,timed=st.draft.mode==='timed',m=st.draft.min;let body;
+  if(already)body=`<p class="c-kick">${T('alreadyPaused')}</p><div class="c-tk-big serif" style="text-align:center">${p.mode==='timed'?cd(p):'∞'}</div><p class="c-ends">${p.mode==='timed'?T('backAt',{t:fmtClock(new Date(p.endsAt))}):T('untilResumeLong')} · ${T('alreadyBody')}</p><button class="c-go" data-act="resume" style="background:var(--red)"><span>${T('resumeNow')}</span><span class="arr" style="background:var(--ink)">${ic('play',16)}</span></button>`;
+  else body=`<p class="c-sent sm serif">${C.sentence(st,false)}</p>${C.note(st)}<div class="c-tabs"><button class="${timed?'on':''}" data-act="mode:timed">${T('forAWhile')}</button><button class="${timed?'':'on'}" data-act="mode:indef">${T('untilResume')}</button></div>
+   ${timed?`<div class="c-disp"><span class="c-dig serif ltr ${m?'':'empty'}">${m||0}</span><span class="c-dispu serif">${T('minutesWord')}</span></div><div class="c-ends">${m?T('backAt',{t:endClock(m)}):'—'}</div><div class="c-chips">${[10,15,20,30,45].map(n=>`<button class="${m===n?'on':''}" data-act="min:${n}">${n}</button>`).join('')}</div><div class="c-kp" dir="ltr">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="key:${n}">${n}</button>`).join('')}<button class="fn" data-act="key:clr">C</button><button data-act="key:0">0</button><button class="fn" data-act="key:del">${ic('del',20)}</button></div>`
+   :`<div class="c-indef"><div class="g">∞</div><p>${T('indefExplain')}</p></div>`}
+   <button class="c-go" data-act="confirm" ${timed&&(m<1||overMidnight(m))?'disabled':''}><span>${esc(ctaLabel(st))}</span><span class="arr">${ic('arrow',18,'flip')}</span></button>`;
+  return `${scrim(fx)}<div class="c-sheet ${fx==='sheet'?'fx-sheet':''}"><div class="c-hdl"></div>${body}</div>`};
+C.targetSheet=(st,fx)=>{const opts=['all',...online().map(d=>d.id)];return `${scrim(fx)}<div class="c-sheet ${fx==='sheet'?'fx-sheet':''}"><div class="c-hdl"></div><h3 class="c-shh serif">${T('whoToPause')}</h3><div class="c-tlist">${opts.map(id=>{const d=id==='all'?null:byId(id);return `<button class="c-topt ${st.draft.target===id?'on':''}" data-act="pick:${id}"><span class="c-rad"></span><span><b class="serif">${esc(nameOf(st,id))}</b><br><small>${d?connLabel(d):T('inclMe',{n:online().length})}</small></span>${ic(typeOf(id),18)}</button>`}).join('')}</div></div>`};
+C.letter=(st,fx)=>{const p=st.pause,t=st.draft.target,a=nameOf(st,p.target),b=nameOf(st,t);return `${scrim(fx)}<div class="c-letter ${fx==='sheet'?'fx-dlg':''}"><h3 class="serif">${T('noteTitle')}</h3><p>${esc(T('replaceBody',{a,b}))}</p><div class="pair"><div><small>${T('nowLbl')}</small><b>${esc(a)}</b><small>${p.mode==='timed'?T('leftLbl',{t:cd(p)}):T('untilResume')}</small></div><span style="color:var(--red)">${ic('arrow',20,'flip')}</span><div><small>${T('nextLbl')}</small><b>${esc(b)}</b><small>${st.draft.mode==='timed'?T('minShort',{n:st.draft.min}):T('untilResume')}</small></div></div><button class="c-go" data-act="commit"><span>${T('swapPause')}</span><span class="arr">${ic('swap',18)}</span></button><button class="c-txtb" data-act="dismiss">${esc(T('keepX',{d:a}))}</button></div>`};
+C.overlay=(st,fx)=>st.sheet==='pause'?C.pauseSheet(st,fx):st.sheet==='target'?C.targetSheet(st,fx):st.sheet==='replace'?C.letter(st,fx):'';
+C.device=st=>{const d=byId(st.sel),P=isPaused(st,d.id),custom=st.names[d.id]||d.name;
+  return `<button class="c-back" data-act="go:home">${ic('back',16,'flip')} ${T('household')}</button><div class="scroll c-pad">
+  ${st.renaming?`<div class="c-ren"><div class="c-kick" style="margin-top:14px">${T('customName')}</div><input data-model="renameDraft" value="${esc(st.renameDraft)}"><div class="r"><button class="c-btn" data-act="renameSave">${T('save')}</button><button class="c-link" data-act="dismiss">${T('cancel')}</button></div><p class="c-tip" style="margin-top:10px">${T('renameHint')}</p></div>`:`<h1 class="c-pn serif">${esc(nameOf(st,d.id))}</h1><button class="c-link" data-act="rename" style="font-size:13px">${T('rename')}</button>`}
+  <p class="c-pk" style="margin-top:10px">${custom?`<span class="ltr">${d.host}</span>`:T('unnamed')} · ${P?`<span style="color:var(--red)">${T('pausedWord')}</span>`:T('onlineWord')}${d.me?' · '+T('thisPhone'):''}</p>
+  <dl class="c-dl"><div><dt>${T('routerName')}</dt><i></i><dd class="ltr">${d.host}</dd></div><div><dt>${T('ipAddr')}</dt><i></i><dd class="ltr">${d.ip}</dd></div><div><dt>${T('macAddr')}</dt><i></i><dd class="ltr">${mask(d.mac)}</dd></div><div><dt>${T('connection')}</dt><i></i><dd>${connLabel(d)}</dd></div><div><dt>${T('connectedFor')}</dt><i></i><dd>${since(d.since)}</dd></div></dl>
+  ${P?`<button class="c-sen2 serif" data-act="resume">${T('resumeNow')} <span class="arr">${ic('play',18)}</span></button>`:`<button class="c-sen2 serif" data-act="open:${d.id}">${T('sVerb')} <span class="c-w st">${esc(nameOf(st,d.id))}</span>… <span class="arr">${ic('arrow',20,'flip')}</span></button>`}</div>`};
+C.settings=st=>`<button class="c-back" data-act="go:home">${ic('back',16,'flip')} NetPause</button><div class="scroll c-pad"><h1 class="c-pn serif">${T('settings')}</h1>
+  <div class="c-sech"><i>I.</i><h3 class="serif">${T('router')}</h3></div><div class="c-srow"><span>${T('routerAddr')}</span><b class="ltr">${st.addr}</b></div><div class="c-srow"><span>${T('credentials')}<small>${T('credSaved')}</small></span>${ic('lock',18)}</div><div class="c-srow"><button class="c-link" data-act="test">${T('testConn')}</button><button class="c-link" style="color:var(--red)" data-act="forget">${T('forget')}</button></div>
+  <div class="c-sech"><i>II.</i><h3 class="serif">${T('language')}</h3></div><div class="c-langs">${['system','en','ar'].map(l=>`<button class="serif ${st.langSetting===l?'on':''}" data-act="lang:${l}">${T(l==='system'?'langSystem':l==='en'?'langEn':'langAr')}</button>`).join('')}</div>
+  <div class="c-sech"><i>III.</i><h3 class="serif">${T('widget')}</h3></div><div class="c-srow"><span>${T('widgetLen')}<small>${T('widgetHint')}</small></span></div><div class="c-srow"><div style="transform:scale(.62);transform-origin:var(--o,left) center;width:105px;height:105px">${WG(C,st,'sm',{kind:'idle'})}</div><div class="c-stp"><button data-act="wmin:-5">${ic('minus',15)}</button><b class="serif">${T('minutesLong',{n:st.widgetMin})}</b><button data-act="wmin:5">${ic('plus',15)}</button></div></div>
+  <div class="c-sech"><i>IV.</i><h3 class="serif">${T('devices')}</h3></div><button class="c-srow" data-act="offline"><span>${T('showOffline')}</span><span class="c-sw ${st.showOffline?'on':''}"></span></button>
+  <div class="c-sech"><i>V.</i><h3 class="serif">${T('about')}</h3></div><p class="c-tip">${T('aboutBody')}</p></div>`;
+C.connect=st=>`<div class="scroll"><div class="c-con"><div class="c-mast" style="margin:0 -22px;padding-top:0"><span class="c-date">${C.date()}</span><span class="c-word serif">NetPause</span><span class="c-acts"></span></div><h1 class="serif">${LANG==='ar'?'لنجد <em>الراوتر</em> الخاص بك.':'Let’s find your <em>router.</em>'}</h1><p>${T('connectSub')}</p>
+  <label class="c-fld"><span>${T('routerAddr')}</span><div class="r"><input data-model="addr" value="${esc(st.addr)}" style="direction:ltr;text-align:start"></div></label>
+  <label class="c-fld"><span>${T('username')}</span><div class="r"><input data-model="user" value="${esc(st.user)}"></div></label>
+  <label class="c-fld"><span>${T('password')}</span><div class="r"><input data-model="pass" type="${st.showPass?'text':'password'}" value="${esc(st.pass)}"><button data-act="eye">${ic('eye',18)}</button></div></label>
+  <button class="c-cb" data-act="remember" style="text-align:start"><span class="box" style="${st.remember?'':'background:transparent'}">${st.remember?ic('check',14):''}</span><span>${T('remember')}<small>${T('rememberHint')}</small></span></button>
+  <button class="c-go" data-act="connect" ${st.connecting?'disabled':''}><span>${st.connecting?T('connecting'):T('connect')}</span><span class="arr">${st.connecting?'<span class="b-sp" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></span>':ic('arrow',18,'flip')}</span></button>
+  <p class="c-tip" style="margin-top:14px;text-align:center">${T('onWifi')}</p></div></div>`;
+
+/* =========================================================
+   WIDGETS
+   ========================================================= */
+function wsOf(st){if(st.pending)return{kind:'pending'};if(!st.pause)return{kind:'idle'};const p=st.pause;return{kind:(p.target==='all'?'all':'dev')+'-'+(p.mode==='timed'?'timed':'indef'),p}}
+function WG(V,st,size,ws){ws=ws||wsOf(st);const v=V.id,dir=LANG==='ar'?'rtl':'ltr',on=online().length,p=ws.p,md=size==='md';
+  const nm=p?nameOf(st,p.target):'',title=ws.kind==='idle'?T('wAllOnline'):ws.kind==='pending'?T('wConfirm'):p.target==='all'?T('wAllPaused'):T('wPaused',{d:nm});
+  const sub=ws.kind==='idle'?T('devCount',{n:on}):ws.kind==='pending'?'':p.mode==='timed'?T('backAt',{t:fmtClock(new Date(p.endsAt))}):T('wUntil');
+  const ck=`<span class="ck" data-ago-short="${st.checkedAt}">${ago(st.checkedAt)}</span>`;
+  const idleBtns=cls=>`<div class="bt ${cls||''}"><button data-act="w-indef">${ic('inf',15)} ${v==='B'?`<span>${T('wPauseAll')}</span><small>∞</small>`:md?T('wPauseAll')+' · ∞':T('wIndef')}</button><button class="p" data-act="w-timed">${ic('timer',15)} ${v==='B'?`<span>${T('wPauseAll')}</span><small class="ltr">${st.widgetMin} MIN</small>`:md?T('wPauseAll')+' · '+T('minShort',{n:st.widgetMin}):T('minShort',{n:st.widgetMin})}</button></div>`;
+  const resBtn=cls=>`<div class="bt one"><button class="${cls}" data-act="resume">${ic('play',14)} ${T('resume')}</button></div>`;
+  if(v==='A'){
+    const head=`<div class="h"><i>${ic('pause',9)}</i>NetPause${ck}</div>`;
+    if(ws.kind==='pending')return `<div class="w wA ${size}" dir="${dir}">${head}<div style="flex:1;display:grid;place-items:center;color:#0F766E"><div class="wsp"></div></div><div class="s" style="text-align:center">${T('wConfirm')}</div></div>`;
+    if(ws.kind==='idle')return md?`<div class="w wA md" dir="${dir}"><div class="col">${head}<div class="t" style="font-size:22px;margin-top:auto">${title}</div><div class="s">${sub}</div></div><div class="col">${idleBtns()}</div></div>`:`<div class="w wA sm" dir="${dir}">${head}<div class="t">${title}</div><div class="s">${sub}</div>${idleBtns()}</div>`;
+    const ring=(z=>{const r=z/2-5,L=(2*Math.PI*r).toFixed(1),c=z/2;return p.mode==='timed'?`<svg width="${z}" height="${z}" viewBox="0 0 ${z} ${z}"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#ECE9E2" stroke-width="6"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#E5623A" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L}" style="stroke-dashoffset:calc(${L}px*(1 - var(--p,1)))" transform="rotate(-90 ${c} ${c})" ${pg(p)}/></svg>`:`<span style="width:${z}px;height:${z}px;border-radius:50%;background:#FCE5DB;color:#E5623A;display:grid;place-items:center">${ic('inf',z/2)}</span>`})(md?56:44);
+    if(!md)return `<div class="w wA sm" dir="${dir}">${head}<div class="rg" style="margin-top:6px">${ring}${p.mode==='timed'?`<div class="cd">${cd(p)}</div>`:''}</div><div class="t" style="margin-top:4px;font-size:14px">${esc(title)}</div><div class="s">${sub}</div><div class="bt"><button class="pz" data-act="resume">${ic('play',14)} ${T('resume')}</button></div></div>`;
+    const body=`<div class="rg">${ring}<div style="min-width:0">${p.mode==='timed'?`<div class="cd">${cd(p)}</div>`:''}<div class="t" style="margin:0;font-size:13.5px">${esc(title)}</div><div class="s">${sub}</div></div></div>`;
+    return md?`<div class="w wA md" dir="${dir}"><div class="col">${head}<div style="margin-top:auto">${body}</div></div><div class="col" style="max-width:120px">${resBtn('pz').replace('class="bt one"','class="bt one" style="height:100%"').replace('<button','<button style="height:100%"')}</div></div>`:`<div class="w wA sm" dir="${dir}">${head}${body}<div class="bt"><button class="pz" data-act="resume">${ic('play',14)} ${T('resume')}</button></div></div>`;
+  }
+  if(v==='B'){
+    const head=`<div class="h"><span class="d" style="${p?'background:#FFB224':''}"></span>NETPAUSE${ck}</div>`;
+    if(ws.kind==='pending')return `<div class="w wB ${size}" dir="${dir}">${head}<div style="flex:1;display:flex;align-items:center;gap:8px;color:#C8F542;font-size:13px"><div class="wsp"></div>${T('wConfirm')}</div></div>`;
+    if(ws.kind==='idle')return md?`<div class="w wB md" dir="${dir}"><div class="col">${head}<div class="t" style="margin-top:auto;font-size:30px"><span class="ltr">${on}</span> ${T('online')}</div><div class="s">${T('allDevices')}</div></div><div class="col">${idleBtns()}</div></div>`:`<div class="w wB sm" dir="${dir}">${head}<div class="t"><span class="ltr">${on}</span> ${T('online')}</div><div class="s">${T('allDevices')}</div>${idleBtns()}</div>`;
+    const big=`<div class="t mono">${p.mode==='timed'?cd(p):ic('inf',34)}</div><div class="s">${esc(title)} · ${sub}</div>${p.mode==='timed'?`<div class="bar"><i ${pg(p)}></i></div>`:''}`;
+    return md?`<div class="w wB md hatch" dir="${dir}"><div class="col">${head}<div style="margin-top:auto">${big}</div></div><div class="col">${resBtn('r').replace('class="bt one"','class="bt one" style="height:100%"').replace('<button','<button style="height:100%"')}</div></div>`:`<div class="w wB sm hatch" dir="${dir}">${head}${big}${resBtn('r')}</div>`;
+  }
+  const head=`<div class="h"><b>NetPause</b>${ck}</div>`;
+  const sent=ws.kind==='idle'?T('cAllOnline'):ws.kind==='pending'?T('cMoment'):p.target==='all'?T('cAllPaused'):T('cIsPaused',{d:esc(nm)});
+  if(ws.kind==='pending')return `<div class="w wC ${size}" dir="${dir}">${head}<div class="t">${sent}</div><div class="s" style="margin-top:auto">${T('wConfirm')}</div></div>`;
+  if(ws.kind==='idle')return md?`<div class="w wC md" dir="${dir}"><div class="col">${head}<div class="t" style="font-size:26px;margin-top:auto">${sent}</div><div class="s">${sub}</div></div><div class="col">${idleBtns()}</div></div>`:`<div class="w wC sm" dir="${dir}">${head}<div class="t">${sent}</div>${idleBtns()}</div>`;
+  const big=`<div class="big">${p.mode==='timed'?cd(p):'∞'}</div><div class="s">${sub}</div>`;
+  return md?`<div class="w wC md" dir="${dir}"><div class="col">${head}<div class="t" style="font-size:17px">${sent}</div><div style="margin-top:auto">${big}</div></div><div class="col">${resBtn('r').replace('class="bt one"','class="bt one" style="height:100%"').replace('<button','<button style="height:100%"')}</div></div>`:`<div class="w wC sm" dir="${dir}">${head}<div class="t" style="font-size:15px">${sent}</div>${big}${resBtn('r')}</div>`;
+}
+
+/* =========================================================
+   VARIANT META (page copy)
+   ========================================================= */
+const META={
+A:{name:'Halo',num:'A',tag:'Your household as a living orbit. Calm, soft, round, and friendly enough for the whole family.',
+ about:['Halo puts the network at the centre of the screen. Every online device orbits a single round control. When idle, the core counts who’s online and offers “Pause everyone”. When a pause starts, the same ring becomes a depleting countdown, so the screen’s main shape already tells you the state before you read anything.','Decisions happen in bottom sheets that never leave the home context. Minutes are set on a rotary dial: drag around the clock face, and each lap adds an hour. Quick chips handle the everyday 10 and 20.'],
+ sig:[['Device orbit hero','Online devices circle the control. The paused one glows ember and the others dim, so you can see who is cut off.'],['Rotary minute dial','A clock-face dial with laps and a live “Back online at…” label, plus quick chips.'],['Two-avatar replace dialog','Shows the old and new target side by side with “Now / Next”, so nothing is ambiguous.'],['Soft list with inline status','Each row shows a pause button, a live countdown chip, or a “syncing” pulse.']],
+ sw:[['Stone','#F3F1EC'],['Ink','#14201E'],['Lagoon','#0F766E'],['Ember','#E5623A'],['Mist','#D5EFEA']],
+ font:'Manrope',fontAr:'IBM Plex Sans Arabic',spec:'Pause everyone',specAr:'إيقاف الجميع',specStyle:"font-family:Manrope;font-weight:800",specArStyle:"font-family:'IBM Plex Sans Arabic';font-weight:700",
+ wall:'wa',
+ mig:[['Orbit hero','Custom <code>Layout</code> placing chips on a circle, with a <code>Canvas</code> ring. The countdown arc uses <code>animateFloatAsState</code> keyed to the remaining fraction.'],['Rotary dial','<code>Modifier.pointerInput</code> + <code>detectDragGestures</code>. Convert the angle with <code>atan2</code>, track laps when crossing 0°, and add <code>HapticFeedbackType.SegmentTick</code> every 5 min.'],['Sheets & dialog','<code>ModalBottomSheet</code> for pause/rename and <code>BasicAlertDialog</code> with a custom surface for replace.'],['Segmented mode','<code>SingleChoiceSegmentedButtonRow</code>, restyled with an animated pill indicator.'],['Widget','RemoteViews with <code>Chronometer</code> (countDown) for the ticking text. The ring is a bitmap snapshot that only redraws on refresh, because launchers can’t animate it every second.']]},
+B:{name:'Console',num:'B',tag:'A tactile control deck. Dark, dense, fast to hit, and deliberate where it matters.',
+ about:['Console treats NetPause like a piece of hardware. A live status island at the top morphs between “8 online”, “Confirming…” and a running amber countdown, so state is readable from across the room. Below it, a bento grid of big device tiles makes the target easy to hit with a thumb.','Nothing opens a modal. Selecting a tile raises a docked control tray with a scrubbing minute ruler. Pausing needs a short hold, which prevents accidental cut-offs, while Resume is always a single tap. Replacement is shown inline in the tray, so the hold itself is the confirmation.'],
+ sig:[['Live status island','A capsule that changes size, colour and content with state, inspired by live activities.'],['Bento device tiles','Big hit areas. Paused devices get an animated hazard hatch and a draining progress edge.'],['Scrubbing minute ruler','Drag the tape like a tuner, read big mono digits. It mirrors correctly in RTL.'],['Hold-to-pause','A 0.7 s press with a fill animation. Cutting someone off is deliberate, giving it back is instant.']],
+ sw:[['Carbon','#0B0D10'],['Graphite','#1B1F25'],['Volt','#C8F542'],['Amber','#FFB224'],['Fog','#ECEFF3']],
+ font:'Space Grotesk + JetBrains Mono',fontAr:'IBM Plex Sans Arabic',spec:'12:04 · LAN1',specAr:'اضغط مطولًا للإيقاف',specStyle:"font-family:'JetBrains Mono';font-weight:700",specArStyle:"font-family:'IBM Plex Sans Arabic';font-weight:600",
+ wall:'wb',
+ mig:[['Status island','<code>AnimatedContent</code> with <code>SizeTransform</code> and spring specs. Use the colour role as the state key.'],['Bento grid','<code>LazyVerticalGrid(GridCells.Fixed(2))</code>. Draw the hatch in <code>drawBehind</code> with diagonal lines and animate its offset with <code>rememberInfiniteTransition</code>.'],['Minute ruler','Custom <code>Canvas</code> + <code>Modifier.draggable</code> with fling decay and snap to whole minutes. Flip the sign when <code>LocalLayoutDirection</code> is Rtl.'],['Hold-to-pause','<code>pointerInput{ awaitEachGesture }</code> driving an <code>Animatable</code>, with a <code>LongPress</code> haptic on completion. Expose a semantics <code>onLongClick</code> action for TalkBack.'],['Docked tray','A non-modal <code>BottomSheetScaffold</code> so the grid stays visible above it.']]},
+C:{name:'Folio',num:'C',tag:'Say what you want, in a sentence. Editorial, warm, and readable at a glance.',
+ about:['Folio makes the home screen read like a front page. The headline is the state: “Everyone’s online.” or “Living-room TV is paused.” Anyone in the house can understand it without learning an icon language.','You build a pause as a sentence: “Pause [everyone] for [20 minutes].” Tap a word to change it. The active pause becomes a perforated paper ticket with a large serif countdown and a stamp. The device directory supports swipe-to-pause, and minutes are typed on a phone-style keypad.'],
+ sig:[['Headline status','State as a sentence, with the key word set in italic vermilion.'],['Sentence composer','Each underlined word is a control. Grammar replaces form fields, in both English and Arabic.'],['Pause ticket','A perforated ticket with a serial number, start time, return time and a stamp animation.'],['Directory + keypad','A numbered directory with swipe-to-pause, and a numeric keypad for exact minutes.']],
+ sw:[['Paper','#F4EDE1'],['Ink','#1D1915'],['Vermilion','#C8402A'],['Olive','#5A7038'],['Rule','#D6CAB5']],
+ font:'Fraunces + Inter',fontAr:'Noto Naskh Arabic + IBM Plex Sans Arabic',spec:'The TV is <i style="color:#C8402A">paused.</i>',specAr:'الجميع <span style="color:#C8402A">متصل</span>.',specStyle:"font-family:Fraunces;font-weight:500",specArStyle:"font-family:'Noto Naskh Arabic';font-weight:600",
+ wall:'wc',
+ mig:[['Headline & sentence','<code>Text</code> with <code>buildAnnotatedString</code>. Make the tappable words <code>LinkAnnotation.Clickable</code> spans, or use <code>FlowRow</code> of text buttons. Keep the word order in string resources for Arabic.'],['Pause ticket','A custom <code>GenericShape</code> with notch arcs, a dashed <code>drawLine</code> perforation, and a stamp using <code>animateFloatAsState</code> on scale and alpha.'],['Swipe rows','<code>SwipeToDismissBox</code> with a vermilion background that snaps back after triggering.'],['Keypad','A 3-column <code>LazyVerticalGrid</code>, forced to <code>LayoutDirection.Ltr</code> so the digit layout matches phone dialers.'],['Fonts','Downloadable Google Fonts: Fraunces (variable opsz) and Noto Naskh Arabic, falling back to the system serif.']]}
+};
+const VARS={A,B,C};
+
+/* =========================================================
+   PAGE RENDERING
+   ========================================================= */
+const $=s=>document.querySelector(s);
+function snapState(f){const s=baseState();f(s);return s}
+function mini(V,st,s){return `<div class="mini" ${s?`style="--s:${s}"`:''}>${phoneHTML(V,st,false)}</div>`}
+function renderTabs(){$('#tabs').innerHTML=['A','B','C'].map(k=>`<button class="${S.variant===k?'on':''}" data-var="${k}"><b>${k}</b>${META[k].name}</button>`).join('');
+  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+  document.querySelectorAll('#motSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mot===S.motion))}
+function renderTrio(){$('#trio').innerHTML=['A','B','C'].map(k=>`<div class="trio-card" data-var="${k}" data-jump="1">${mini(VARS[k],snapState(SNAPS[4].f))}<h3>${META[k].name}<span>Variant ${k}</span></h3><p>${META[k].tag}</p></div>`).join('')}
+function renderVariant(){const k=S.variant,M=META[k],V=VARS[k];
+  $('#vsec').innerHTML=`<div class="vhead"><div><div class="kick">Variant ${k} of 3</div><h2>${M.name}</h2><p class="tag">${M.tag}</p></div><div class="vnav"><button data-var="${k==='A'?'C':k==='B'?'A':'B'}" aria-label="previous">${ic('back',18)}</button><button data-var="${k==='A'?'B':k==='B'?'C':'A'}" aria-label="next">${ic('chev',18)}</button></div></div>
+  <div class="stage"><div class="about">${M.about.map(p=>`<p>${p}</p>`).join('')}<h4>Signature elements</h4><ul class="sig">${M.sig.map(s=>`<li><b>${s[0]}</b>${s[1]}</li>`).join('')}</ul><h4>Palette</h4><div class="swatches">${M.sw.map(s=>`<div class="sw"><i style="background:${s[1]}"></i><b>${s[0]}</b><small>${s[1]}</small></div>`).join('')}</div><h4>Type</h4><div class="typespec"><div class="big" style="${M.specStyle}">${M.spec}</div><div class="ar" style="${M.specArStyle}">${M.specAr}</div><small>${M.font} · ${M.fontAr}</small></div></div>
+  <div id="live"></div>
+  <div class="sidep"><div class="panel"><h4>Simulate</h4><div class="simb">
+   <button data-sim="fail" id="simFail">${ic('alert',16)} Fail next router write <span>error path</span></button>
+   <button data-sim="remote">${ic('swap',16)} Another phone changes the pause <span>stale path</span></button>
+   <button data-sim="expire">${ic('timer',16)} Expire timer in 5 s <span>auto-restore</span></button>
+   <button data-sim="setup">${ic('router',16)} Start from setup <span>first run</span></button>
+   <button data-sim="reset">${ic('refresh',16)} Reset prototype</button></div>
+   <p class="hint">The phone is fully interactive. Tap devices, ${k==='A'?'drag the dial':k==='B'?'scrub the ruler and hold to pause':'tap the underlined words, swipe names, use the keypad'}, replace a pause, rename a device, and change the language in Settings. Router calls take about 1.5 s to show the pending state.</p></div>
+   <div class="panel"><h4>Live widget · follows the pause</h4><div class="livewall wall ${M.wall} ${k==='A'?'light':''}" id="liveW" style="min-height:0"></div><p class="hint">These are the same widget at 2×2 and 4×2. Their buttons work: idle actions pause everyone, active states resume. They can't replace a running pause.</p></div></div></div>
+  <div class="sec-h"><div><div class="kick">${SNAPS.length} key states</div><h2 style="margin-top:8px">Every state, designed</h2></div><p>These snapshots use the same render code as the live prototype. Countdowns keep ticking, and switching the language mirrors everything.</p></div>
+  <div class="gallery">${SNAPS.map((s,i)=>`<figure class="gcell">${mini(V,snapState(s.f))}<figcaption><b><i>${pad(i+1)}</i>${s.t}</b>${s.n}</figcaption></figure>`).join('')}</div>
+  <div class="sec-h"><div><div class="kick">Home-screen widget</div><h2 style="margin-top:8px">All five owner-specified states</h2></div><p>One resizable widget that follows the single current pause. Compact (2×2) and wide (4×2) layouts are shown on the variant's own wallpaper.</p></div>
+  <div class="walls">${WSTATES.map(w=>`<div class="wall ${M.wall} ${k==='A'?'light':''}">${WG(V,LIVE,w.size,w.mk())}<div class="cap">${w.t}</div></div>`).join('')}</div>
+  <div class="sec-h"><div><div class="kick">Migration notes</div><h2 style="margin-top:8px">Building ${M.name} in Compose</h2></div><p>How the signature elements map to Jetpack Compose and RemoteViews. The state model is the same for all variants.</p></div>
+  <table class="mig"><tr><th>Element</th><th>Compose approach</th></tr>${M.mig.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
+  renderLive();
+}
+const WSTATES=[
+ {t:'Idle · 2×2',size:'sm',mk:()=>({kind:'idle'})},
+ {t:'Idle · 4×2',size:'md',mk:()=>({kind:'idle'})},
+ {t:'All devices · indefinite',size:'sm',mk:()=>({kind:'all-indef',p:mkPause('all','indef',0,12)})},
+ {t:'All devices · timer · 4×2',size:'md',mk:()=>({kind:'all-timed',p:mkPause('all','timed',15,3.5)})},
+ {t:'One device · indefinite',size:'sm',mk:()=>({kind:'dev-indef',p:mkPause('ps5','indef',0,40)})},
+ {t:'One device · timer · 4×2',size:'md',mk:()=>({kind:'dev-timed',p:mkPause('ipad','timed',20,6.2)})},
+];
+function renderCompare(){const rows=[['Personality','Calm, soft, family-friendly','Tactile, dense, night-mode','Editorial, warm, literate'],['Home layout','Radial orbit hero + soft list','Status island + bento tile grid','Headline + composer/ticket + directory'],['Picking a target','Tap an orbit bubble or a list row','Tap a big tile','Tap a word in the sentence, swipe a row'],['Entering minutes','Rotary dial (laps = hours) + chips','Scrubbing ruler + mono readout + chips','Numeric keypad + chips'],['Confirming a pause','Single tap on CTA','Press and hold (0.7 s)','Tap “Pause now” on the sentence'],['Active pause shown as','Depleting ring around the core','Amber island + hatched tiles','Perforated ticket with stamp'],['Replacing a pause','Two-avatar dialog (Now → Next)','Inline warning in the tray; hold confirms','Pinned paper note'],['Device details','Card list with soft pills','Spec sheet, mono values, inline rename','Profile page with dotted leaders'],['Best when…','The whole family uses it','You pause often and fast, at night','You want zero learning curve'],['Tradeoff','The dial needs a short learning moment','Hold adds friction, by design','Text-heavy, so it needs good translations']];
+  $('#cmp').innerHTML=`<tr><th></th><th>A · Halo</th><th>B · Console</th><th>C · Folio</th></tr>`+rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td>${c}</td>`).join('')}</tr>`).join('')}
+
+/* =========================================================
+   LIVE PROTOTYPE
+   ========================================================= */
+let toastT=null;
+function toast(msg){LIVE.toast=msg;clearTimeout(toastT);toastT=setTimeout(()=>{LIVE.toast=null;renderLive()},2600)}
+function renderLive(){const host=$('#live');if(!host)return;const V=VARS[S.variant];const sc=host.querySelector('.scroll');const top=sc?sc.scrollTop:0;const key=LIVE.screen;
+  host.innerHTML=phoneHTML(V,LIVE,true);const sc2=host.querySelector('.scroll');if(sc2&&host.dataset.k===key&&LIVE.fx!=='screen')sc2.scrollTop=top;host.dataset.k=key;LIVE.fx=null;
+  bindLive(host,V);const lw=$('#liveW');if(lw)lw.innerHTML=WG(V,LIVE,'sm')+WG(V,LIVE,'md');const sf=$('#simFail');if(sf)sf.classList.toggle('on',LIVE.failNext)}
+function startOp(op){LIVE.sheet=null;LIVE.pending=op;LIVE.error=false;renderLive();
+  setTimeout(()=>{if(LIVE.failNext){LIVE.failNext=false;LIVE.pending=null;LIVE.error=true;renderLive();return}
+    if(op.kind==='resume'){LIVE.pause=null;toast(T('toastResumed',{d:nameOf(LIVE,op.target)}))}else{LIVE.pause=mkPause(op.target,op.mode,op.min,0);toast(T('toastPaused',{d:nameOf(LIVE,op.target)}))}
+    LIVE.pending=null;LIVE.checkedAt=Date.now();LIVE.stale=false;delete LIVE.remote;renderLive()},1500)}
+function act(a){const L=LIVE,V=VARS[S.variant],parts=a.split(':'),k=parts[0];
+  switch(k){
+  case 'go':L.screen=parts[1];if(parts[2])L.sel=parts[2];L.sheet=null;L.renaming=false;L.fx='screen';break;
+  case 'open':{if(L.pending)return;const t=parts[1];L.draft={...L.draft,target:t};L.sheet='pause';L.keyFresh=true;L.fx='sheet';break}
+  case 'sheet':if(L.pending)return;L.sheet=parts[1];L.keyFresh=true;L.fx='sheet';break;
+  case 'pick':L.draft.target=parts[1];L.sheet=L.pause?'pause':null;if(L.pause)L.fx='sheet';break;
+  case 'mode':L.draft.mode=parts[1];if(parts[1]==='timed'&&L.draft.min<1)L.draft.min=20;break;
+  case 'min':L.draft.min=+parts[1];L.keyFresh=true;break;
+  case 'key':{const x=parts[1];let m=L.keyFresh?0:L.draft.min;L.keyFresh=false;if(x==='del')m=Math.floor(m/10);else if(x==='clr')m=0;else if(m<100)m=m*10+(+x);L.draft.min=m;break}
+  case 'confirm':if(L.pending)return;if(L.draft.mode==='timed'&&L.draft.min<1)return;
+    if(L.pause&&L.pause.target===L.draft.target)return;
+    if(L.pause&&!V.inlineReplace){L.sheet='replace';L.fx='sheet';break}
+    startOp({kind:L.pause?'replace':'pause',...L.draft});return;
+  case 'commit':startOp({kind:'replace',...L.draft});return;
+  case 'resume':if(!L.pause||L.pending)return;startOp({kind:'resume',target:L.pause.target});return;
+  case 'dismiss':L.sheet=null;L.renaming=false;break;
+  case 'refresh':if(L.refreshing)return;L.refreshing=true;renderLive();setTimeout(()=>{L.refreshing=false;if('remote' in L){L.pause=L.remote;delete L.remote;toast(T('toastRemote'))}L.stale=false;L.checkedAt=Date.now();renderLive()},900);return;
+  case 'retry':L.error=false;act('refresh');return;
+  case 'errx':L.error=false;break;
+  case 'rename':L.renaming=true;L.renameDraft=nameOf(L,L.sel);L.fx='sheet';break;
+  case 'renameSave':{const v=(L.renameDraft||'').trim();if(v)L.names[L.sel]=v;else delete L.names[L.sel];L.renaming=false;toast(T('toastSaved'));break}
+  case 'lang':L.langSetting=parts[1];LANG=parts[1]==='ar'?'ar':'en';renderAll();return;
+  case 'wmin':L.widgetMin=clamp(L.widgetMin+(+parts[1]),5,120);break;
+  case 'offline':L.showOffline=!L.showOffline;break;
+  case 'remember':L.remember=!L.remember;break;
+  case 'eye':L.showPass=!L.showPass;break;
+  case 'connect':if(L.connecting)return;L.connecting=true;renderLive();setTimeout(()=>{L.connecting=false;L.screen='home';L.fx='screen';L.checkedAt=Date.now();renderLive()},1300);return;
+  case 'forget':L.screen='connect';L.pass='';L.fx='screen';toast(T('toastForgot'));break;
+  case 'test':toast(T('toastTest'));break;
+  case 'w-indef':if(L.pause||L.pending)return;startOp({kind:'pause',target:'all',mode:'indef',min:0});return;
+  case 'w-timed':if(L.pause||L.pending)return;startOp({kind:'pause',target:'all',mode:'timed',min:L.widgetMin});return;
+  }
+  renderLive();
+}
+function bindLive(host,V){
+  host.querySelectorAll('[data-hold]').forEach(b=>{let t;const stop=()=>{clearTimeout(t);b.classList.remove('holding')};
+    b.addEventListener('pointerdown',e=>{if(b.disabled)return;e.preventDefault();b.classList.add('holding');t=setTimeout(()=>{stop();if(navigator.vibrate)navigator.vibrate(30);act(b.dataset.hold)},700)});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+    b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(b.dataset.hold)}})});
+  const dial=host.querySelector('[data-dial]');
+  if(dial){let lap=0,prev=0,drag=false;const upd=e=>{const r=dial.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;let a=Math.atan2(x,-y)*180/Math.PI;if(a<0)a+=360;let m=Math.round(a/6)%60;
+      if(prev>45&&m<15)lap++;else if(prev<15&&m>45)lap--;prev=m;let tot;if(lap<0){lap=0;prev=0;tot=1}else{tot=lap*60+m}if(tot<1)tot=1;if(tot>180){tot=180;lap=3;prev=0}
+      if(tot!==LIVE.draft.min){LIVE.draft.min=tot;A.patch(host,LIVE)}};
+    dial.addEventListener('pointerdown',e=>{drag=true;dial.setPointerCapture(e.pointerId);lap=Math.floor(LIVE.draft.min/60);prev=LIVE.draft.min%60;upd(e)});
+    dial.addEventListener('pointermove',e=>{if(drag)upd(e)});
+    const end=()=>{if(drag){drag=false;renderLive()}};dial.addEventListener('pointerup',end);dial.addEventListener('pointercancel',end)}
+  const ruler=host.querySelector('[data-ruler]');
+  if(ruler){let sx=0,s0=0,drag=false;const rtl=LANG==='ar';
+    ruler.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;s0=LIVE.draft.min;ruler.setPointerCapture(e.pointerId);ruler.classList.add('drag')});
+    ruler.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-sx;const m=clamp(Math.round(s0+(rtl?dx:-dx)/B.PX),1,180);if(m!==LIVE.draft.min){LIVE.draft.min=m;B.patch(host,LIVE)}});
+    const end=()=>{if(drag){drag=false;ruler.classList.remove('drag');renderLive()}};ruler.addEventListener('pointerup',end);ruler.addEventListener('pointercancel',end)}
+  host.querySelectorAll('[data-swipe]').forEach(w=>{const row=w.querySelector('.c-row');let sx=0,sy=0,dx=0,drag=false,locked=false;
+    row.addEventListener('pointerdown',e=>{if(e.target.closest('.c-more'))return;drag=true;locked=false;sx=e.clientX;sy=e.clientY;dx=0;row.style.transition='none'});
+    row.addEventListener('pointermove',e=>{if(!drag)return;dx=e.clientX-sx;if(!locked&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-sy)){locked=true;row.setPointerCapture(e.pointerId)}if(locked){const lim=(LANG==='ar')?clamp(dx,0,140):clamp(dx,-140,0);row.style.transform=`translateX(${lim}px)`}});
+    const end=()=>{if(!drag)return;drag=false;row.style.transition='';row.style.transform='';if(locked){window._swiped=Date.now();if(Math.abs(dx)>80)setTimeout(()=>act('open:'+w.dataset.swipe),120)}};
+    row.addEventListener('pointerup',end);row.addEventListener('pointercancel',end)});
+}
+function renderAll(){document.documentElement.lang=LANG;renderTabs();renderTrio();renderVariant();renderCompare()}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+document.addEventListener('click',e=>{
+  const vb=e.target.closest('[data-var]');if(vb){S.variant=vb.dataset.var;location.hash=S.variant;renderTabs();renderVariant();if(vb.dataset.jump||vb.closest('.vnav')||vb.closest('#tabs'))$('#vsec').scrollIntoView({behavior:'smooth'});return}
+  const lb=e.target.closest('[data-lang]');if(lb){LANG=lb.dataset.lang;LIVE.langSetting=LANG;renderAll();return}
+  const mb=e.target.closest('[data-mot]');if(mb){S.motion=mb.dataset.mot;document.body.classList.toggle('reduced',S.motion==='reduced');renderTabs();return}
+  const sb=e.target.closest('[data-sim]');if(sb){const L=LIVE,s=sb.dataset.sim;
+    if(s==='fail')L.failNext=!L.failNext;
+    if(s==='remote'){L.remote=L.pause?null:mkPause('ipad','timed',10,0);L.stale=true;L.checkedAt=Date.now()-4*60000}
+    if(s==='expire'&&L.pause&&L.pause.mode==='timed'){L.pause={...L.pause,endsAt:Date.now()+5000,startedAt:Math.min(L.pause.startedAt,Date.now()-60000)}}
+    if(s==='setup'){LIVE=baseState();LIVE.screen='connect';LIVE.fx='screen'}
+    if(s==='reset'){LIVE=baseState();LIVE.langSetting=LANG}
+    renderLive();return}
+  const live=e.target.closest('#live,#liveW');if(!live)return;
+  if(window._swiped&&Date.now()-window._swiped<300)return;
+  const a=e.target.closest('[data-act]');if(a&&!a.disabled)act(a.dataset.act);
+});
+document.addEventListener('input',e=>{const m=e.target.dataset&&e.target.dataset.model;if(m&&e.target.closest('#live'))LIVE[m]=e.target.value});
+setInterval(()=>{const now=Date.now();
+  document.querySelectorAll('[data-cd]').forEach(el=>el.textContent=fmtCd(+el.dataset.cd-now));
+  document.querySelectorAll('[data-pg]').forEach(el=>{const [s,e]=el.dataset.pg.split(',').map(Number);el.style.setProperty('--p',clamp((e-now)/(e-s),0,1))});
+  document.querySelectorAll('[data-ago]').forEach(el=>el.textContent=T('checked',{t:ago(+el.dataset.ago)}));
+  document.querySelectorAll('[data-ago-short]').forEach(el=>el.textContent=ago(+el.dataset.agoShort));
+  const c=fmtClock(new Date());document.querySelectorAll('[data-clock]').forEach(el=>el.textContent=c);
+  const p=LIVE.pause;if(p&&p.mode==='timed'&&p.endsAt<=now&&!LIVE.pending){const n=nameOf(LIVE,p.target);LIVE.pause=null;LIVE.checkedAt=now;toast(T('toastExpired',{d:n}));renderLive()}
+},1000);
+const h=location.hash.replace('#','');if(VARS[h])S.variant=h;
+renderAll();
+</script>
+</body>
+</html>
