@@ -34,6 +34,8 @@ internal class NetworkController(private val application: Application) {
         private set
     var names by mutableStateOf(storage.names(address))
         private set
+    var hasRememberedLogin by mutableStateOf(storage.hasCredentials)
+        private set
     private var client: RouterClient? = null
 
     init {
@@ -66,6 +68,7 @@ internal class NetworkController(private val application: Application) {
             address = credentials.address
             preferences.edit { putString("address", address) }
             names = storage.names(address)
+            hasRememberedLogin = storage.hasCredentials
             state = state.copy(devices = devices, pause = pause, connected = true, stale = false,
                 connectionRevision = state.connectionRevision + 1, checkedAt = System.currentTimeMillis())
         }

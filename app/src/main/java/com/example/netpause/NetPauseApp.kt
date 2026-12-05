@@ -37,7 +37,11 @@ private enum class Sheet { Device, Compose, Rename, Targets, Replace }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun NetPauseApp(controller: NetworkController, withPermission: (() -> Unit) -> Unit) {
+internal fun NetPauseApp(
+    controller: NetworkController,
+    withPermission: (() -> Unit) -> Unit,
+    onLocalNetworkAccess: () -> Unit = {},
+) {
     val state = controller.state
     var language by rememberSaveable { mutableStateOf(controller.preferences.getString("language", "system")!!) }
     val baseContext = LocalContext.current
@@ -163,16 +167,18 @@ internal fun NetPauseApp(controller: NetworkController, withPermission: (() -> U
                                             NetButton(stringResource(R.string.connect_router), { destination = Destination.Connection },
                                                 Modifier.fillMaxWidth().padding(top = 20.dp))
                                         } else NetworkScreen(activeTarget, deadline, names, busy, notice, celebrate,
-                                            onPauseAll = { openComposer("all", false) },
-                                            onTimedAll = { openComposer("all") },
+                                            onPauseAll = { openComposer("all") },
                                             onDevice = { selectedTarget = it; sheet = Sheet.Device },
                                             onResume = { changePause(null, null) },
                                             onTargets = { sheet = Sheet.Targets })
                                         Destination.Settings -> SettingsScreen(language, {
                                             language = it; controller.preferences.edit { putString("language", it) }; controller.updateWidgets()
                                         }, widgetMinutes,
-                                            { widgetMinutes = it; controller.preferences.edit { putInt("widgetMinutes", it) }; controller.updateWidgets() }, address,
-                                            onConnection = { connected = false; destination = Destination.Connection })
+                                            { widgetMinutes = it; controller.preferences.edit { putInt("widgetMinutes", it) }; controller.updateWidgets() },
+                                            address,
+                                            rememberedLogin = controller.hasRememberedLogin,
+                                            onConnection = { connected = false; destination = Destination.Connection },
+                                            onLocalNetworkAccess = onLocalNetworkAccess)
                                         Destination.Connection -> ConnectionScreen(address, connected, busy,
                                             onConnect = { value, remember -> withPermission { controller.connect(value, remember) } },
                                             onEdit = { connected = false }, onNetwork = { destination = Destination.Network })
@@ -239,19 +245,31 @@ internal fun NetPauseApp(controller: NetworkController, withPermission: (() -> U
 
 @Composable
 private fun AppHeader(heading: String?, busy: Boolean, onBack: () -> Unit, onRefresh: () -> Unit, onSettings: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 14.dp, top = 10.dp, bottom = 14.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        if (heading == null) {
-            NetIcon(R.drawable.ic_pause, Modifier.padding(start = 4.dp).size(22.dp))
-            Text(stringResource(R.string.app_name), Modifier.weight(1f).padding(start = 8.dp),
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
-            NetIconButton(R.drawable.ic_refresh_cw, stringResource(R.string.refresh_status), onRefresh,
-                Modifier.testTag("refresh"), enabled = !busy, spinning = busy)
-            NetIconButton(R.drawable.ic_settings, stringResource(R.string.open_settings), onSettings, Modifier.testTag("settings"))
-        } else {
-            NetIconButton(R.drawable.ic_arrow_left, stringResource(R.string.back), onBack, Modifier.testTag("back"))
-            Text(heading, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().padding(
+                start = if (heading == null) 18.dp else 8.dp,
+                end = 14.dp,
+                top = 10.dp,
+                bottom = if (heading == null) 14.dp else 8.dp,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (heading == null) {
+                NetIcon(R.drawable.ic_pause, Modifier.padding(start = 4.dp).size(22.dp))
+                Text(stringResource(R.string.app_name), Modifier.weight(1f).padding(start = 8.dp),
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+                NetIconButton(R.drawable.ic_refresh_cw, stringResource(R.string.refresh_status), onRefresh,
+                    Modifier.testTag("refresh"), enabled = !busy, spinning = busy)
+                NetIconButton(R.drawable.ic_settings, stringResource(R.string.open_settings), onSettings, Modifier.testTag("settings"))
+            } else {
+                NetIconButton(R.drawable.ic_arrow_left, stringResource(R.string.back), onBack, Modifier.testTag("back"))
+                Text(heading, Modifier.padding(start = 4.dp),
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+            }
         }
+        if (heading != null) Divider()
     }
 }

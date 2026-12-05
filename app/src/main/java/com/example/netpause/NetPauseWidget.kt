@@ -207,7 +207,7 @@ class NetPauseWidget : AppWidgetProvider() {
             views.setInt(R.id.widget_primary, "setBackgroundResource",
                 if (problem || setup || state.busy || state.error != null) R.drawable.widget_secondary else R.drawable.widget_primary)
             views.setTextColor(R.id.widget_primary,
-                (if (problem || setup || state.busy || state.error != null) "#361828" else "#FFFFFF").toColorInt())
+                (if (problem || setup || state.busy || state.error != null) "#142D25" else "#FFFFFF").toColorInt())
             views.setBoolean(R.id.widget_primary, "setEnabled", !state.busy)
             views.setOnClickPendingIntent(R.id.widget_primary, if (setup) openApp else action(when {
                 problem || state.error != null -> WidgetAction.Refresh

@@ -5,8 +5,10 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,28 +16,47 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.netpause.theme.Deep
+import com.example.netpause.theme.HeroInk
+import com.example.netpause.theme.HeroLabel
+import com.example.netpause.theme.HeroMuted
+import com.example.netpause.theme.LedOnline
+import com.example.netpause.theme.Lime
+import com.example.netpause.theme.OnLime
 import kotlinx.coroutines.delay
 import java.util.Date
 
 @Composable
 internal fun NetworkScreen(
     activeTarget: String?, deadline: Long, names: Map<String, String>, busy: Boolean, notice: Int?, celebrate: Boolean,
-    onPauseAll: () -> Unit, onTimedAll: () -> Unit, onDevice: (String) -> Unit,
+    onPauseAll: () -> Unit, onDevice: (String) -> Unit,
     onResume: () -> Unit, onTargets: () -> Unit,
 ) {
     Column {
@@ -48,7 +69,7 @@ internal fun NetworkScreen(
         AnimatedContent(activeTarget to deadline, transitionSpec = {
             (fadeIn(tween(300)) + slideInVertically(tween(300)) { 24 }) togetherWith fadeOut(tween(150))
         }, label = "Pause state") { (target, end) ->
-            if (target == null) IdleNetwork(names, busy, onPauseAll, onTimedAll, onDevice)
+            if (target == null) IdleNetwork(names, busy, onPauseAll, onDevice)
             else ActivePause(target, end, names, busy, celebrate, onResume, onTargets)
         }
         SmallText(stringResource(R.string.preview_note), Modifier.padding(top = 24.dp))
@@ -56,35 +77,134 @@ internal fun NetworkScreen(
 }
 
 @Composable
-private fun IdleNetwork(names: Map<String, String>, busy: Boolean, onPauseAll: () -> Unit, onTimedAll: () -> Unit, onDevice: (String) -> Unit) {
+private fun IdleNetwork(names: Map<String, String>, busy: Boolean, onPauseAll: () -> Unit, onDevice: (String) -> Unit) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val locale = LocalConfiguration.current.locales[0]
     Column {
-        Row(Modifier.padding(top = 4.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Box(Modifier.size(6.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
-            Text(stringResource(R.string.home_wifi), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall)
-        }
         Entrance {
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(24.dp)) {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp)) {
-                    Eyebrow(stringResource(R.string.your_network))
-                    Heading(stringResource(R.string.everyone_online), Modifier.padding(top = 9.dp, bottom = 8.dp))
-                    SmallText(stringResource(R.string.all_online_description))
-                    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 18.dp)) {
-                        if (maxWidth < 280.dp || LocalDensity.current.fontScale > 1.3f) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                NetButton(stringResource(R.string.pause_everyone), onPauseAll, Modifier.fillMaxWidth().testTag("pause_all"),
-                                    icon = R.drawable.ic_pause, enabled = !busy)
-                                NetButton(stringResource(R.string.choose_duration), onTimedAll, Modifier.fillMaxWidth().testTag("timed_all"),
-                                    icon = R.drawable.ic_clock, secondary = true, enabled = !busy)
-                            }
-                        } else {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                NetButton(stringResource(R.string.pause_everyone), onPauseAll, Modifier.weight(1f).testTag("pause_all"),
-                                    icon = R.drawable.ic_pause, enabled = !busy)
-                                NetButton(stringResource(R.string.choose_duration), onTimedAll, Modifier.weight(1f).testTag("timed_all"),
-                                    icon = R.drawable.ic_clock, secondary = true, enabled = !busy)
-                            }
+            Surface(
+                color = Deep,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)),
+            ) {
+                Box(Modifier.fillMaxWidth()) {
+                    Box(
+                        Modifier.matchParentSize().padding(bottom = 18.dp),
+                        contentAlignment = Alignment.TopEnd,
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth(0.55f)
+                                .fillMaxHeight()
+                                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                                .drawWithContent {
+                                    drawContent()
+                                    drawRect(
+                                        brush = Brush.horizontalGradient(
+                                            colorStops = if (rtl) arrayOf(
+                                                0.0f to Color.Black,
+                                                0.77f to Color.Black,
+                                                1.0f to Color.Transparent,
+                                            ) else arrayOf(
+                                                0.0f to Color.Transparent,
+                                                0.23f to Color.Black,
+                                                1.0f to Color.Black,
+                                            ),
+                                        ),
+                                        blendMode = BlendMode.DstIn,
+                                    )
+                                    drawRect(
+                                        brush = Brush.verticalGradient(
+                                            colorStops = arrayOf(
+                                                0.0f to Color.Black,
+                                                0.82f to Color.Black,
+                                                1.0f to Color.Transparent,
+                                            ),
+                                        ),
+                                        blendMode = BlendMode.DstIn,
+                                    )
+                                },
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.hero_router_art),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer { scaleX = if (rtl) -1f else 1f },
+                            )
+                        }
+                    }
+                    Column(Modifier.fillMaxWidth().padding(start = 17.dp, end = 17.dp, top = 18.dp, bottom = 15.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        ) {
+                            Box(Modifier.size(7.dp).background(LedOnline, CircleShape))
+                            Text(
+                                text = stringResource(R.string.internet_access).uppercase(locale),
+                                color = HeroLabel,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.SemiBold,
+                                    letterSpacing = if (rtl) 0.sp else 1.1.sp,
+                                ),
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.online),
+                            modifier = Modifier
+                                .fillMaxWidth(0.69f)
+                                .padding(top = 14.dp, bottom = 3.dp)
+                                .semantics { heading() },
+                            color = HeroInk,
+                            style = MaterialTheme.typography.headlineLarge.copy(
+                                fontSize = 38.sp,
+                                lineHeight = if (rtl) 46.sp else 40.sp,
+                                fontWeight = FontWeight.Medium,
+                                letterSpacing = if (rtl) 0.sp else (-1.8).sp,
+                            ),
+                        )
+                        Text(
+                            text = stringResource(R.string.everyone_online),
+                            modifier = Modifier
+                                .fillMaxWidth(0.64f)
+                                .heightIn(min = 30.dp),
+                            color = HeroMuted,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp,
+                            ),
+                        )
+                        val interaction = remember { MutableInteractionSource() }
+                        Button(
+                            onClick = onPauseAll,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 13.dp)
+                                .heightIn(min = 48.dp)
+                                .testTag("pause_all")
+                                .pressMotion(interaction),
+                            enabled = !busy,
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Lime,
+                                contentColor = OnLime,
+                                disabledContainerColor = Lime.copy(alpha = 0.52f),
+                                disabledContentColor = OnLime.copy(alpha = 0.52f),
+                            ),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                            interactionSource = interaction,
+                        ) {
+                            NetIcon(R.drawable.ic_pause, Modifier.size(17.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.pause_all_devices),
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                ),
+                            )
                         }
                     }
                 }

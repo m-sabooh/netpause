@@ -90,7 +90,7 @@ class ArabicScreensTest {
     }
 
     @Test fun everyScreenAndSheetUsesChosenArabicOnEnglishPhone() {
-        assertArabic(R.string.settings, R.string.widget, R.string.device_names, R.string.shared_control)
+        assertArabic(R.string.settings, R.string.router_section, R.string.remembered_login, R.string.local_network_access, R.string.home_screen_widget)
         val layouts = mutableListOf<TextLayoutResult>()
         compose.onAllNodesWithText(arabic.getString(R.string.settings)).onLast()
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
@@ -128,7 +128,7 @@ class ArabicScreensTest {
         assertArabic(R.string.name_required)
         screenshot("10-rename-validation")
         tap("close_sheet")
-        scrollTap("timed_all")
+        scrollTap("pause_all")
         assertArabic(R.string.choose_pause, R.string.how_long, R.string.everyone, R.string.custom_duration)
         screenshot("11-timed-pause")
         compose.onNodeWithTag("pause_minutes").performTextReplacement("0")

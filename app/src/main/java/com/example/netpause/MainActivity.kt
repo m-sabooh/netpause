@@ -50,6 +50,14 @@ class MainActivity : ComponentActivity() {
       } else permission.launch(LOCAL_NETWORK_PERMISSION)
     }
   }
+  private fun openLocalNetworkAccess() {
+    if (Build.VERSION.SDK_INT >= 37 && checkSelfPermission(LOCAL_NETWORK_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
+      withNetworkPermission {}
+    } else {
+      startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
+    }
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
@@ -57,6 +65,6 @@ class MainActivity : ComponentActivity() {
       statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
       navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
     )
-    setContent { NetPauseApp(controller, ::withNetworkPermission) }
+    setContent { NetPauseApp(controller, ::withNetworkPermission, ::openLocalNetworkAccess) }
   }
 }

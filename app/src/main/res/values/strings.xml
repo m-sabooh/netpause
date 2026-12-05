@@ -20,11 +20,8 @@
     <string name="error_network">Could not confirm the router state. Check Wi-Fi and refresh before trying again.</string>
     <string name="app_name" translatable="false">NetPause</string>
     <string name="home_wifi">Home Wi-Fi · Local only</string>
-    <string name="your_network">YOUR NETWORK</string>
     <string name="everyone_online">No active pause</string>
-    <string name="all_online_description">No NetPause rule is currently pausing your devices.</string>
     <string name="pause_everyone">Pause everyone</string>
-    <string name="choose_duration">Choose duration</string>
     <string name="connected_devices">Connected devices</string>
     <string name="this_phone">This phone</string>
     <string name="you">You</string>
@@ -88,14 +85,10 @@
     <string name="settings">Settings</string>
     <string name="back">Back</string>
     <string name="close">Close</string>
-    <string name="language">LANGUAGE</string>
     <string name="app_language">App language</string>
     <string name="follow_phone">Follow phone</string>
     <string name="english">English</string>
     <string name="arabic">العربية</string>
-    <string name="widget">HOME-SCREEN WIDGET</string>
-    <string name="default_timed_pause">Default timed pause</string>
-    <string name="widget_default_note">Used by the widget’s timed pause action.</string>
     <string name="widget_description">Pause everyone or resume the current pause, with a live countdown.</string>
     <string name="widget_open_app">Open app</string>
     <string name="widget_resume_short">Resume</string>
@@ -114,15 +107,9 @@
     <string name="widget_expired">Scheduled pause ended. Refresh to confirm router status.</string>
     <string name="widget_setup_note">Connect in the app and remember your router login to use the widget.</string>
     <string name="widget_timed_preview">For 15 min</string>
-    <string name="save_default">Save default</string>
     <string name="saved">Saved</string>
-    <string name="router">ROUTER</string>
     <string name="router_address">Router address</string>
     <string name="edit_connection">Edit connection</string>
-    <string name="device_names">DEVICE NAMES</string>
-    <string name="device_names_note">Custom names are saved on this phone only. Rename devices from the network list.</string>
-    <string name="shared_control">SHARED CONTROL</string>
-    <string name="shared_control_note">Refresh to see changes from another phone.</string>
     <string name="connection">Connection</string>
     <string name="connect_router_title">Connect your router</string>
     <string name="login_note">Use your router login, not your Wi-Fi password.</string>
@@ -141,4 +128,17 @@
     <string name="connection_ready">Router connected</string>
     <string name="devices_ready">Your connected devices are ready to manage.</string>
     <string name="go_to_network">Go to network</string>
+    <string name="internet_access">Internet access</string>
+    <string name="pause_all_devices">Pause all devices</string>
+    <string name="router_section">Router</string>
+    <string name="router_model_name" translatable="false">Huawei HG8245X6</string>
+    <string name="remembered_login">Remembered login</string>
+    <string name="status_on">On</string>
+    <string name="status_off">Off</string>
+    <string name="local_network_access">Local network access</string>
+    <string name="home_screen_widget">Home screen widget</string>
+    <string name="default_pause_duration">Default pause duration</string>
+    <string name="minutes_inline">minutes</string>
+    <string name="widget_default_help">The timed widget action pauses all devices for this duration.</string>
+    <string name="save_settings">Save settings</string>
 </resources>

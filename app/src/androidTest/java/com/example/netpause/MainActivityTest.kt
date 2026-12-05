@@ -45,7 +45,7 @@ class MainActivityTest {
         scrollTap("save_default")
         scrollTap("language_picker")
         tap("language_ar")
-        compose.onAllNodesWithText("الإعدادات").assertCountEquals(2)
+        compose.onAllNodesWithText("الإعدادات").assertCountEquals(1)
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("widget_minutes").assertTextEquals("10")
         tap("back")
