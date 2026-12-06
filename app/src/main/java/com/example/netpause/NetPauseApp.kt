@@ -26,6 +26,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -205,10 +207,10 @@ internal fun NetPauseApp(
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Heading(stringResource(when (sheet) {
                                 Sheet.Device -> R.string.device_details
-                                Sheet.Compose -> R.string.choose_pause
+                                Sheet.Compose -> R.string.pause_duration
                                 Sheet.Rename -> R.string.rename_device
-                                Sheet.Targets -> R.string.your_devices
-                                else -> R.string.replace_pause
+                                Sheet.Targets -> R.string.choose_target
+                                else -> R.string.replace_question
                             }), Modifier.weight(1f), MaterialTheme.typography.titleLarge)
                             NetIconButton(R.drawable.ic_x, stringResource(R.string.close), ::hideSheet, Modifier.testTag("close_sheet"))
                         }
@@ -272,7 +274,7 @@ private fun AppHeader(heading: String?, busy: Boolean, onBack: () -> Unit, onRef
                 NetIconButton(R.drawable.ic_settings, stringResource(R.string.open_settings), onSettings, Modifier.testTag("settings"))
             } else {
                 NetIconButton(R.drawable.ic_arrow_left, stringResource(R.string.back), onBack, Modifier.testTag("back"))
-                Text(heading, Modifier.padding(start = 4.dp),
+                Text(heading, Modifier.padding(start = 4.dp).semantics { heading() },
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
             }

@@ -235,12 +235,6 @@ internal fun SettingsScreen(
             )
             Text(stringResource(R.string.minutes_inline), style = MaterialTheme.typography.bodyLarge)
         }
-        Text(
-            text = stringResource(R.string.widget_default_help),
-            modifier = Modifier.padding(top = 6.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp, lineHeight = 19.sp),
-        )
         if (error) {
             Text(
                 text = stringResource(R.string.invalid_minutes),
@@ -263,7 +257,7 @@ internal fun SettingsScreen(
             interactionSource = saveInteraction,
         ) {
             Text(
-                text = stringResource(R.string.save_settings),
+                text = stringResource(R.string.save_duration),
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold),
             )
         }
@@ -297,17 +291,15 @@ internal fun ConnectionScreen(address: String, connected: Boolean, busy: Boolean
         if (connected) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 ConfirmationIcon(R.drawable.ic_check, true)
-                Heading(stringResource(R.string.connection_ready), Modifier.padding(bottom = 10.dp),
-                    MaterialTheme.typography.headlineMedium.copy(textAlign = TextAlign.Center))
-                SmallText(stringResource(R.string.devices_ready))
-                NetButton(stringResource(R.string.go_to_network), onNetwork, Modifier.fillMaxWidth().padding(top = 28.dp).testTag("go_network"))
+                Heading(
+                    stringResource(R.string.connection_ready),
+                    style = MaterialTheme.typography.headlineMedium.copy(textAlign = TextAlign.Center),
+                )
+                NetButton(stringResource(R.string.go_to_network), onNetwork, Modifier.fillMaxWidth().padding(top = 24.dp).testTag("go_network"))
                 NetButton(stringResource(R.string.edit_connection), onEdit, Modifier.fillMaxWidth().padding(top = 12.dp), secondary = true)
-                SmallText(stringResource(R.string.preview_note), Modifier.padding(top = 24.dp))
             }
         } else {
-            Heading(stringResource(R.string.connect_router_title), Modifier.padding(bottom = 10.dp))
-            SmallText(stringResource(R.string.login_note))
-            Spacer(Modifier.height(24.dp))
+            SmallText(stringResource(R.string.login_note), Modifier.padding(top = 8.dp, bottom = 16.dp))
             OutlinedTextField(draftAddress, { draftAddress = it; error = false }, Modifier.fillMaxWidth().testTag("router_address"),
                 label = { Text(stringResource(R.string.router_address)) }, singleLine = true, enabled = !busy,
                 shape = RoundedCornerShape(12.dp), colors = fieldColors(), isError = error && draftAddress.isBlank(),
@@ -316,13 +308,13 @@ internal fun ConnectionScreen(address: String, connected: Boolean, busy: Boolean
                 keyboardActions = KeyboardActions(onNext = { usernameFocus.requestFocus() }))
             Spacer(Modifier.height(18.dp))
             OutlinedTextField(username, { username = it; error = false }, Modifier.fillMaxWidth().focusRequester(usernameFocus).testTag("username"),
-                label = { Text(stringResource(R.string.username)) }, placeholder = { Text(stringResource(R.string.username_placeholder)) },
+                label = { Text(stringResource(R.string.username)) },
                 singleLine = true, enabled = !busy, isError = error && username.isBlank(), shape = RoundedCornerShape(12.dp), colors = fieldColors(),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next, autoCorrectEnabled = false),
                 keyboardActions = KeyboardActions(onNext = { passwordFocus.requestFocus() }))
             Spacer(Modifier.height(18.dp))
             OutlinedTextField(password, { password = it; error = false }, Modifier.fillMaxWidth().focusRequester(passwordFocus).testTag("password"),
-                label = { Text(stringResource(R.string.password)) }, placeholder = { Text(stringResource(R.string.password_placeholder)) },
+                label = { Text(stringResource(R.string.password)) },
                 singleLine = true, enabled = !busy, isError = error && password.isBlank(), shape = RoundedCornerShape(12.dp), colors = fieldColors(),
                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
@@ -339,10 +331,9 @@ internal fun ConnectionScreen(address: String, connected: Boolean, busy: Boolean
             }
             if (error) Text(stringResource(R.string.connection_required), Modifier.padding(bottom = 12.dp).testTag("connection_error"),
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            if (busy) Notice(stringResource(R.string.checking_description), Modifier.padding(bottom = 12.dp), title = stringResource(R.string.checking))
+            if (busy) Notice(stringResource(R.string.checking), Modifier.padding(bottom = 12.dp))
             NetButton(stringResource(R.string.connect_router), ::connect, Modifier.fillMaxWidth().testTag("connect"), icon = R.drawable.ic_router, enabled = !busy)
-            Notice(stringResource(R.string.same_wifi) + "\n" + stringResource(R.string.router_model), modifier = Modifier.padding(top = 18.dp))
-            SmallText(stringResource(R.string.credentials_demo), Modifier.padding(top = 12.dp))
+            SmallText(stringResource(R.string.connection_security), Modifier.padding(top = 12.dp))
         }
     }
 }

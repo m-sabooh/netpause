@@ -1,6 +1,6 @@
 # NetPause project context
 
-Last updated: 2026-11-09. The requirements below are the baseline for future sessions.
+Last updated: 2026-12-06. The requirements below are the baseline for future sessions.
 
 ## Purpose and current state
 
@@ -19,6 +19,7 @@ Arabic UI verification on 2026-10-27 used an English-language Android 16 emulato
 - **Selected design and motion reference:** `../design-explorations/codex/11-stillwater-pulse-motion.html` with **Lively** animations. The owner confirmed this choice on 2026-10-23. Use it as the reference for native Android implementation, while respecting system reduced-motion preferences.
 - Use Stillwater's structure, layout, typography, and components with Pulse's color palette: plum text, magenta accents, and pale pink surfaces.
 - Omit the bottom navigation bar. Open Settings from the top-bar button and return using the top back arrow; duplicating Settings in a bottom bar is unnecessary.
+- Keep screen copy focused on the current state, available actions, and consequences the controls do not already explain.
 - The related full-screen and widget specimens are in `../design-explorations/codex/11-stillwater-pulse.html`. The in-app flows and motion are implemented natively; the launcher widget now follows these specimens using RemoteViews.
 - **Widget default implementation:** The 2026-10-27 widget implementation follows the current agent guide, existing saved setting, and explicitly supplied HTML reference at 15 minutes. The earlier interview below specified 30 minutes. Keeping 15 avoids silently changing existing settings; this is an implementation choice, not a separately reconfirmed interview decision.
 
@@ -78,6 +79,8 @@ The 2026-10-30 layout update was installed on the connected phone and checked wi
 Background expiry refresh is best effort under Android power management; the router schedule remains responsible for restoration. Widget-specific physical-launcher, process-death, offline/network-switching, and two-phone acceptance have not been established by this implementation. Ordinary tests use synthetic state and do not authorize live household pause operations.
 
 Emulator verification on Android 16 passed the debug build, 14 JVM tests, and all 10 instrumentation tests. Lint reported zero errors and the three existing dependency-update warnings. English and Arabic widget renders were visually inspected; idle controls stay within both 250dp and 360dp widths. A real `AppWidgetHost` received setup state through the provider and WorkManager. An emulator-local HTTP fixture exercised timed and indefinite all-device pauses, selected-device resume, stale-action rejection, preservation of an unrelated template, and recovery of remembered credentials when display preferences lag an interrupted save. This establishes application behavior against a fixture, not new household-router acceptance.
+
+On 2026-12-06 the copy cleanup removed widget badges that repeated the title or last-checked timestamp. Pending shows one checking message. The larger sizes still show the NetPause brand and last successful check, and state-specific recovery text remains available.
 
 ## Shared control across installations
 

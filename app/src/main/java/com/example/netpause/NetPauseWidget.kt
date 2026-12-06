@@ -149,16 +149,17 @@ class NetPauseWidget : AppWidgetProvider() {
                 state.busy -> text(R.string.widget_checking)
                 setup -> text(R.string.connect_router_title)
                 state.error != null -> text(R.string.widget_failed)
+                expired -> text(R.string.widget_expired)
                 problem -> text(R.string.widget_unknown)
-                pause == null -> text(R.string.everyone_online)
+                pause == null -> text(R.string.no_active_pause)
                 pause.target == "all" -> text(R.string.widget_all_paused)
                 else -> resources.getString(R.string.widget_target_paused, name)
             }
             val subtitle = when {
-                state.busy -> text(R.string.checking_description)
+                state.busy -> null
                 setup -> text(if (state.error == R.string.error_permission) R.string.error_permission else R.string.widget_setup_note)
                 state.error != null -> text(state.error)
-                problem -> text(if (expired) R.string.widget_expired else R.string.stale_status)
+                problem -> null
                 pause == null -> text(R.string.home_wifi)
                 pause.deadline == 0L -> text(R.string.until_you_resume)
                 else -> text(R.string.widget_auto_resume)
@@ -167,19 +168,13 @@ class NetPauseWidget : AppWidgetProvider() {
             views.setInt(android.R.id.background, "setLayoutDirection", configuration.layoutDirection)
             views.setTextViewText(R.id.widget_title, title)
             views.setContentDescription(R.id.widget_header, if (compact)
-                "${text(R.string.widget_open_app)}. $title. $subtitle" else text(R.string.widget_open_app))
+                listOfNotNull(text(R.string.widget_open_app), title, subtitle).joinToString(". ")
+                else text(R.string.widget_open_app))
             views.setOnClickPendingIntent(R.id.widget_header, openApp)
             views.setTextViewText(R.id.widget_subtitle, subtitle)
-            views.setTextViewText(R.id.widget_brand, "NetPause")
-            views.setTextViewText(R.id.widget_status, text(when {
-                state.busy -> R.string.widget_checking
-                setup || problem || state.error != null -> R.string.widget_refresh_required
-                compact && pause == null -> R.string.widget_ready
-                compact -> R.string.widget_pause_active
-                else -> R.string.simulated
-            }))
+            views.setViewVisibility(R.id.widget_subtitle, if (subtitle == null) View.GONE else View.VISIBLE)
             if (compact) {
-                views.setViewVisibility(R.id.widget_brand_row, if (details) View.VISIBLE else View.GONE)
+                views.setViewVisibility(R.id.widget_brand, if (details) View.VISIBLE else View.GONE)
                 views.setInt(R.id.widget_subtitle, "setMaxLines", if (details) 2 else 1)
             }
             val timed = pause != null && pause.deadline > now && !state.busy && !problem && !setup && state.error == null
@@ -191,7 +186,7 @@ class NetPauseWidget : AppWidgetProvider() {
                 android.text.format.DateFormat.getTimeFormat(localized).format(java.util.Date(state.checkedAt))) else "")
             val idle = !state.busy && !problem && !setup && state.error == null && pause == null
             views.setViewVisibility(R.id.widget_idle_actions, if (idle) View.VISIBLE else View.GONE)
-            views.setViewVisibility(R.id.widget_primary, if (idle) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_primary, if (idle || state.busy) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.widget_timed, if (idle) View.VISIBLE else View.GONE)
             views.setTextViewText(R.id.widget_pause, text(if (compact) R.string.widget_pause_short else R.string.pause_everyone))
             views.setContentDescription(R.id.widget_pause, text(R.string.pause_everyone))
@@ -199,7 +194,6 @@ class NetPauseWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_timed, resources.getString(R.string.for_minutes, minutes))
             views.setOnClickPendingIntent(R.id.widget_timed, action(WidgetAction.Timed))
             views.setTextViewText(R.id.widget_primary, text(when {
-                state.busy -> if (compact) R.string.widget_checking else R.string.checking
                 setup -> R.string.widget_open_app
                 problem || state.error != null -> R.string.refresh_status
                 else -> if (compact) R.string.widget_resume_short else R.string.resume_internet

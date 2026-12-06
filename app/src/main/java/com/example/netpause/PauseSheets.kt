@@ -60,7 +60,6 @@ internal fun DeviceDetails(target: String, names: Map<String, String>, onPause: 
         Spacer(Modifier.height(10.dp))
         NetButton(stringResource(R.string.rename_device), onRename, Modifier.fillMaxWidth().testTag("rename"),
             icon = R.drawable.ic_pencil, secondary = true)
-        SmallText(stringResource(R.string.local_access), Modifier.padding(top = 20.dp))
     }
 }
 
@@ -73,14 +72,11 @@ internal fun PauseComposer(target: String, names: Map<String, String>, initially
     val scope = rememberCoroutineScope()
     val motion = LocalMotionEnabled.current
     Column(Modifier.padding(top = 12.dp)) {
-        Eyebrow(stringResource(R.string.one_pause))
-        Heading(stringResource(R.string.how_long), Modifier.padding(top = 8.dp, bottom = 18.dp))
         TargetLabel(target, names)
         Spacer(Modifier.height(15.dp))
         DurationSelector(timed) { timed = it; error = false }
-        Spacer(Modifier.height(18.dp))
         AnimatedContent(timed, transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "Duration mode") { isTimed ->
-            if (isTimed) Column {
+            if (isTimed) Column(Modifier.padding(top = 18.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(10 to R.string.ten_minutes, 20 to R.string.twenty_minutes).forEach { (value, label) ->
                         val selected = minutes.toIntOrNull() == value
@@ -106,16 +102,15 @@ internal fun PauseComposer(target: String, names: Map<String, String>, initially
                 Box(Modifier.padding(top = 18.dp).graphicsLayer { scaleX = numberScale.value; scaleY = numberScale.value }) {
                     DurationField(minutes, { minutes = it; error = false }, stringResource(R.string.custom_duration), "pause_minutes", error)
                 }
-            } else Notice(stringResource(R.string.indefinite_note))
+            }
         }
-        SmallText(stringResource(if (timed) R.string.automatic_resume else R.string.local_access), Modifier.padding(top = 20.dp))
         if (error) Text(stringResource(R.string.invalid_minutes), Modifier.padding(top = 8.dp).testTag("minutes_error"),
             color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-        NetButton(stringResource(R.string.check_pause), {
+        SmallText(stringResource(R.string.wifi_note), Modifier.padding(top = 16.dp))
+        NetButton(stringResource(R.string.pause_internet), {
             val value = minutes.toIntOrNull()
             if (timed && (value == null || value < 1)) error = true else onConfirm(if (timed) value else null)
-        }, Modifier.fillMaxWidth().padding(top = 24.dp).testTag("confirm_pause"), icon = R.drawable.ic_pause)
-        SmallText(stringResource(R.string.wifi_note), Modifier.padding(top = 13.dp))
+        }, Modifier.fillMaxWidth().padding(top = 16.dp).testTag("confirm_pause"), icon = R.drawable.ic_pause)
     }
 }
 
@@ -168,7 +163,6 @@ internal fun RenameDevice(currentName: String, onSave: (String) -> Unit) {
 @Composable
 internal fun TargetPicker(names: Map<String, String>, activeTarget: String?, busy: Boolean, onEveryone: () -> Unit, onDevice: (String) -> Unit) {
     Column(Modifier.padding(top = 12.dp)) {
-        Heading(stringResource(R.string.choose_target), Modifier.padding(bottom = 18.dp))
         Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(24.dp))
             .padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             NetIcon(R.drawable.ic_wifi)
@@ -182,11 +176,8 @@ internal fun TargetPicker(names: Map<String, String>, activeTarget: String?, bus
 
 @Composable
 internal fun ReplacementSheet(currentName: String, nextName: String, minutes: Int?, onReplace: () -> Unit, onKeep: () -> Unit) {
-    Column(Modifier.padding(top = 16.dp)) {
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) { NetIcon(R.drawable.ic_refresh_cw) }
-        Heading(stringResource(R.string.replace_question), Modifier.padding(top = 16.dp, bottom = 10.dp))
-        SmallText(stringResource(R.string.only_one_pause))
-        Column(Modifier.padding(vertical = 20.dp)) {
+    Column(Modifier.padding(top = 12.dp)) {
+        Column(Modifier.padding(bottom = 16.dp)) {
             InfoRow(stringResource(R.string.current), currentName)
             Divider()
             InfoRow(stringResource(R.string.new_target), nextName)

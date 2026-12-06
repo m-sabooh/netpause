@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -157,22 +156,13 @@ internal fun SmallText(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun Eyebrow(text: String, modifier: Modifier = Modifier) {
-    Text(text.uppercase(LocalConfiguration.current.locales[0]), modifier,
-        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-}
-
-@Composable
-internal fun Notice(text: String, modifier: Modifier = Modifier, title: String? = null) {
+internal fun Notice(text: String, modifier: Modifier = Modifier) {
     Surface(modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
         color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(6.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Row(Modifier.height(IntrinsicSize.Min)) {
             Box(Modifier.width(3.dp).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
-            Column(Modifier.padding(12.dp)) {
-                if (title != null) Text(title, style = MaterialTheme.typography.labelLarge)
-                Text(text, style = MaterialTheme.typography.bodyMedium)
-            }
+            Text(text, Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

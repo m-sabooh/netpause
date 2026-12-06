@@ -36,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -45,9 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.netpause.theme.Deep
 import com.example.netpause.theme.HeroInk
-import com.example.netpause.theme.HeroLabel
-import com.example.netpause.theme.HeroMuted
-import com.example.netpause.theme.LedOnline
 import com.example.netpause.theme.Lime
 import com.example.netpause.theme.OnLime
 import kotlinx.coroutines.delay
@@ -62,7 +58,7 @@ internal fun NetworkScreen(
     Column {
         AnimatedVisibility(busy || notice != null) {
             Box(Modifier.padding(bottom = 16.dp)) {
-                if (busy) Notice(stringResource(R.string.checking_description), title = stringResource(R.string.checking))
+                if (busy) Notice(stringResource(R.string.checking))
                 else if (notice != null) Notice(stringResource(notice))
             }
         }
@@ -72,14 +68,12 @@ internal fun NetworkScreen(
             if (target == null) IdleNetwork(names, busy, onPauseAll, onDevice)
             else ActivePause(target, end, names, busy, celebrate, onResume, onTargets)
         }
-        SmallText(stringResource(R.string.preview_note), Modifier.padding(top = 24.dp))
     }
 }
 
 @Composable
 private fun IdleNetwork(names: Map<String, String>, busy: Boolean, onPauseAll: () -> Unit, onDevice: (String) -> Unit) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val locale = LocalConfiguration.current.locales[0]
     Column {
         Entrance {
             Surface(
@@ -94,7 +88,7 @@ private fun IdleNetwork(names: Map<String, String>, busy: Boolean, onPauseAll: (
                     ) {
                         Box(
                             Modifier
-                                .fillMaxWidth(0.55f)
+                                .fillMaxWidth(0.48f)
                                 .fillMaxHeight()
                                 .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
                                 .drawWithContent {
@@ -136,44 +130,19 @@ private fun IdleNetwork(names: Map<String, String>, busy: Boolean, onPauseAll: (
                         }
                     }
                     Column(Modifier.fillMaxWidth().padding(start = 17.dp, end = 17.dp, top = 18.dp, bottom = 15.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(7.dp),
-                        ) {
-                            Box(Modifier.size(7.dp).background(LedOnline, CircleShape))
-                            Text(
-                                text = stringResource(R.string.internet_access).uppercase(locale),
-                                color = HeroLabel,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.SemiBold,
-                                    letterSpacing = if (rtl) 0.sp else 1.1.sp,
-                                ),
-                            )
-                        }
                         Text(
-                            text = stringResource(R.string.online),
+                            text = stringResource(R.string.no_active_pause),
                             modifier = Modifier
-                                .fillMaxWidth(0.69f)
-                                .padding(top = 14.dp, bottom = 3.dp)
+                                .fillMaxWidth(0.56f)
+                                .heightIn(min = 88.dp)
+                                .wrapContentHeight(Alignment.CenterVertically)
                                 .semantics { heading() },
                             color = HeroInk,
                             style = MaterialTheme.typography.headlineLarge.copy(
-                                fontSize = 38.sp,
-                                lineHeight = if (rtl) 46.sp else 40.sp,
+                                fontSize = 30.sp,
+                                lineHeight = if (rtl) 38.sp else 34.sp,
                                 fontWeight = FontWeight.Medium,
-                                letterSpacing = if (rtl) 0.sp else (-1.8).sp,
-                            ),
-                        )
-                        Text(
-                            text = stringResource(R.string.everyone_online),
-                            modifier = Modifier
-                                .fillMaxWidth(0.64f)
-                                .heightIn(min = 30.dp),
-                            color = HeroMuted,
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontSize = 13.sp,
-                                lineHeight = 19.sp,
+                                letterSpacing = if (rtl) 0.sp else (-0.8).sp,
                             ),
                         )
                         val interaction = remember { MutableInteractionSource() }
@@ -239,15 +208,15 @@ internal fun DeviceList(names: Map<String, String>, activeTarget: String?, busy:
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge)
-                            if (device.isThisPhone) {
+                            if (device.isThisPhone && name != stringResource(R.string.this_phone)) {
                                 Text(stringResource(R.string.you), Modifier.padding(start = 4.dp)
                                     .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(6.dp))
                                     .padding(horizontal = 6.dp, vertical = 3.dp), color = MaterialTheme.colorScheme.primary,
                                     style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp, fontSize = 9.sp))
                             }
                         }
-                        Text(stringResource(R.string.device_status, device.ip,
-                            stringResource(if (activeTarget == device.id || activeTarget == "all") R.string.pause_active else R.string.online)),
+                        Text(if (activeTarget == device.id || activeTarget == "all") stringResource(R.string.device_paused, device.ip)
+                            else device.ip,
                             Modifier.padding(top = 3.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall)
                     }
@@ -267,36 +236,16 @@ private fun ActivePause(target: String, deadline: Long, names: Map<String, Strin
     onResume: () -> Unit, onTargets: () -> Unit) {
     val name = targetName(target, names)
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-        Eyebrow(stringResource(R.string.pause_active))
         ConfirmationIcon(targetIcon(target), celebrate)
         Heading(if (target == "all") stringResource(R.string.all_paused) else stringResource(R.string.target_paused, name),
             Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
             MaterialTheme.typography.headlineLarge.copy(textAlign = TextAlign.Center))
-        Text(stringResource(R.string.wifi_note), Modifier.fillMaxWidth().padding(horizontal = 6.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-        if (deadline > 0L) Countdown(deadline) else {
-            Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Divider()
-                Heading(stringResource(R.string.until_you_resume), Modifier.padding(top = 18.dp, bottom = 8.dp),
-                    MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center))
-                SmallText(stringResource(R.string.manual_resume), Modifier.padding(bottom = 18.dp))
-                Divider()
-            }
-        }
+        if (deadline > 0L) Countdown(deadline)
+        else SmallText(stringResource(R.string.until_you_resume), Modifier.padding(bottom = 24.dp))
         NetButton(stringResource(R.string.resume_internet), onResume, Modifier.fillMaxWidth().testTag("resume"),
             icon = R.drawable.ic_play, enabled = !busy)
-        SmallText(stringResource(if (deadline > 0L) R.string.early_resume else R.string.local_access), Modifier.padding(top = 12.dp))
-        Column(Modifier.fillMaxWidth().padding(vertical = 24.dp)) {
-            Divider()
-            InfoRow(stringResource(R.string.target), name)
-            Divider()
-            InfoRow(stringResource(R.string.mode), stringResource(if (deadline > 0L) R.string.timed_pause else R.string.until_resumed))
-            Divider()
-            InfoRow(stringResource(R.string.demo_status), stringResource(R.string.simulated))
-            Divider()
-        }
-        NetButton(stringResource(R.string.choose_another), onTargets,
-            Modifier.fillMaxWidth().testTag("choose_target"), secondary = true, enabled = !busy)
+        NetButton(stringResource(R.string.choose_target), onTargets,
+            Modifier.fillMaxWidth().padding(top = 10.dp).testTag("choose_target"), secondary = true, enabled = !busy)
     }
 }
 
@@ -310,7 +259,7 @@ private fun Countdown(deadline: Long) {
     }
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
-    Text(String.format(locale, "%d:%02d", seconds / 60L, seconds % 60L), Modifier.padding(top = 28.dp).testTag("countdown"),
+    Text(String.format(locale, "%d:%02d", seconds / 60L, seconds % 60L), Modifier.padding(top = 12.dp).testTag("countdown"),
         style = MaterialTheme.typography.headlineLarge.copy(fontSize = 64.sp, lineHeight = 74.sp,
             fontWeight = FontWeight.Medium, letterSpacing = (-3).sp, fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr))
     val endTime = remember(deadline, locale) {

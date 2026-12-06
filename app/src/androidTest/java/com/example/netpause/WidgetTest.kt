@@ -77,12 +77,13 @@ class WidgetTest {
                 for ((index, state) in states.withIndex()) {
                     val details = height >= 180
                     val view = render(state, widthDp = width, heightDp = height, compact = true, details = details)
-                    assertEquals(View.VISIBLE, view.findViewById<View>(R.id.widget_subtitle).visibility)
-                    assertTrue(view.label(R.id.widget_subtitle).isNotBlank())
-                    assertEquals(if (details) View.VISIBLE else View.GONE, view.findViewById<View>(R.id.widget_brand_row).visibility)
+                    val hasSubtitle = !state.busy && (state.connected || state.error != null)
+                    assertEquals(if (hasSubtitle) View.VISIBLE else View.GONE, view.findViewById<View>(R.id.widget_subtitle).visibility)
+                    if (hasSubtitle) assertTrue(view.label(R.id.widget_subtitle).isNotBlank())
+                    assertEquals(if (details) View.VISIBLE else View.GONE, view.findViewById<View>(R.id.widget_brand).visibility)
                     assertEquals(if (details && state.checkedAt > 0) View.VISIBLE else View.GONE, view.findViewById<View>(R.id.widget_checked).visibility)
                     for (id in listOf(R.id.widget_pause, R.id.widget_timed, R.id.widget_primary, R.id.widget_header,
-                        R.id.widget_title, R.id.widget_subtitle, R.id.widget_countdown, R.id.widget_brand, R.id.widget_status, R.id.widget_checked)) {
+                        R.id.widget_title, R.id.widget_subtitle, R.id.widget_countdown, R.id.widget_brand, R.id.widget_checked)) {
                         val child = view.findViewById<View>(id)
                         var ancestor: View? = child
                         var visible = true
@@ -162,7 +163,9 @@ class WidgetTest {
             val view = render(state)
             assertEquals(View.GONE, view.findViewById<View>(R.id.widget_timed).visibility)
             assertEquals(View.GONE, view.findViewById<View>(R.id.widget_countdown).visibility)
-            assertEquals(!state.busy, view.findViewById<Button>(R.id.widget_primary).isEnabled)
+            val primary = view.findViewById<Button>(R.id.widget_primary)
+            assertEquals(if (state.busy) View.GONE else View.VISIBLE, primary.visibility)
+            assertEquals(!state.busy, primary.isEnabled)
         }
         preferences.edit { putString("language", "en") }
         assertEquals("Open app", render(confirmed, remembered = false).label(R.id.widget_primary))
