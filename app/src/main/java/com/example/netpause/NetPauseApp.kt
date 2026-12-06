@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -256,10 +258,15 @@ private fun AppHeader(heading: String?, busy: Boolean, onBack: () -> Unit, onRef
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (heading == null) {
-                NetIcon(R.drawable.ic_pause, Modifier.padding(start = 4.dp).size(22.dp))
+                Image(
+                    painter = painterResource(R.drawable.ic_brand_mark),
+                    contentDescription = null,
+                    modifier = Modifier.padding(start = 4.dp).size(24.dp),
+                )
                 Text(stringResource(R.string.app_name), Modifier.weight(1f).padding(start = 8.dp),
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 22.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                        letterSpacing = (-0.8).sp))
                 NetIconButton(R.drawable.ic_refresh_cw, stringResource(R.string.refresh_status), onRefresh,
                     Modifier.testTag("refresh"), enabled = !busy, spinning = busy)
                 NetIconButton(R.drawable.ic_settings, stringResource(R.string.open_settings), onSettings, Modifier.testTag("settings"))
