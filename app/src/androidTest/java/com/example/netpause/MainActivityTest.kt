@@ -50,8 +50,8 @@ class MainActivityTest {
         compose.onNodeWithTag("widget_minutes").assertTextEquals("10")
         tap("back")
         val settings = compose.onNodeWithTag("settings").fetchSemanticsNode().boundsInRoot
-        val refresh = compose.onNodeWithTag("refresh").fetchSemanticsNode().boundsInRoot
-        assertTrue(settings.left < refresh.left)
+        val title = compose.onNodeWithText("NetPause").fetchSemanticsNode().boundsInRoot
+        assertTrue(settings.right <= title.left)
         tap("settings")
         scrollTap("language_picker")
         tap("language_system")

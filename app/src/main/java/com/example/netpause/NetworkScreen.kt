@@ -3,6 +3,9 @@ package com.example.netpause
 import android.text.format.DateFormat
 import androidx.compose.animation.*
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -19,12 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
@@ -39,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,22 +57,51 @@ import java.util.Date
 
 @Composable
 internal fun NetworkScreen(
-    activeTarget: String?, deadline: Long, names: Map<String, String>, busy: Boolean, notice: Int?, celebrate: Boolean,
+    activeTarget: String?, deadline: Long, names: Map<String, String>, busy: Boolean, celebrate: Boolean,
     onPauseAll: () -> Unit, onDevice: (String) -> Unit,
     onResume: () -> Unit, onTargets: () -> Unit,
 ) {
-    Column {
-        AnimatedVisibility(busy || notice != null) {
-            Box(Modifier.padding(bottom = 16.dp)) {
-                if (busy) Notice(stringResource(R.string.checking))
-                else if (notice != null) Notice(stringResource(notice))
+    AnimatedContent(activeTarget to deadline, transitionSpec = {
+        (fadeIn(tween(300)) + slideInVertically(tween(300)) { 24 }) togetherWith fadeOut(tween(150))
+    }, label = "Pause state") { (target, end) ->
+        if (target == null) IdleNetwork(names, busy, onPauseAll, onDevice)
+        else ActivePause(target, end, names, busy, celebrate, onResume, onTargets)
+    }
+}
+
+@Composable
+internal fun NetworkSkeleton() {
+    val placeholder = MaterialTheme.colorScheme.surfaceContainerLow
+    val pulse = if (LocalMotionEnabled.current) {
+        rememberInfiniteTransition(label = "Skeleton pulse").animateColor(
+            initialValue = placeholder,
+            targetValue = MaterialTheme.colorScheme.outlineVariant,
+            animationSpec = infiniteRepeatable(tween(720), RepeatMode.Reverse),
+            label = "Placeholder color",
+        )
+    } else null
+
+    fun Modifier.placeholderShape(radius: Dp) = drawBehind {
+        drawRoundRect(pulse?.value ?: placeholder, cornerRadius = CornerRadius(radius.toPx()))
+    }
+
+    Column(Modifier.fillMaxWidth().testTag("network_skeleton")) {
+        Spacer(Modifier.fillMaxWidth().height(182.dp).placeholderShape(16.dp))
+        Spacer(Modifier.height(24.dp))
+        Heading(stringResource(R.string.connected_devices), Modifier.padding(bottom = 8.dp), MaterialTheme.typography.titleMedium)
+        repeat(3) { index ->
+            Row(
+                Modifier.fillMaxWidth().height(77.dp),
+                horizontalArrangement = Arrangement.spacedBy(11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Spacer(Modifier.size(43.dp).placeholderShape(13.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Spacer(Modifier.fillMaxWidth(0.56f).height(14.dp).placeholderShape(7.dp))
+                    Spacer(Modifier.fillMaxWidth(0.36f).height(10.dp).placeholderShape(5.dp))
+                }
             }
-        }
-        AnimatedContent(activeTarget to deadline, transitionSpec = {
-            (fadeIn(tween(300)) + slideInVertically(tween(300)) { 24 }) togetherWith fadeOut(tween(150))
-        }, label = "Pause state") { (target, end) ->
-            if (target == null) IdleNetwork(names, busy, onPauseAll, onDevice)
-            else ActivePause(target, end, names, busy, celebrate, onResume, onTargets)
+            if (index < 2) Divider()
         }
     }
 }
@@ -159,8 +194,8 @@ private fun IdleNetwork(names: Map<String, String>, busy: Boolean, onPauseAll: (
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Lime,
                                 contentColor = OnLime,
-                                disabledContainerColor = Lime.copy(alpha = 0.52f),
-                                disabledContentColor = OnLime.copy(alpha = 0.52f),
+                                disabledContainerColor = lerp(Deep, Lime, 0.52f),
+                                disabledContentColor = OnLime,
                             ),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                             interactionSource = interaction,

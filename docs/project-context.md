@@ -1,6 +1,6 @@
 # NetPause project context
 
-Last updated: 2026-12-06. The requirements below are the baseline for future sessions.
+Last updated: 2026-12-07. The requirements below are the baseline for future sessions.
 
 ## Purpose and current state
 
@@ -22,6 +22,10 @@ Arabic UI verification on 2026-10-27 used an English-language Android 16 emulato
 - Keep screen copy focused on the current state, available actions, and consequences the controls do not already explain.
 - The related full-screen and widget specimens are in `../design-explorations/codex/11-stillwater-pulse.html`. The in-app flows and motion are implemented natively; the launcher widget now follows these specimens using RemoteViews.
 - **Widget default implementation:** The 2026-10-27 widget implementation follows the current agent guide, existing saved setting, and explicitly supplied HTML reference at 15 minutes. The earlier interview below specified 30 minutes. Keeping 15 avoids silently changing existing settings; this is an implementation choice, not a separately reconfirmed interview decision.
+
+## Network loading and refresh
+
+The network screen uses pull-to-refresh, with a matching accessibility action on the app title. Existing devices stay visible during refresh. The first load from a remembered router login uses skeleton placeholders that pulse when system animations are enabled. Router progress appears in a floating status pill, while connection errors and stale state stay visible inline.
 
 ## Product decisions confirmed on 2026-10-20
 

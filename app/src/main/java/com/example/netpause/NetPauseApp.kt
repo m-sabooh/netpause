@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -26,6 +29,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
@@ -64,7 +69,9 @@ internal fun NetPauseApp(
         LocalResources provides localizedContext.resources,
         LocalLayoutDirection provides direction, LocalMotionEnabled provides motion, LocalDevices provides state.devices) {
         NetPauseTheme {
-            var destination by rememberSaveable { mutableStateOf(if (state.connected) Destination.Network else Destination.Connection) }
+            var destination by rememberSaveable {
+                mutableStateOf(if (state.connected || controller.hasRememberedLogin) Destination.Network else Destination.Connection)
+            }
             var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
             var selectedTarget by rememberSaveable { mutableStateOf("") }
             var initiallyTimed by rememberSaveable { mutableStateOf(true) }
@@ -81,6 +88,12 @@ internal fun NetPauseApp(
             var notice by rememberSaveable { mutableStateOf<Int?>(null) }
             var celebrate by remember { mutableStateOf(false) }
             val busy = state.busy
+            val progress = when (state.operation) {
+                NetworkOperation.Connect -> R.string.connecting_router
+                NetworkOperation.Refresh -> R.string.refreshing_devices
+                NetworkOperation.ChangePause -> R.string.checking
+                null -> null
+            }
             val scope = rememberCoroutineScope()
             val keyboard = LocalSoftwareKeyboardController.current
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -96,6 +109,15 @@ internal fun NetPauseApp(
                 selectedTarget = target
                 initiallyTimed = timed
                 sheet = Sheet.Compose
+            }
+            fun refresh() {
+                if (controller.state.busy) return
+                withPermission {
+                    if (!controller.state.busy) {
+                        notice = null
+                        controller.refresh()
+                    }
+                }
             }
             fun changePause(target: String?, minutes: Int?) {
                 if (busy) return
@@ -143,6 +165,13 @@ internal fun NetPauseApp(
                         }, label = "Navigation") { screen ->
                         screenState.SaveableStateProvider(screen) {
                             val scroll = rememberScrollState()
+                            val pull = rememberPullToRefreshState()
+                            val network = screen == Destination.Network
+                            val canRefresh = network && !busy && (state.connected || controller.hasRememberedLogin)
+                            val screenProgress = progress.takeIf {
+                                network || (screen == Destination.Connection && state.operation == NetworkOperation.Connect)
+                            }
+                            val status = screenProgress ?: notice.takeIf { network }
                             val pauseKey = "$activeTarget/$deadline"
                             var lastPause by rememberSaveable { mutableStateOf(pauseKey) }
                             LaunchedEffect(pauseKey) {
@@ -156,37 +185,57 @@ internal fun NetPauseApp(
                                         Destination.Settings -> stringResource(R.string.settings)
                                         Destination.Connection -> stringResource(R.string.connection)
                                     },
-                                    busy = busy,
                                     onBack = { destination = if (screen == Destination.Connection) Destination.Settings else Destination.Network },
-                                    onRefresh = { if (!busy) { notice = null; withPermission { controller.refresh() } } },
+                                    onRefresh = if (canRefresh) ::refresh else null,
                                     onSettings = { destination = Destination.Settings },
                                 )
-                                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)
-                                    .padding(start = 22.dp, end = 22.dp, bottom = 24.dp)) {
-                                    state.error?.let { Notice(stringResource(it), Modifier.padding(bottom = 16.dp).testTag("router_error")) }
-                                    if (state.stale && state.connected) Notice(stringResource(R.string.stale_status), Modifier.padding(bottom = 16.dp))
-                                    when (screen) {
-                                        Destination.Network -> if (!state.connected) {
-                                            Notice(stringResource(R.string.same_wifi))
-                                            NetButton(stringResource(R.string.connect_router), { destination = Destination.Connection },
-                                                Modifier.fillMaxWidth().padding(top = 20.dp))
-                                        } else NetworkScreen(activeTarget, deadline, names, busy, notice, celebrate,
-                                            onPauseAll = { openComposer("all") },
-                                            onDevice = { selectedTarget = it; sheet = Sheet.Device },
-                                            onResume = { changePause(null, null) },
-                                            onTargets = { sheet = Sheet.Targets })
-                                        Destination.Settings -> SettingsScreen(language, {
-                                            language = it; controller.preferences.edit { putString("language", it) }; controller.updateWidgets()
-                                        }, widgetMinutes,
-                                            { widgetMinutes = it; controller.preferences.edit { putInt("widgetMinutes", it) }; controller.updateWidgets() },
-                                            address,
-                                            rememberedLogin = controller.hasRememberedLogin,
-                                            onConnection = { connected = false; destination = Destination.Connection },
-                                            onLocalNetworkAccess = onLocalNetworkAccess)
-                                        Destination.Connection -> ConnectionScreen(address, connected, busy,
-                                            onConnect = { value, remember -> withPermission { controller.connect(value, remember) } },
-                                            onEdit = { connected = false }, onNetwork = { destination = Destination.Network })
+                                val refreshGesture = if (network) Modifier.pullToRefresh(
+                                    isRefreshing = state.operation == NetworkOperation.Refresh,
+                                    state = pull,
+                                    enabled = canRefresh,
+                                    onRefresh = ::refresh,
+                                ) else Modifier
+                                Box(Modifier.weight(1f).fillMaxWidth().then(refreshGesture)) {
+                                    Column(Modifier.fillMaxSize()
+                                        .then(if (network) Modifier.testTag("network_content") else Modifier)
+                                        .verticalScroll(scroll)
+                                        .padding(start = 22.dp, end = 22.dp, bottom = if (screen == Destination.Settings) 24.dp else 104.dp)) {
+                                        state.error?.let { Notice(stringResource(it), Modifier.padding(bottom = 16.dp).testTag("router_error")) }
+                                        if (state.stale && state.connected) Notice(stringResource(R.string.stale_status), Modifier.padding(bottom = 16.dp))
+                                        when (screen) {
+                                            Destination.Network -> when {
+                                                state.connected -> NetworkScreen(activeTarget, deadline, names, busy, celebrate,
+                                                    onPauseAll = { openComposer("all") },
+                                                    onDevice = { selectedTarget = it; sheet = Sheet.Device },
+                                                    onResume = { changePause(null, null) },
+                                                    onTargets = { sheet = Sheet.Targets })
+                                                busy -> NetworkSkeleton()
+                                                else -> {
+                                                    Notice(stringResource(R.string.same_wifi))
+                                                    NetButton(stringResource(R.string.connect_router), { destination = Destination.Connection },
+                                                        Modifier.fillMaxWidth().padding(top = 20.dp))
+                                                }
+                                            }
+                                            Destination.Settings -> SettingsScreen(language, {
+                                                language = it; controller.preferences.edit { putString("language", it) }; controller.updateWidgets()
+                                            }, widgetMinutes,
+                                                { widgetMinutes = it; controller.preferences.edit { putInt("widgetMinutes", it) }; controller.updateWidgets() },
+                                                address,
+                                                rememberedLogin = controller.hasRememberedLogin,
+                                                onConnection = { connected = false; destination = Destination.Connection },
+                                                onLocalNetworkAccess = onLocalNetworkAccess)
+                                            Destination.Connection -> ConnectionScreen(address, connected, busy,
+                                                onConnect = { value, remember -> withPermission { controller.connect(value, remember) } },
+                                                onEdit = { connected = false }, onNetwork = { destination = Destination.Network })
+                                        }
                                     }
+                                    if (canRefresh) PullToRefreshDefaults.Indicator(
+                                        state = pull, isRefreshing = false, modifier = Modifier.align(Alignment.TopCenter),
+                                    )
+                                    if (status != null) StatusPill(
+                                        stringResource(status), pending = screenProgress != null,
+                                        modifier = Modifier.align(Alignment.BottomCenter).padding(start = 22.dp, end = 22.dp, bottom = 36.dp),
+                                    )
                                 }
                             }
                         }
@@ -248,7 +297,7 @@ internal fun NetPauseApp(
 }
 
 @Composable
-private fun AppHeader(heading: String?, busy: Boolean, onBack: () -> Unit, onRefresh: () -> Unit, onSettings: () -> Unit) {
+private fun AppHeader(heading: String?, onBack: () -> Unit, onRefresh: (() -> Unit)?, onSettings: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().padding(
@@ -265,12 +314,16 @@ private fun AppHeader(heading: String?, busy: Boolean, onBack: () -> Unit, onRef
                     contentDescription = null,
                     modifier = Modifier.padding(start = 4.dp).size(24.dp),
                 )
-                Text(stringResource(R.string.app_name), Modifier.weight(1f).padding(start = 8.dp),
+                val refreshLabel = stringResource(R.string.refresh_status)
+                Text(stringResource(R.string.app_name), Modifier.weight(1f).padding(start = 8.dp).semantics {
+                    if (onRefresh != null) customActions = listOf(CustomAccessibilityAction(refreshLabel) {
+                        onRefresh()
+                        true
+                    })
+                },
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 22.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
                         letterSpacing = (-0.8).sp))
-                NetIconButton(R.drawable.ic_refresh_cw, stringResource(R.string.refresh_status), onRefresh,
-                    Modifier.testTag("refresh"), enabled = !busy, spinning = busy)
                 NetIconButton(R.drawable.ic_settings, stringResource(R.string.open_settings), onSettings, Modifier.testTag("settings"))
             } else {
                 NetIconButton(R.drawable.ic_arrow_left, stringResource(R.string.back), onBack, Modifier.testTag("back"))

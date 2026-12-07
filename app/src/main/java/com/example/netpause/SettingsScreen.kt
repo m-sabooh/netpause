@@ -331,7 +331,6 @@ internal fun ConnectionScreen(address: String, connected: Boolean, busy: Boolean
             }
             if (error) Text(stringResource(R.string.connection_required), Modifier.padding(bottom = 12.dp).testTag("connection_error"),
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            if (busy) Notice(stringResource(R.string.checking), Modifier.padding(bottom = 12.dp))
             NetButton(stringResource(R.string.connect_router), ::connect, Modifier.fillMaxWidth().testTag("connect"), icon = R.drawable.ic_router, enabled = !busy)
             SmallText(stringResource(R.string.connection_security), Modifier.padding(top = 12.dp))
         }

@@ -3,10 +3,14 @@ package com.example.netpause
 import android.app.AlertDialog
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.provider.Settings
+import androidx.activity.compose.setContent
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -63,12 +67,17 @@ class ArabicScreensTest {
         strings.forEach { compose.onAllNodesWithText(arabic.getString(it)).assertAny(hasText(arabic.getString(it))) }
     }
 
-    private fun state(pause: RouterPause? = null, error: Int? = null, busy: Boolean = false) {
+    private fun state(
+        pause: RouterPause? = null, error: Int? = null, operation: NetworkOperation? = null, connected: Boolean = true,
+    ) {
         // Keep fixture injection in tests rather than adding a router bypass to the app.
         compose.runOnIdle {
             NetworkController::class.java.getDeclaredMethod("setState", NetworkState::class.java).apply {
                 isAccessible = true
-            }.invoke(controller, NetworkState(listOf(phone, pc), pause, busy, connected = true, stale = error != null, error = error))
+            }.invoke(controller, NetworkState(
+                devices = if (connected) listOf(phone, pc) else emptyList(),
+                pause = pause, operation = operation, connected = connected, stale = !connected || error != null, error = error,
+            ))
         }
     }
 
@@ -162,7 +171,7 @@ class ArabicScreensTest {
         assertArabic(R.string.error_conflict, R.string.stale_status)
         screenshot("18-router-error")
         compose.mainClock.autoAdvance = false
-        state(busy = true)
+        state(operation = NetworkOperation.ChangePause)
         compose.waitForIdle()
         compose.mainClock.advanceTimeBy(350)
         compose.onAllNodesWithText(arabic.getString(R.string.checking)).assertCountEquals(1)
@@ -185,5 +194,66 @@ class ArabicScreensTest {
         InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(500, 5_000)
         screenshot("20-permission-dialog")
         compose.runOnIdle { dialog.dismiss() }
+    }
+
+    @Test fun pullRefreshKeepsLoadedRowsInPlaceAndUsesSkeletonBeforeFirstLoad() {
+        state()
+        var refreshRequests = 0
+        compose.runOnUiThread {
+            compose.activity.setContent { NetPauseApp(controller, withPermission = { refreshRequests++ }) }
+        }
+        val device = compose.onNodeWithTag("device_${phone.id}")
+        val initialBounds = device.fetchSemanticsNode().boundsInRoot
+        val network = compose.onNodeWithTag("network_content")
+
+        network.performTouchInput { swipeDown() }
+        compose.runOnIdle { assertEquals(1, refreshRequests) }
+
+        val refreshAction = compose.onNodeWithText("NetPause").fetchSemanticsNode()
+            .config[SemanticsActions.CustomActions].single()
+        compose.runOnIdle {
+            assertEquals(arabic.getString(R.string.refresh_status), refreshAction.label)
+            assertTrue(refreshAction.action())
+            assertEquals(2, refreshRequests)
+        }
+
+        state(operation = NetworkOperation.Refresh)
+        assertArabic(R.string.refreshing_devices)
+        compose.onNodeWithTag("network_skeleton").assertDoesNotExist()
+        assertEquals(initialBounds, device.fetchSemanticsNode().boundsInRoot)
+        val pill = compose.onNodeWithTag("status_pill").fetchSemanticsNode().boundsInRoot
+        val viewport = network.fetchSemanticsNode().boundsInRoot
+        with(compose.density) {
+            assertTrue(pill.height >= 56.dp.roundToPx())
+            assertEquals(36.dp.roundToPx().toFloat(), viewport.bottom - pill.bottom, 1f)
+        }
+        network.performTouchInput { swipeDown() }
+        compose.runOnIdle { assertEquals(2, refreshRequests) }
+        screenshot("21-pull-refresh")
+
+        val motionEnabled = Settings.Global.getFloat(
+            compose.activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+        ) > 0f
+        val skeleton = compose.onNodeWithTag("network_skeleton")
+        fun placeholderColor() = skeleton.captureToImage().toPixelMap().let { it[it.width / 2, it.height / 8] }
+        compose.mainClock.autoAdvance = false
+        try {
+            state(operation = NetworkOperation.Connect, connected = false)
+            compose.mainClock.advanceTimeBy(64)
+            skeleton.assertIsDisplayed()
+            assertArabic(R.string.connecting_router)
+            device.assertDoesNotExist()
+            val initialColor = placeholderColor()
+            screenshot("22-network-skeleton")
+            compose.mainClock.advanceTimeBy(660)
+            assertEquals("The skeleton should pulse when system animations are enabled", motionEnabled, initialColor != placeholderColor())
+            if (motionEnabled) screenshot("23-network-skeleton-pulse")
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+
+        state()
+        device.assertIsDisplayed()
+        compose.onNodeWithTag("status_pill").assertDoesNotExist()
     }
 }

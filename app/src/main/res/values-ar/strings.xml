@@ -64,6 +64,8 @@
     <string name="replace_note">ينتهي الإيقاف الحالي قبل بدء الإيقاف الجديد.</string>
     <string name="keep_pause">الإبقاء على الإيقاف الحالي</string>
     <string name="checking">جارٍ التحقق من الراوتر…</string>
+    <string name="connecting_router">جارٍ الاتصال بالراوتر…</string>
+    <string name="refreshing_devices">جارٍ تحديث الأجهزة…</string>
     <string name="refresh_status">تحديث الحالة</string>
     <string name="open_settings">فتح الإعدادات</string>
     <string name="settings">الإعدادات</string>

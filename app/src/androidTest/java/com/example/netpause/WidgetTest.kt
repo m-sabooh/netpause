@@ -71,7 +71,7 @@ class WidgetTest {
         for (language in listOf("en", "ar")) {
             preferences.edit { putString("language", language) }
             val states = listOf(confirmed, confirmed.copy(pause = RouterPause("fixture", "all", now + 600_000)),
-                confirmed.copy(pause = RouterPause("fixture", phone.id, 0)), confirmed.copy(busy = true),
+                confirmed.copy(pause = RouterPause("fixture", phone.id, 0)), confirmed.copy(operation = NetworkOperation.Refresh),
                 confirmed.copy(stale = true, error = R.string.error_wifi), NetworkState())
             for ((width, height) in listOf(140 to 140, 140 to 180, 156 to 188, 240 to 180)) {
                 for ((index, state) in states.withIndex()) {
@@ -157,7 +157,7 @@ class WidgetTest {
     }
 
     @Test fun pendingFailureExpiredAndMissingLoginNeverShowPauseActions() {
-        for (state in listOf(confirmed.copy(busy = true), confirmed.copy(stale = true),
+        for (state in listOf(confirmed.copy(operation = NetworkOperation.Refresh), confirmed.copy(stale = true),
             confirmed.copy(error = R.string.error_wifi, stale = true),
             confirmed.copy(pause = RouterPause("expired", "all", now - 1)))) {
             val view = render(state)
@@ -231,7 +231,7 @@ class WidgetTest {
             val states = listOf("idle" to confirmed,
                 "all-timed" to confirmed.copy(pause = RouterPause("fixture", "all", now + 600_000)),
                 "device-indefinite" to confirmed.copy(pause = RouterPause("fixture", phone.id, 0)),
-                "pending" to confirmed.copy(busy = true),
+                "pending" to confirmed.copy(operation = NetworkOperation.Refresh),
                 "error" to confirmed.copy(stale = true, error = R.string.error_wifi))
             for ((name, state) in states) {
                 val view = render(state)

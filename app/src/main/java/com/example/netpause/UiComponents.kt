@@ -6,7 +6,6 @@ import android.os.Looper
 import android.provider.Settings
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -15,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -22,6 +22,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -30,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -41,6 +43,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.netpause.theme.Deep
+import com.example.netpause.theme.HeroInk
+import com.example.netpause.theme.Lime
 import kotlinx.coroutines.delay
 
 internal val LocalMotionEnabled = staticCompositionLocalOf { true }
@@ -109,22 +114,11 @@ internal fun NetIconButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    spinning: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val rotation = remember { Animatable(0f) }
-    val motion = LocalMotionEnabled.current
-    LaunchedEffect(spinning, motion) {
-        rotation.snapTo(0f)
-        if (motion && spinning) while (true) {
-            rotation.animateTo(360f, tween(1000, easing = LinearEasing))
-            rotation.snapTo(0f)
-        }
-    }
-    IconButton(onClick, modifier.size(48.dp).pressMotion(interaction), enabled = enabled,
+    IconButton(onClick, modifier.size(48.dp).pressMotion(interaction),
         interactionSource = interaction) {
-        NetIcon(icon, Modifier.graphicsLayer { rotationZ = rotation.value }, label)
+        NetIcon(icon, description = label)
     }
 }
 
@@ -164,6 +158,30 @@ internal fun Notice(text: String, modifier: Modifier = Modifier) {
             Box(Modifier.width(3.dp).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
             Text(text, Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
         }
+    }
+}
+
+@Composable
+internal fun StatusPill(text: String, pending: Boolean, modifier: Modifier = Modifier) {
+    Row(
+        modifier.testTag("status_pill").semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+            .shadow(6.dp, CircleShape)
+            .background(Deep)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 22.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (pending) {
+            if (LocalMotionEnabled.current) CircularProgressIndicator(
+                Modifier.size(20.dp).clearAndSetSemantics {},
+                color = Lime, strokeWidth = 2.dp, trackColor = Lime.copy(alpha = 0.3f),
+            )
+            else CompositionLocalProvider(LocalContentColor provides Lime) {
+                NetIcon(R.drawable.ic_refresh_cw, Modifier.size(20.dp))
+            }
+        }
+        Text(text, color = HeroInk, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
     }
 }
 

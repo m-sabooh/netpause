@@ -15,12 +15,16 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+internal enum class NetworkOperation { Connect, Refresh, ChangePause }
+
 internal data class NetworkState(
     val devices: List<RouterDevice> = emptyList(), val pause: RouterPause? = null,
-    val busy: Boolean = false, val connected: Boolean = false, val stale: Boolean = true, val error: Int? = null,
+    val operation: NetworkOperation? = null, val connected: Boolean = false, val stale: Boolean = true, val error: Int? = null,
     val connectionRevision: Int = 0,
     val checkedAt: Long = 0L,
-)
+) {
+    val busy get() = operation != null
+}
 internal data class RouterPause(val id: String, val target: String, val deadline: Long)
 
 internal class NetworkController(private val application: Application) {
@@ -39,25 +43,23 @@ internal class NetworkController(private val application: Application) {
     private var client: RouterClient? = null
 
     init {
-        execute {
-            storage.loadCredentials()?.let {
-                restoreClient(it)
-                readState()
-            }
-        }
+        if (hasRememberedLogin) execute(NetworkOperation.Connect) { readState() }
+        else updateWidgets()
     }
 
-    private suspend fun restoreClient(credentials: RouterCredentials) {
+    private suspend fun restoreClient(credentials: RouterCredentials): RouterClient {
         val host = routerHost(credentials.address)
-        client = RouterClient(application, credentials)
+        val router = RouterClient(application, credentials)
+        client = router
         withContext(Dispatchers.Main) {
             address = host
             preferences.edit { putString("address", host) }
             names = storage.names(host)
         }
+        return router
     }
 
-    fun connect(value: RouterCredentials, remember: Boolean) = execute {
+    fun connect(value: RouterCredentials, remember: Boolean) = execute(NetworkOperation.Connect) {
         val credentials = value.copy(address = routerHost(value.address))
         val candidate = RouterClient(application, credentials)
         val devices = parseDevices(candidate.read("/html/bbsp/common/GetLanUserDevInfo.asp", "USERDevice"), candidate.localIps())
@@ -74,9 +76,9 @@ internal class NetworkController(private val application: Application) {
         }
     }
 
-    fun refresh() = execute { readState() }
+    fun refresh() = execute(NetworkOperation.Refresh) { readState() }
     private suspend fun readState() {
-        val router = client ?: return
+        val router = client ?: storage.loadCredentials()?.let { restoreClient(it) } ?: return
         val devices = parseDevices(router.read("/html/bbsp/common/GetLanUserDevInfo.asp", "USERDevice"), router.localIps())
         val pause = RouterPauses(router).status()
         withContext(Dispatchers.Main) { state = state.copy(devices = devices, pause = pause, connected = true,
@@ -89,14 +91,16 @@ internal class NetworkController(private val application: Application) {
             state = state.copy(error = R.string.stale_status)
             return
         }
-        execute {
+        execute(NetworkOperation.ChangePause) {
             val router = client ?: throw RouterException(R.string.error_session)
             val pause = RouterPauses(router).change(target, minutes, expected)
             withContext(Dispatchers.Main) { state = state.copy(pause = pause, stale = false, checkedAt = System.currentTimeMillis()) }
         }
     }
 
-    fun widgetAction(action: WidgetAction, expected: String, host: String, issuedAt: Long, minutes: Int) = execute {
+    fun widgetAction(
+        action: WidgetAction, expected: String, host: String, issuedAt: Long, minutes: Int,
+    ) = execute(if (action == WidgetAction.Refresh) NetworkOperation.Refresh else NetworkOperation.ChangePause) {
         if (!storage.hasCredentials) throw RouterException(R.string.widget_setup_note)
         if (client == null) {
             val credentials = storage.loadCredentials() ?: throw RouterException(R.string.widget_setup_note)
@@ -122,18 +126,21 @@ internal class NetworkController(private val application: Application) {
         updateWidgets()
     }
 
-    private fun execute(block: suspend () -> Unit) = scope.launch {
+    private fun execute(operation: NetworkOperation, block: suspend () -> Unit) = scope.launch {
         operations.withLock {
-            state = state.copy(busy = true, error = null)
+            state = state.copy(operation = operation)
             updateWidgets()
-            try { withContext(Dispatchers.IO) { block() } }
+            try {
+                withContext(Dispatchers.IO) { block() }
+                state = state.copy(error = null)
+            }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 if (e !is RouterException) android.util.Log.e("NetPause", e.javaClass.simpleName + "\n" + e.stackTrace.take(8).joinToString("\n"))
                 state = state.copy(stale = true, error = (e as? RouterException)?.messageId ?: R.string.error_network)
             }
             finally {
-                state = state.copy(busy = false)
+                state = state.copy(operation = null)
                 updateWidgets()
             }
         }

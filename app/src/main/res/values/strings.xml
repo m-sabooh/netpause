@@ -61,6 +61,8 @@
     <string name="replace_note">The current pause ends before the new one starts.</string>
     <string name="keep_pause">Keep current pause</string>
     <string name="checking">Checking router…</string>
+    <string name="connecting_router">Connecting to router…</string>
+    <string name="refreshing_devices">Refreshing devices…</string>
     <string name="refresh_status">Refresh status</string>
     <string name="open_settings">Open settings</string>
     <string name="settings">Settings</string>
