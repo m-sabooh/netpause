@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.provider.Settings
 import androidx.activity.compose.setContent
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -13,11 +14,13 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.netpause.theme.Deep
 import com.example.netpause.theme.Soft
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -315,6 +318,20 @@ class ArabicScreensTest {
             val pixels = network.captureToImage().toPixelMap()
             return (0 until minOf(indicatorRegionHeight, pixels.height)).count { pixels[pixels.width / 2, it] == Soft }
         }
+        fun assertPillShadowDuringFade(phase: String) {
+            val bounds = pill.fetchSemanticsNode().boundsInRoot
+            val viewport = network.fetchSemanticsNode().boundsInRoot
+            val pixels = network.captureToImage().toPixelMap()
+            val x = (bounds.center.x - viewport.left).roundToInt()
+            val bottom = (bounds.bottom - viewport.top).roundToInt()
+            with(compose.density) {
+                val bodyY = bottom - 8.dp.roundToPx()
+                val shadowY = bottom + 4.dp.roundToPx()
+                val body = pixels[x, bodyY].luminance()
+                assertTrue("The $phase sample should be mid-fade", body > Deep.luminance() && body < pixels[0, bodyY].luminance())
+                assertTrue("The shadow should extend below the pill during $phase", pixels[x, shadowY].luminance() < pixels[0, shadowY].luminance())
+            }
+        }
 
         val idlePixels = indicatorColorPixels()
         val motionEnabled = Settings.Global.getFloat(
@@ -328,7 +345,9 @@ class ArabicScreensTest {
             val enteringPill = pill.fetchSemanticsNode().boundsInRoot
             if (motionEnabled) {
                 assertTrue("The arrow should still be visible as it retracts", indicatorColorPixels() > idlePixels)
-                screenshot("25-pull-indicator-retracting")
+                compose.mainClock.advanceTimeBy(64)
+                assertPillShadowDuringFade("entry")
+                screenshot("25-status-pill-entering")
             }
 
             compose.mainClock.advanceTimeBy(800)
@@ -339,9 +358,10 @@ class ArabicScreensTest {
             assertEquals("The arrow should finish retracting while the router is busy", idlePixels, indicatorColorPixels())
 
             compose.runOnIdle { setFixtureState(idleState) }
-            compose.mainClock.advanceTimeBy(64)
+            compose.mainClock.advanceTimeBy(96)
             if (motionEnabled) {
                 assertTrue("The pill should move down as it fades", pill.fetchSemanticsNode().boundsInRoot.top > settledPill.top)
+                assertPillShadowDuringFade("exit")
                 screenshot("26-status-pill-exiting")
             } else pill.assertDoesNotExist()
             assertEquals("Refresh completion should not bring the arrow back", idlePixels, indicatorColorPixels())

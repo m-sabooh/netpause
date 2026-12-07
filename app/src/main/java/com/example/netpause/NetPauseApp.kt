@@ -235,8 +235,9 @@ internal fun NetPauseApp(
                                     )
                                     val pillState = remember { MutableTransitionState<Pair<Int, Boolean>?>(null) }
                                     pillState.targetState = status?.let { it to (screenProgress != null) }
+                                    val shadowSpace = 24.dp
                                     rememberTransition(pillState, label = "Status pill").AnimatedContent(
-                                        modifier = Modifier.align(Alignment.BottomCenter).padding(start = 22.dp, end = 22.dp, bottom = 36.dp),
+                                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 36.dp - shadowSpace),
                                         contentAlignment = Alignment.BottomCenter,
                                         contentKey = { it != null },
                                         transitionSpec = {
@@ -249,7 +250,12 @@ internal fun NetPauseApp(
                                     ) { pill ->
                                         if (pill != null) {
                                             val (message, pending) = pill
-                                            StatusPill(stringResource(message), pending = pending)
+                                            // Include the elevation shadow inside the layer that fades.
+                                            StatusPill(
+                                                stringResource(message),
+                                                pending = pending,
+                                                modifier = Modifier.padding(horizontal = 22.dp, vertical = shadowSpace),
+                                            )
                                         }
                                     }
                                 }
