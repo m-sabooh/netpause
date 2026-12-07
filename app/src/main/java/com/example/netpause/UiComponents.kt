@@ -90,9 +90,9 @@ internal fun NetButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(14.dp)
-    val buttonModifier = modifier.heightIn(min = 48.dp).pressMotion(interaction)
+    val buttonModifier = modifier.heightIn(min = if (secondary) 48.dp else 56.dp).pressMotion(interaction)
     val content: @Composable RowScope.() -> Unit = {
-        if (icon != null) { NetIcon(icon, Modifier.size(19.dp)); Spacer(Modifier.width(8.dp)) }
+        if (icon != null) { NetIcon(icon, Modifier.size(22.dp)); Spacer(Modifier.width(8.dp)) }
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
     if (secondary) {

@@ -64,12 +64,12 @@ internal fun SettingsScreen(
         Text(
             text = stringResource(R.string.router_section),
             modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold),
         )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 65.dp)
+                .heightIn(min = 72.dp)
                 .testTag("edit_connection")
                 .clickable(role = Role.Button, onClick = onConnection)
                 .padding(vertical = 12.dp),
@@ -78,12 +78,12 @@ internal fun SettingsScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(11.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-                    NetIcon(R.drawable.ic_router, Modifier.size(20.dp))
+                    NetIcon(R.drawable.ic_router, Modifier.size(24.dp))
                 }
             }
             Column(Modifier.weight(1f)) {
@@ -124,7 +124,7 @@ internal fun SettingsScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
+                .heightIn(min = 56.dp)
                 .testTag("local_network_access")
                 .clickable(role = Role.Button, onClick = onLocalNetworkAccess)
                 .padding(vertical = 12.dp),
@@ -155,7 +155,7 @@ internal fun SettingsScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 46.dp)
+                    .heightIn(min = 56.dp)
                     .testTag("language_picker")
                     .clickable(role = Role.DropdownList) { languageMenu = true },
             ) {
@@ -197,7 +197,7 @@ internal fun SettingsScreen(
         Text(
             text = stringResource(R.string.home_screen_widget),
             modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold),
         )
         Text(
             text = defaultDurationLabel,
@@ -212,14 +212,14 @@ internal fun SettingsScreen(
                 value = minutes,
                 onValueChange = { minutes = it; error = false; saved = false },
                 modifier = Modifier
-                    .width(100.dp)
+                    .width(112.dp)
                     .testTag("widget_minutes")
                     .semantics { contentDescription = defaultDurationLabel },
                 singleLine = true,
                 isError = error,
                 shape = RoundedCornerShape(9.dp),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 15.sp,
+                    fontSize = 18.sp,
                     textDirection = TextDirection.Ltr,
                 ),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
@@ -249,7 +249,7 @@ internal fun SettingsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp)
-                .heightIn(min = 48.dp)
+                .heightIn(min = 56.dp)
                 .testTag("save_default")
                 .pressMotion(saveInteraction),
             shape = RoundedCornerShape(10.dp),
@@ -258,7 +258,7 @@ internal fun SettingsScreen(
         ) {
             Text(
                 text = stringResource(R.string.save_duration),
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold),
             )
         }
         if (saved) SmallText(stringResource(R.string.saved), Modifier.padding(top = 8.dp).testTag("default_saved"))

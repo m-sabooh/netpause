@@ -14,6 +14,7 @@ import androidx.core.net.toUri
 import android.os.Build
 import android.provider.Settings
 import android.view.ContextThemeWrapper
+import android.view.WindowManager
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -65,6 +66,10 @@ class MainActivity : ComponentActivity() {
       statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
       navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
     )
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      // Compose handles IME insets without panning the activity's app bar.
+      window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
+    }
     setContent { NetPauseApp(controller, ::withNetworkPermission, ::openLocalNetworkAccess) }
   }
 }

@@ -42,7 +42,9 @@ import kotlinx.coroutines.launch
 internal fun TargetLabel(target: String, names: Map<String, String>) {
     Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(14.dp))
         .padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) { NetIcon(targetIcon(target)) }
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
+            NetIcon(targetIcon(target), Modifier.size(24.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(targetName(target, names), style = MaterialTheme.typography.labelLarge)
             SmallText(if (target == "all") pluralStringResource(R.plurals.device_count, LocalDevices.current.size, LocalDevices.current.size) else LocalDevices.current.find { it.id == target }?.ip.orEmpty())
@@ -77,7 +79,7 @@ internal fun PauseComposer(target: String, names: Map<String, String>, initially
         DurationSelector(timed) { timed = it; error = false }
         AnimatedContent(timed, transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "Duration mode") { isTimed ->
             if (isTimed) Column(Modifier.padding(top = 18.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(10 to R.string.ten_minutes, 20 to R.string.twenty_minutes).forEach { (value, label) ->
                         val selected = minutes.toIntOrNull() == value
                         val interaction = remember { MutableInteractionSource() }
@@ -88,8 +90,9 @@ internal fun PauseComposer(target: String, names: Map<String, String>, initially
                                 numberScale.snapTo(0.96f)
                                 numberScale.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 800f))
                             }
-                        }, modifier = Modifier.heightIn(min = 48.dp).testTag("preset_$value").semantics { this.selected = selected }
-                            .pressMotion(interaction), interactionSource = interaction,
+                        }, modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("preset_$value")
+                            .semantics { this.selected = selected }.pressMotion(interaction),
+                            interactionSource = interaction,
                             shape = RoundedCornerShape(14.dp),
                             border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
                             colors = ButtonDefaults.outlinedButtonColors(

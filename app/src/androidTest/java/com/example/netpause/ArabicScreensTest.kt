@@ -109,7 +109,10 @@ class ArabicScreensTest {
         screenshot("02-language-menu")
         assertArabic(R.string.follow_phone)
         tap("language_ar")
-        compose.onNodeWithTag("widget_minutes").performTextReplacement("0")
+        val defaultMinutes = compose.onNodeWithTag("widget_minutes")
+        defaultMinutes.performScrollTo()
+        defaultMinutes.performTextReplacement("0")
+        defaultMinutes.assertTextEquals("0")
         scrollTap("save_default")
         assertArabic(R.string.invalid_minutes)
         screenshot("03-settings-validation")
@@ -142,6 +145,13 @@ class ArabicScreensTest {
         tap("close_sheet")
         scrollTap("pause_all")
         assertArabic(R.string.pause_duration, R.string.everyone, R.string.custom_duration, R.string.wifi_note)
+        val tenMinutes = compose.onNodeWithTag("preset_10").fetchSemanticsNode().boundsInRoot
+        val twentyMinutes = compose.onNodeWithTag("preset_20").fetchSemanticsNode().boundsInRoot
+        assertEquals(tenMinutes.width, twentyMinutes.width, 1f)
+        assertTrue("The presets must follow Arabic reading order", twentyMinutes.right <= tenMinutes.left)
+        with(compose.density) {
+            assertEquals(52.dp.roundToPx().toFloat(), tenMinutes.height, 1f)
+        }
         screenshot("11-timed-pause")
         compose.onNodeWithTag("pause_minutes").performTextReplacement("0")
         scrollTap("confirm_pause")
@@ -201,7 +211,7 @@ class ArabicScreensTest {
         compose.runOnIdle { dialog.dismiss() }
     }
 
-    @Test fun englishDeviceRowsAreCompactAndOpenDetails() {
+    @Test fun englishDeviceRowsAreEasierToTapAndOpenDetails() {
         tap("language_picker")
         tap("language_en")
         tap("back")
@@ -210,11 +220,13 @@ class ArabicScreensTest {
         val device = compose.onNodeWithTag("device_${phone.id}")
         device.assertTextEquals("This phone")
         with(compose.density) {
-            assertEquals(58.dp.roundToPx().toFloat(), device.fetchSemanticsNode().boundsInRoot.height, 1f)
+            assertEquals(72.dp.roundToPx().toFloat(), device.fetchSemanticsNode().boundsInRoot.height, 1f)
+            val pauseAll = compose.onNodeWithTag("pause_all").fetchSemanticsNode().boundsInRoot
+            assertEquals(56.dp.roundToPx().toFloat(), pauseAll.height, 1f)
         }
         compose.onNodeWithText(phone.ip).assertDoesNotExist()
         compose.onNodeWithText(pc.ip).assertDoesNotExist()
-        screenshot("24-compact-rows-english")
+        screenshot("24-device-rows-english")
         device.performClick()
         compose.onNodeWithText(phone.ip).assertIsDisplayed()
     }

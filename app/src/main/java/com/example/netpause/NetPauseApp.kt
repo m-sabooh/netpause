@@ -251,8 +251,8 @@ internal fun NetPauseApp(
                     dragHandle = null,
                 ) {
                     Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().align(Alignment.CenterHorizontally)
-                        .verticalScroll(rememberScrollState()).animateContentSize(spring(dampingRatio = 0.85f, stiffness = 500f))
-                        .padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 26.dp)) {
+                        .animateContentSize(spring(dampingRatio = 0.85f, stiffness = 500f))
+                        .padding(start = 22.dp, end = 22.dp, top = 12.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Heading(stringResource(when (sheet) {
                                 Sheet.Device -> R.string.device_details
@@ -263,31 +263,33 @@ internal fun NetPauseApp(
                             }), Modifier.weight(1f), MaterialTheme.typography.titleLarge)
                             NetIconButton(R.drawable.ic_x, stringResource(R.string.close), ::hideSheet, Modifier.testTag("close_sheet"))
                         }
-                        when (sheet) {
-                            Sheet.Device -> DeviceDetails(selectedTarget, names,
-                                onPause = { openComposer(selectedTarget) }, onRename = { sheet = Sheet.Rename })
-                            Sheet.Compose -> key(selectedTarget) {
-                                PauseComposer(selectedTarget, names, initiallyTimed) { minutes ->
-                                    keyboard?.hide()
-                                    pendingTarget = selectedTarget
-                                    pendingMinutes = minutes
-                                    if (activeTarget == selectedTarget) {
-                                        notice = R.string.already_paused
-                                        hideSheet()
-                                    } else if (activeTarget != null) sheet = Sheet.Replace else changePause(selectedTarget, minutes)
+                        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 26.dp)) {
+                            when (sheet) {
+                                Sheet.Device -> DeviceDetails(selectedTarget, names,
+                                    onPause = { openComposer(selectedTarget) }, onRename = { sheet = Sheet.Rename })
+                                Sheet.Compose -> key(selectedTarget) {
+                                    PauseComposer(selectedTarget, names, initiallyTimed) { minutes ->
+                                        keyboard?.hide()
+                                        pendingTarget = selectedTarget
+                                        pendingMinutes = minutes
+                                        if (activeTarget == selectedTarget) {
+                                            notice = R.string.already_paused
+                                            hideSheet()
+                                        } else if (activeTarget != null) sheet = Sheet.Replace else changePause(selectedTarget, minutes)
+                                    }
                                 }
+                                Sheet.Rename -> RenameDevice(targetName(selectedTarget, names)) { newName ->
+                                    controller.rename(selectedTarget, newName)
+                                    hideSheet()
+                                }
+                                Sheet.Targets -> TargetPicker(names, activeTarget, busy, onEveryone = { openComposer("all") },
+                                    onDevice = { selectedTarget = it; sheet = Sheet.Device })
+                                Sheet.Replace -> ReplacementSheet(
+                                    currentName = activeTarget?.let { targetName(it, names) } ?: stringResource(R.string.everyone),
+                                    nextName = targetName(pendingTarget ?: selectedTarget, names), minutes = pendingMinutes,
+                                    onReplace = { changePause(pendingTarget, pendingMinutes) }, onKeep = ::hideSheet)
+                                null -> Unit
                             }
-                            Sheet.Rename -> RenameDevice(targetName(selectedTarget, names)) { newName ->
-                                controller.rename(selectedTarget, newName)
-                                hideSheet()
-                            }
-                            Sheet.Targets -> TargetPicker(names, activeTarget, busy, onEveryone = { openComposer("all") },
-                                onDevice = { selectedTarget = it; sheet = Sheet.Device })
-                            Sheet.Replace -> ReplacementSheet(
-                                currentName = activeTarget?.let { targetName(it, names) } ?: stringResource(R.string.everyone),
-                                nextName = targetName(pendingTarget ?: selectedTarget, names), minutes = pendingMinutes,
-                                onReplace = { changePause(pendingTarget, pendingMinutes) }, onKeep = ::hideSheet)
-                            null -> Unit
                         }
                     }
                 }
@@ -328,7 +330,7 @@ private fun AppHeader(heading: String?, onBack: () -> Unit, onRefresh: (() -> Un
             } else {
                 NetIconButton(R.drawable.ic_arrow_left, stringResource(R.string.back), onBack, Modifier.testTag("back"))
                 Text(heading, Modifier.padding(start = 4.dp).semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp,
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp, lineHeight = 26.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
             }
         }

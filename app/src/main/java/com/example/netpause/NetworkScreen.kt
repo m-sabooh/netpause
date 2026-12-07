@@ -55,7 +55,8 @@ import com.example.netpause.theme.OnLime
 import kotlinx.coroutines.delay
 import java.util.Date
 
-private val DeviceRowMinHeight = 58.dp
+private val DeviceRowMinHeight = 72.dp
+private val DeviceIconTileSize = 50.dp
 
 @Composable
 internal fun NetworkScreen(
@@ -88,16 +89,20 @@ internal fun NetworkSkeleton() {
     }
 
     Column(Modifier.fillMaxWidth().testTag("network_skeleton")) {
-        Spacer(Modifier.fillMaxWidth().height(182.dp).placeholderShape(16.dp))
+        Spacer(Modifier.fillMaxWidth().height(190.dp).placeholderShape(16.dp))
         Spacer(Modifier.height(24.dp))
-        Heading(stringResource(R.string.connected_devices), Modifier.padding(bottom = 8.dp), MaterialTheme.typography.titleMedium)
+        Heading(
+            stringResource(R.string.connected_devices),
+            Modifier.padding(bottom = 8.dp),
+            MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 26.sp),
+        )
         repeat(3) { index ->
             Row(
                 Modifier.fillMaxWidth().height(DeviceRowMinHeight),
-                horizontalArrangement = Arrangement.spacedBy(11.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Spacer(Modifier.size(43.dp).placeholderShape(13.dp))
+                Spacer(Modifier.size(DeviceIconTileSize).placeholderShape(13.dp))
                 Spacer(Modifier.fillMaxWidth(0.56f).height(14.dp).placeholderShape(7.dp))
             }
             if (index < 2) Divider()
@@ -185,7 +190,7 @@ private fun IdleNetwork(names: Map<String, String>, busy: Boolean, onPauseAll: (
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 13.dp)
-                                .heightIn(min = 48.dp)
+                                .heightIn(min = 56.dp)
                                 .testTag("pause_all")
                                 .pressMotion(interaction),
                             enabled = !busy,
@@ -199,12 +204,13 @@ private fun IdleNetwork(names: Map<String, String>, busy: Boolean, onPauseAll: (
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                             interactionSource = interaction,
                         ) {
-                            NetIcon(R.drawable.ic_pause, Modifier.size(17.dp))
+                            NetIcon(R.drawable.ic_pause, Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.pause_all_devices),
                                 style = MaterialTheme.typography.labelLarge.copy(
-                                    fontSize = 14.sp,
+                                    fontSize = 16.sp,
+                                    lineHeight = 22.sp,
                                     fontWeight = FontWeight.Bold,
                                 ),
                             )
@@ -223,9 +229,16 @@ internal fun DeviceList(names: Map<String, String>, activeTarget: String?, busy:
     Column {
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Heading(stringResource(R.string.connected_devices), Modifier.weight(1f), MaterialTheme.typography.titleMedium)
-            Text(pluralStringResource(R.plurals.device_count, LocalDevices.current.size, LocalDevices.current.size), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Heading(
+                stringResource(R.string.connected_devices),
+                Modifier.weight(1f),
+                MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 26.sp),
+            )
+            Text(
+                pluralStringResource(R.plurals.device_count, LocalDevices.current.size, LocalDevices.current.size),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 19.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         LocalDevices.current.forEachIndexed { index, device ->
             val name = targetName(device.id, names)
@@ -234,14 +247,17 @@ internal fun DeviceList(names: Map<String, String>, activeTarget: String?, busy:
                     .clickable(enabled = !busy, role = Role.Button, onClickLabel = stringResource(R.string.device_options, name)) {
                         onDevice(device.id)
                     }.padding(vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                    Box(Modifier.size(43.dp).background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(13.dp)),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.size(DeviceIconTileSize)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(13.dp)),
                         contentAlignment = Alignment.Center) {
-                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) { NetIcon(device.icon) }
+                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
+                            NetIcon(device.icon, Modifier.size(24.dp))
+                        }
                     }
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge)
+                            Text(name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
                             if (device.isThisPhone && name != stringResource(R.string.this_phone)) {
                                 Text(stringResource(R.string.you), Modifier.padding(start = 4.dp)
                                     .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(6.dp))
