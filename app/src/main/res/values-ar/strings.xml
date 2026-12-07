@@ -90,7 +90,6 @@
     <string name="widget_expired">انتهى مؤقت الإيقاف</string>
     <string name="widget_setup_note">احفظ بيانات دخول الراوتر</string>
     <string name="widget_timed_preview">لمدة ١٥ دقيقة</string>
-    <string name="saved">تم الحفظ</string>
     <string name="router_address">عنوان الراوتر</string>
     <string name="edit_connection">تعديل الاتصال</string>
     <string name="connection">الاتصال بالراوتر</string>
@@ -108,13 +107,16 @@
     <string name="connection_ready">تم الاتصال بالراوتر</string>
     <string name="go_to_network">عرض الأجهزة</string>
     <string name="pause_all_devices">إيقاف كل الأجهزة</string>
-    <string name="router_section">الموجّه</string>
-    <string name="remembered_login">بيانات الدخول المحفوظة</string>
-    <string name="status_on">مفعّل</string>
-    <string name="status_off">غير مفعّل</string>
-    <string name="local_network_access">الوصول إلى الشبكة المحلية</string>
+    <string name="router_section">إعدادات الراوتر</string>
     <string name="home_screen_widget">أداة الشاشة الرئيسية</string>
     <string name="default_pause_duration">مدة الإيقاف الافتراضية</string>
-    <string name="minutes_inline">دقائق</string>
     <string name="save_duration">حفظ المدة</string>
+    <plurals name="widget_duration_minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
 </resources>

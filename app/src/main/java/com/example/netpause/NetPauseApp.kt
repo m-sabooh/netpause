@@ -42,14 +42,13 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 private enum class Destination { Network, Settings, Connection }
-private enum class Sheet { Device, Compose, Rename, Targets, Replace }
+private enum class Sheet { Device, Compose, Rename, Targets, Replace, Language, WidgetDuration }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NetPauseApp(
     controller: NetworkController,
     withPermission: (() -> Unit) -> Unit,
-    onLocalNetworkAccess: () -> Unit = {},
 ) {
     val state = controller.state
     var language by rememberSaveable { mutableStateOf(controller.preferences.getString("language", "system")!!) }
@@ -217,14 +216,12 @@ internal fun NetPauseApp(
                                                         Modifier.fillMaxWidth().padding(top = 20.dp))
                                                 }
                                             }
-                                            Destination.Settings -> SettingsScreen(language, {
-                                                language = it; controller.preferences.edit { putString("language", it) }; controller.updateWidgets()
-                                            }, widgetMinutes,
-                                                { widgetMinutes = it; controller.preferences.edit { putInt("widgetMinutes", it) }; controller.updateWidgets() },
-                                                address,
-                                                rememberedLogin = controller.hasRememberedLogin,
+                                            Destination.Settings -> SettingsScreen(
+                                                language, widgetMinutes, address,
                                                 onConnection = { connected = false; destination = Destination.Connection },
-                                                onLocalNetworkAccess = onLocalNetworkAccess)
+                                                onLanguage = { sheet = Sheet.Language },
+                                                onWidgetDuration = { sheet = Sheet.WidgetDuration },
+                                            )
                                             Destination.Connection -> ConnectionScreen(address, connected, busy,
                                                 onConnect = { value, remember -> withPermission { controller.connect(value, remember) } },
                                                 onEdit = { connected = false }, onNetwork = { destination = Destination.Network })
@@ -244,7 +241,8 @@ internal fun NetPauseApp(
                 }
             }
 
-            if (sheet != null) {
+            val currentSheet = sheet
+            if (currentSheet != null) {
                 ModalBottomSheet(onDismissRequest = { sheet = null }, sheetState = sheetState,
                     containerColor = MaterialTheme.colorScheme.background,
                     scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f),
@@ -255,17 +253,19 @@ internal fun NetPauseApp(
                         .animateContentSize(spring(dampingRatio = 0.85f, stiffness = 500f))
                         .padding(start = 22.dp, end = 22.dp, top = 12.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Heading(stringResource(when (sheet) {
+                            Heading(stringResource(when (currentSheet) {
                                 Sheet.Device -> R.string.device_details
                                 Sheet.Compose -> R.string.pause_duration
                                 Sheet.Rename -> R.string.rename_device
                                 Sheet.Targets -> R.string.choose_target
-                                else -> R.string.replace_question
+                                Sheet.Replace -> R.string.replace_question
+                                Sheet.Language -> R.string.app_language
+                                Sheet.WidgetDuration -> R.string.default_pause_duration
                             }), Modifier.weight(1f), MaterialTheme.typography.titleLarge)
                             NetIconButton(R.drawable.ic_x, stringResource(R.string.close), ::hideSheet, Modifier.testTag("close_sheet"))
                         }
                         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 26.dp)) {
-                            when (sheet) {
+                            when (currentSheet) {
                                 Sheet.Device -> DeviceDetails(selectedTarget, names,
                                     onPause = { openComposer(selectedTarget) }, onRename = { sheet = Sheet.Rename })
                                 Sheet.Compose -> key(selectedTarget) {
@@ -289,7 +289,18 @@ internal fun NetPauseApp(
                                     currentName = activeTarget?.let { targetName(it, names) } ?: stringResource(R.string.everyone),
                                     nextName = targetName(pendingTarget ?: selectedTarget, names), minutes = pendingMinutes,
                                     onReplace = { changePause(pendingTarget, pendingMinutes) }, onKeep = ::hideSheet)
-                                null -> Unit
+                                Sheet.Language -> LanguageSheet(language) { selected ->
+                                    language = selected
+                                    controller.preferences.edit { putString("language", selected) }
+                                    controller.updateWidgets()
+                                    hideSheet()
+                                }
+                                Sheet.WidgetDuration -> WidgetDurationSheet(widgetMinutes) { minutes ->
+                                    widgetMinutes = minutes
+                                    controller.preferences.edit { putInt("widgetMinutes", minutes) }
+                                    controller.updateWidgets()
+                                    hideSheet()
+                                }
                             }
                         }
                     }

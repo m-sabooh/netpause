@@ -41,22 +41,32 @@ class MainActivityTest {
 
     @Test fun settingsPersistAndArabicMirrorsNavigation() {
         openSettings()
+        compose.onNodeWithTag("widget_minutes").assertDoesNotExist()
+        compose.onNodeWithTag("language_ar").assertDoesNotExist()
+        scrollTap("widget_duration")
         compose.onNodeWithTag("widget_minutes").performTextReplacement("10")
         scrollTap("save_default")
+        compose.onNodeWithTag("widget_minutes").assertDoesNotExist()
         scrollTap("language_picker")
         tap("language_ar")
         compose.onAllNodesWithText("الإعدادات").assertCountEquals(1)
         compose.activityRule.scenario.recreate()
-        compose.onNodeWithTag("widget_minutes").assertTextEquals("10")
+        scrollTap("widget_duration")
+        compose.onNodeWithTag("widget_minutes").assertTextContains("10")
+        compose.onNodeWithTag("widget_minutes").performTextReplacement("25")
+        tap("close_sheet")
+        scrollTap("widget_duration")
+        compose.onNodeWithTag("widget_minutes").assertTextContains("10")
+        tap("close_sheet")
         tap("back")
         val settings = compose.onNodeWithTag("settings").fetchSemanticsNode().boundsInRoot
         val title = compose.onNodeWithText("NetPause").fetchSemanticsNode().boundsInRoot
         assertTrue(settings.right <= title.left)
         tap("settings")
         scrollTap("language_picker")
+        compose.onNodeWithTag("language_ar").assertIsSelected()
         tap("language_system")
-        compose.onNodeWithTag("widget_minutes").performTextReplacement("15")
-        scrollTap("save_default")
+        compose.onNodeWithTag("language_picker").assertIsDisplayed()
     }
 
     @Test fun missingCredentialsStayOnSetupWithoutRouterRequest() {

@@ -1,10 +1,10 @@
 package com.example.netpause
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -19,11 +19,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -33,235 +31,129 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.netpause.theme.FieldSurface
+
+private val languageOptions = listOf(
+    "system" to R.string.follow_phone,
+    "en" to R.string.english,
+    "ar" to R.string.arabic,
+)
 
 @Composable
 internal fun SettingsScreen(
     language: String,
-    onLanguage: (String) -> Unit,
     widgetMinutes: Int,
-    onSaveDefault: (Int) -> Unit,
     address: String,
-    rememberedLogin: Boolean,
     onConnection: () -> Unit,
-    onLocalNetworkAccess: () -> Unit,
+    onLanguage: () -> Unit,
+    onWidgetDuration: () -> Unit,
 ) {
-    var languageMenu by remember { mutableStateOf(false) }
-    var minutes by rememberSaveable(widgetMinutes) { mutableStateOf(widgetMinutes.toString()) }
-    var error by rememberSaveable { mutableStateOf(false) }
-    var saved by rememberSaveable { mutableStateOf(false) }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val defaultDurationLabel = stringResource(R.string.default_pause_duration)
-    fun saveDefault() {
-        val value = minutes.toIntOrNull()
-        if (value == null || value < 1) error = true else {
-            keyboard?.hide()
-            onSaveDefault(value)
-            saved = true
+    val languageLabel = languageOptions.firstOrNull { (value, _) -> value == language }?.second
+        ?: R.string.follow_phone
+    Column(Modifier.padding(top = 20.dp).testTag("settings_screen")) {
+        SettingsHeading(R.string.router_section)
+        SettingsRow(
+            title = stringResource(R.string.router_model_name),
+            summary = address,
+            modifier = Modifier.testTag("edit_connection"),
+            onClick = onConnection,
+        )
+        Divider()
+        SettingsHeading(R.string.app_language, Modifier.padding(top = 20.dp))
+        SettingsRow(
+            title = stringResource(languageLabel),
+            modifier = Modifier.testTag("language_picker"),
+            onClick = onLanguage,
+        )
+        Divider()
+        SettingsHeading(R.string.home_screen_widget, Modifier.padding(top = 20.dp))
+        SettingsRow(
+            title = stringResource(R.string.default_pause_duration),
+            summary = pluralStringResource(R.plurals.widget_duration_minutes, widgetMinutes, widgetMinutes),
+            modifier = Modifier.testTag("widget_duration"),
+            onClick = onWidgetDuration,
+        )
+    }
+}
+
+@Composable
+private fun SettingsHeading(@StringRes label: Int, modifier: Modifier = Modifier) {
+    Heading(
+        stringResource(label),
+        modifier.padding(bottom = 4.dp),
+        MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold),
+    )
+}
+
+@Composable
+private fun SettingsRow(title: String, modifier: Modifier, summary: String? = null, onClick: () -> Unit) {
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .clickable(role = Role.Button, onClick = onClick).padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (summary != null) SmallText(summary)
+        }
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+            NetIcon(R.drawable.ic_chevron_right, Modifier.size(16.dp))
         }
     }
-    Column(Modifier.padding(top = 20.dp).testTag("settings_screen")) {
-        Text(
-            text = stringResource(R.string.router_section),
-            modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold),
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 72.dp)
-                .testTag("edit_connection")
-                .clickable(role = Role.Button, onClick = onConnection)
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(11.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-                    NetIcon(R.drawable.ic_router, Modifier.size(24.dp))
-                }
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.router_model_name),
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        textDirection = TextDirection.Ltr,
-                    ),
-                )
-                Text(
-                    text = address,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
-                )
-            }
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
-                NetIcon(R.drawable.ic_chevron_right, Modifier.size(16.dp))
-            }
-        }
-        Divider()
-        Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.remembered_login),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(
-                text = stringResource(if (rememberedLogin) R.string.status_on else R.string.status_off),
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-            )
-        }
-        Divider()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .testTag("local_network_access")
-                .clickable(role = Role.Button, onClick = onLocalNetworkAccess)
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.local_network_access),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
-                NetIcon(R.drawable.ic_chevron_right, Modifier.size(16.dp))
-            }
-        }
-        Divider()
+}
 
-        Spacer(Modifier.height(17.dp))
-        Text(
-            text = stringResource(R.string.app_language),
-            modifier = Modifier.padding(bottom = 6.dp),
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-        )
-        Box(Modifier.fillMaxWidth()) {
-            Surface(
-                color = FieldSurface,
-                shape = RoundedCornerShape(9.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .testTag("language_picker")
-                    .clickable(role = Role.DropdownList) { languageMenu = true },
+@Composable
+internal fun LanguageSheet(language: String, onSelect: (String) -> Unit) {
+    Column(Modifier.padding(top = 8.dp).selectableGroup()) {
+        languageOptions.forEach { (value, label) ->
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("language_$value")
+                    .selectable(selected = value == language, role = Role.RadioButton, onClick = { onSelect(value) })
+                    .padding(vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(when (language) {
-                            "ar" -> R.string.arabic
-                            "en" -> R.string.english
-                            else -> R.string.follow_phone
-                        }),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
-                        NetIcon(R.drawable.ic_chevron_down, Modifier.size(17.dp))
-                    }
-                }
-            }
-            DropdownMenu(languageMenu, { languageMenu = false }) {
-                listOf("system" to R.string.follow_phone, "en" to R.string.english, "ar" to R.string.arabic).forEach { (value, label) ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(label)) },
-                        onClick = {
-                            languageMenu = false
-                            onLanguage(value)
-                        },
-                        modifier = Modifier.testTag("language_$value"),
-                        trailingIcon = if (language == value) ({ NetIcon(R.drawable.ic_check) }) else null,
-                    )
-                }
+                RadioButton(selected = value == language, onClick = null)
+                Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
             }
         }
+    }
+}
 
-        Spacer(Modifier.height(20.dp))
-        Text(
-            text = stringResource(R.string.home_screen_widget),
-            modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold),
+@Composable
+internal fun WidgetDurationSheet(widgetMinutes: Int, onSave: (Int) -> Unit) {
+    var minutes by rememberSaveable { mutableStateOf(widgetMinutes.toString()) }
+    var error by rememberSaveable { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun save() {
+        val value = minutes.toIntOrNull()
+        if (value == null || value < 1) {
+            error = true
+        } else {
+            keyboard?.hide()
+            onSave(value)
+        }
+    }
+    Column(Modifier.padding(top = 12.dp)) {
+        OutlinedTextField(
+            value = minutes,
+            onValueChange = { minutes = it; error = false },
+            modifier = Modifier.fillMaxWidth().testTag("widget_minutes"),
+            label = { Text(stringResource(R.string.minutes)) },
+            singleLine = true,
+            isError = error,
+            supportingText = if (error) ({ Text(stringResource(R.string.invalid_minutes)) }) else null,
+            shape = RoundedCornerShape(12.dp),
+            colors = fieldColors(),
+            textStyle = MaterialTheme.typography.bodyLarge,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { save() }),
         )
-        Text(
-            text = defaultDurationLabel,
-            modifier = Modifier.padding(top = 11.dp, bottom = 6.dp),
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+        NetButton(
+            stringResource(R.string.save_duration),
+            ::save,
+            Modifier.fillMaxWidth().padding(top = 16.dp).testTag("save_default"),
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
-        ) {
-            OutlinedTextField(
-                value = minutes,
-                onValueChange = { minutes = it; error = false; saved = false },
-                modifier = Modifier
-                    .width(112.dp)
-                    .testTag("widget_minutes")
-                    .semantics { contentDescription = defaultDurationLabel },
-                singleLine = true,
-                isError = error,
-                shape = RoundedCornerShape(9.dp),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 18.sp,
-                    textDirection = TextDirection.Ltr,
-                ),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { saveDefault() }),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = FieldSurface,
-                    focusedContainerColor = FieldSurface,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    cursorColor = MaterialTheme.colorScheme.primary,
-                    errorBorderColor = MaterialTheme.colorScheme.error,
-                ),
-            )
-            Text(stringResource(R.string.minutes_inline), style = MaterialTheme.typography.bodyLarge)
-        }
-        if (error) {
-            Text(
-                text = stringResource(R.string.invalid_minutes),
-                modifier = Modifier.padding(top = 7.dp),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
-        val saveInteraction = remember { MutableInteractionSource() }
-        Button(
-            onClick = ::saveDefault,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp)
-                .heightIn(min = 56.dp)
-                .testTag("save_default")
-                .pressMotion(saveInteraction),
-            shape = RoundedCornerShape(10.dp),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-            interactionSource = saveInteraction,
-        ) {
-            Text(
-                text = stringResource(R.string.save_duration),
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold),
-            )
-        }
-        if (saved) SmallText(stringResource(R.string.saved), Modifier.padding(top = 8.dp).testTag("default_saved"))
     }
 }
 

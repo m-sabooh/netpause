@@ -87,7 +87,6 @@
     <string name="widget_expired">Pause timer ended</string>
     <string name="widget_setup_note">Save your router login</string>
     <string name="widget_timed_preview">For 15 min</string>
-    <string name="saved">Saved</string>
     <string name="router_address">Router address</string>
     <string name="edit_connection">Edit connection</string>
     <string name="connection">Router connection</string>
@@ -105,14 +104,13 @@
     <string name="connection_ready">Router connected</string>
     <string name="go_to_network">View devices</string>
     <string name="pause_all_devices">Pause all devices</string>
-    <string name="router_section">Router</string>
+    <string name="router_section">Router Configuration</string>
     <string name="router_model_name" translatable="false">Huawei HG8245X6</string>
-    <string name="remembered_login">Saved login</string>
-    <string name="status_on">On</string>
-    <string name="status_off">Off</string>
-    <string name="local_network_access">Local network access</string>
     <string name="home_screen_widget">Widget</string>
     <string name="default_pause_duration">Default pause duration</string>
-    <string name="minutes_inline">minutes</string>
     <string name="save_duration">Save duration</string>
+    <plurals name="widget_duration_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
 </resources>
