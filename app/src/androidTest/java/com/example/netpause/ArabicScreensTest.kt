@@ -309,6 +309,7 @@ class ArabicScreensTest {
             }
         }
         val network = compose.onNodeWithTag("network_content")
+        val pill = compose.onNodeWithTag("status_pill")
         val indicatorRegionHeight = with(compose.density) { 160.dp.roundToPx() }
         fun indicatorColorPixels(): Int {
             val pixels = network.captureToImage().toPixelMap()
@@ -324,6 +325,7 @@ class ArabicScreensTest {
             network.performTouchInput { swipeDown() }
             compose.mainClock.advanceTimeBy(48)
             assertArabic(R.string.refreshing_devices)
+            val enteringPill = pill.fetchSemanticsNode().boundsInRoot
             if (motionEnabled) {
                 assertTrue("The arrow should still be visible as it retracts", indicatorColorPixels() > idlePixels)
                 screenshot("25-pull-indicator-retracting")
@@ -331,12 +333,20 @@ class ArabicScreensTest {
 
             compose.mainClock.advanceTimeBy(800)
             assertArabic(R.string.refreshing_devices)
+            val settledPill = pill.fetchSemanticsNode().boundsInRoot
+            if (motionEnabled) assertTrue("The pill should rise into place", enteringPill.top > settledPill.top)
+            else assertEquals(settledPill, enteringPill)
             assertEquals("The arrow should finish retracting while the router is busy", idlePixels, indicatorColorPixels())
 
             compose.runOnIdle { setFixtureState(idleState) }
-            compose.mainClock.advanceTimeBy(48)
-            compose.onNodeWithTag("status_pill").assertDoesNotExist()
+            compose.mainClock.advanceTimeBy(64)
+            if (motionEnabled) {
+                assertTrue("The pill should move down as it fades", pill.fetchSemanticsNode().boundsInRoot.top > settledPill.top)
+                screenshot("26-status-pill-exiting")
+            } else pill.assertDoesNotExist()
             assertEquals("Refresh completion should not bring the arrow back", idlePixels, indicatorColorPixels())
+            compose.mainClock.advanceTimeBy(180)
+            pill.assertDoesNotExist()
         } finally {
             compose.mainClock.autoAdvance = true
         }

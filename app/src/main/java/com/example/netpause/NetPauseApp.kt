@@ -5,6 +5,8 @@ import androidx.core.content.edit
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -98,6 +100,7 @@ internal fun NetPauseApp(
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             val screenState = rememberSaveableStateHolder()
             val navigationDistance = with(LocalDensity.current) { 18.dp.roundToPx() }
+            val pillTravel = with(LocalDensity.current) { 12.dp.roundToPx() }
 
             fun hideSheet() {
                 keyboard?.hide()
@@ -230,10 +233,25 @@ internal fun NetPauseApp(
                                     if (network) PullToRefreshDefaults.Indicator(
                                         state = pull, isRefreshing = false, modifier = Modifier.align(Alignment.TopCenter),
                                     )
-                                    if (status != null) StatusPill(
-                                        stringResource(status), pending = screenProgress != null,
+                                    val pillState = remember { MutableTransitionState<Pair<Int, Boolean>?>(null) }
+                                    pillState.targetState = status?.let { it to (screenProgress != null) }
+                                    rememberTransition(pillState, label = "Status pill").AnimatedContent(
                                         modifier = Modifier.align(Alignment.BottomCenter).padding(start = 22.dp, end = 22.dp, bottom = 36.dp),
-                                    )
+                                        contentAlignment = Alignment.BottomCenter,
+                                        contentKey = { it != null },
+                                        transitionSpec = {
+                                            val enter = if (motion) fadeIn(tween(180)) + slideInVertically(tween(180)) { pillTravel }
+                                                else EnterTransition.None
+                                            val exit = if (motion) fadeOut(tween(140)) + slideOutVertically(tween(140)) { pillTravel }
+                                                else ExitTransition.None
+                                            (enter togetherWith exit).using(null)
+                                        },
+                                    ) { pill ->
+                                        if (pill != null) {
+                                            val (message, pending) = pill
+                                            StatusPill(stringResource(message), pending = pending)
+                                        }
+                                    }
                                 }
                             }
                         }
