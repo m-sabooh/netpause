@@ -89,7 +89,7 @@ internal fun NetworkSkeleton() {
     }
 
     Column(Modifier.fillMaxWidth().testTag("network_skeleton")) {
-        Spacer(Modifier.fillMaxWidth().height(190.dp).placeholderShape(16.dp))
+        Spacer(Modifier.fillMaxWidth().height(214.dp).placeholderShape(16.dp))
         Spacer(Modifier.height(24.dp))
         Heading(
             stringResource(R.string.connected_devices),
@@ -173,7 +173,7 @@ private fun IdleNetwork(names: Map<String, String>, busy: Boolean, onPauseAll: (
                             text = stringResource(R.string.no_active_pause),
                             modifier = Modifier
                                 .fillMaxWidth(0.56f)
-                                .heightIn(min = 88.dp)
+                                .heightIn(min = 116.dp)
                                 .wrapContentHeight(Alignment.CenterVertically)
                                 .semantics { heading() },
                             color = HeroInk,
@@ -190,7 +190,7 @@ private fun IdleNetwork(names: Map<String, String>, busy: Boolean, onPauseAll: (
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 13.dp)
-                                .heightIn(min = 56.dp)
+                                .heightIn(min = 52.dp)
                                 .testTag("pause_all")
                                 .pressMotion(interaction),
                             enabled = !busy,

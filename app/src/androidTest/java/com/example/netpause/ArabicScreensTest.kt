@@ -222,7 +222,7 @@ class ArabicScreensTest {
         with(compose.density) {
             assertEquals(72.dp.roundToPx().toFloat(), device.fetchSemanticsNode().boundsInRoot.height, 1f)
             val pauseAll = compose.onNodeWithTag("pause_all").fetchSemanticsNode().boundsInRoot
-            assertEquals(56.dp.roundToPx().toFloat(), pauseAll.height, 1f)
+            assertEquals(52.dp.roundToPx().toFloat(), pauseAll.height, 1f)
         }
         compose.onNodeWithText(phone.ip).assertDoesNotExist()
         compose.onNodeWithText(pc.ip).assertDoesNotExist()
