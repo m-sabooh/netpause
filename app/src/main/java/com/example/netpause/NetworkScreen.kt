@@ -55,6 +55,8 @@ import com.example.netpause.theme.OnLime
 import kotlinx.coroutines.delay
 import java.util.Date
 
+private val DeviceRowMinHeight = 58.dp
+
 @Composable
 internal fun NetworkScreen(
     activeTarget: String?, deadline: Long, names: Map<String, String>, busy: Boolean, celebrate: Boolean,
@@ -91,15 +93,12 @@ internal fun NetworkSkeleton() {
         Heading(stringResource(R.string.connected_devices), Modifier.padding(bottom = 8.dp), MaterialTheme.typography.titleMedium)
         repeat(3) { index ->
             Row(
-                Modifier.fillMaxWidth().height(77.dp),
+                Modifier.fillMaxWidth().height(DeviceRowMinHeight),
                 horizontalArrangement = Arrangement.spacedBy(11.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Spacer(Modifier.size(43.dp).placeholderShape(13.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Spacer(Modifier.fillMaxWidth(0.56f).height(14.dp).placeholderShape(7.dp))
-                    Spacer(Modifier.fillMaxWidth(0.36f).height(10.dp).placeholderShape(5.dp))
-                }
+                Spacer(Modifier.fillMaxWidth(0.56f).height(14.dp).placeholderShape(7.dp))
             }
             if (index < 2) Divider()
         }
@@ -231,10 +230,10 @@ internal fun DeviceList(names: Map<String, String>, activeTarget: String?, busy:
         LocalDevices.current.forEachIndexed { index, device ->
             val name = targetName(device.id, names)
             val row: @Composable () -> Unit = {
-                Row(Modifier.fillMaxWidth().heightIn(min = 77.dp).testTag("device_${device.id}")
+                Row(Modifier.fillMaxWidth().heightIn(min = DeviceRowMinHeight).testTag("device_${device.id}")
                     .clickable(enabled = !busy, role = Role.Button, onClickLabel = stringResource(R.string.device_options, name)) {
                         onDevice(device.id)
-                    }.padding(vertical = 12.dp),
+                    }.padding(vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                     Box(Modifier.size(43.dp).background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(13.dp)),
                         contentAlignment = Alignment.Center) {
@@ -250,10 +249,10 @@ internal fun DeviceList(names: Map<String, String>, activeTarget: String?, busy:
                                     style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp, fontSize = 9.sp))
                             }
                         }
-                        Text(if (activeTarget == device.id || activeTarget == "all") stringResource(R.string.device_paused, device.ip)
-                            else device.ip,
-                            Modifier.padding(top = 3.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall)
+                        if (activeTarget == device.id || activeTarget == "all") {
+                            Text(stringResource(R.string.device_paused), Modifier.padding(top = 3.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
                         NetIcon(R.drawable.ic_chevron_right, Modifier.padding(horizontal = 8.dp))

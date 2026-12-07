@@ -125,9 +125,12 @@ class ArabicScreensTest {
 
         state()
         assertArabic(R.string.no_active_pause, R.string.connected_devices, R.string.this_phone)
+        compose.onNodeWithText(phone.ip).assertDoesNotExist()
+        compose.onNodeWithText(pc.ip).assertDoesNotExist()
         screenshot("07-network")
         scrollTap("device_${phone.id}")
         assertArabic(R.string.device_details, R.string.pause_internet, R.string.rename_device)
+        compose.onNodeWithText(phone.ip).assertIsDisplayed()
         screenshot("08-device-details")
         tap("rename")
         assertArabic(R.string.rename_device, R.string.device_name, R.string.name_local_note)
@@ -154,7 +157,9 @@ class ArabicScreensTest {
         screenshot("14-active-indefinite")
         scrollTap("choose_target")
         assertArabic(R.string.choose_target, R.string.everyone)
-        compose.onAllNodesWithText(arabic.getString(R.string.device_paused, phone.ip)).assertCountEquals(1)
+        compose.onAllNodesWithText(arabic.getString(R.string.device_paused)).assertCountEquals(1)
+        compose.onNodeWithText(phone.ip).assertDoesNotExist()
+        compose.onNodeWithText(pc.ip).assertDoesNotExist()
         screenshot("15-target-picker")
         scrollTap("device_${pc.id}")
         tap("device_pause")
@@ -194,6 +199,24 @@ class ArabicScreensTest {
         InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(500, 5_000)
         screenshot("20-permission-dialog")
         compose.runOnIdle { dialog.dismiss() }
+    }
+
+    @Test fun englishDeviceRowsAreCompactAndOpenDetails() {
+        tap("language_picker")
+        tap("language_en")
+        tap("back")
+        state()
+
+        val device = compose.onNodeWithTag("device_${phone.id}")
+        device.assertTextEquals("This phone")
+        with(compose.density) {
+            assertEquals(58.dp.roundToPx().toFloat(), device.fetchSemanticsNode().boundsInRoot.height, 1f)
+        }
+        compose.onNodeWithText(phone.ip).assertDoesNotExist()
+        compose.onNodeWithText(pc.ip).assertDoesNotExist()
+        screenshot("24-compact-rows-english")
+        device.performClick()
+        compose.onNodeWithText(phone.ip).assertIsDisplayed()
     }
 
     @Test fun pullRefreshKeepsLoadedRowsInPlaceAndUsesSkeletonBeforeFirstLoad() {

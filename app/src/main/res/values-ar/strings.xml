@@ -28,7 +28,7 @@
     <string name="connected_devices">الأجهزة المتصلة</string>
     <string name="this_phone">هذا الهاتف</string>
     <string name="you">أنت</string>
-    <string name="device_paused">الإنترنت متوقف · %1$s</string>
+    <string name="device_paused">الإنترنت متوقف</string>
     <string name="device_options">خيارات الجهاز: %1$s</string>
     <string name="device_details">تفاصيل الجهاز</string>
     <string name="pause_internet">إيقاف الإنترنت</string>

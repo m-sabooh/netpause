@@ -20,6 +20,7 @@ Arabic UI verification on 2026-10-27 used an English-language Android 16 emulato
 - Use Stillwater's structure, layout, typography, and components with Pulse's color palette: plum text, magenta accents, and pale pink surfaces.
 - Omit the bottom navigation bar. Open Settings from the top-bar button and return using the top back arrow; duplicating Settings in a bottom bar is unnecessary.
 - Keep screen copy focused on the current state, available actions, and consequences the controls do not already explain.
+- Show device names in compact rows, with the existing own-phone indicator. Show IP addresses in Device details and keep the paused status visible when choosing a replacement target.
 - The related full-screen and widget specimens are in `../design-explorations/codex/11-stillwater-pulse.html`. The in-app flows and motion are implemented natively; the launcher widget now follows these specimens using RemoteViews.
 - **Widget default implementation:** The 2026-10-27 widget implementation follows the current agent guide, existing saved setting, and explicitly supplied HTML reference at 15 minutes. The earlier interview below specified 30 minutes. Keeping 15 avoids silently changing existing settings; this is an implementation choice, not a separately reconfirmed interview decision.
 

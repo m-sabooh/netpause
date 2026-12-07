@@ -25,7 +25,7 @@
     <string name="connected_devices">Connected devices</string>
     <string name="this_phone">This phone</string>
     <string name="you">You</string>
-    <string name="device_paused">Paused · %1$s</string>
+    <string name="device_paused">Paused</string>
     <string name="device_options">Device options: %1$s</string>
     <string name="device_details">Device details</string>
     <string name="pause_internet">Pause internet</string>
