@@ -190,7 +190,8 @@ internal fun NetPauseApp(
                                     onSettings = { destination = Destination.Settings },
                                 )
                                 val refreshGesture = if (network) Modifier.pullToRefresh(
-                                    isRefreshing = state.operation == NetworkOperation.Refresh,
+                                    // The bottom pill shows progress while the pull indicator retracts on release.
+                                    isRefreshing = false,
                                     state = pull,
                                     enabled = canRefresh,
                                     onRefresh = ::refresh,
@@ -229,7 +230,7 @@ internal fun NetPauseApp(
                                                 onEdit = { connected = false }, onNetwork = { destination = Destination.Network })
                                         }
                                     }
-                                    if (canRefresh) PullToRefreshDefaults.Indicator(
+                                    if (network) PullToRefreshDefaults.Indicator(
                                         state = pull, isRefreshing = false, modifier = Modifier.align(Alignment.TopCenter),
                                     )
                                     if (status != null) StatusPill(

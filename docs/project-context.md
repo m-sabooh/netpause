@@ -28,7 +28,7 @@ Arabic UI verification on 2026-10-27 used an English-language Android 16 emulato
 
 ## Network loading and refresh
 
-The network screen uses pull-to-refresh, with a matching accessibility action on the app title. Existing devices stay visible during refresh. The first load from a remembered router login uses skeleton placeholders that pulse when system animations are enabled. Router progress appears in a floating status pill, while connection errors and stale state stay visible inline.
+The network screen uses pull-to-refresh, with a matching accessibility action on the app title. The pull indicator retracts on release and the floating status pill shows refresh progress. Existing devices stay visible during refresh. The first load from a remembered router login uses skeleton placeholders that pulse when system animations are enabled. Connection errors and stale state stay visible inline.
 
 ## Product decisions confirmed on 2026-10-20
 

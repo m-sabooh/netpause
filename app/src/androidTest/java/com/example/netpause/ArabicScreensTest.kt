@@ -13,6 +13,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.netpause.theme.Soft
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
@@ -54,9 +55,7 @@ class ArabicScreensTest {
     @After fun restoreLanguage() {
         controller.preferences.edit { putString("language", savedLanguage) }
         compose.runOnIdle {
-            NetworkController::class.java.getDeclaredMethod("setState", NetworkState::class.java).apply {
-                isAccessible = true
-            }.invoke(controller, savedState)
+            setFixtureState(savedState)
             controller.updateWidgets()
         }
     }
@@ -67,14 +66,18 @@ class ArabicScreensTest {
         strings.forEach { compose.onAllNodesWithText(arabic.getString(it)).assertAny(hasText(arabic.getString(it))) }
     }
 
+    private fun setFixtureState(state: NetworkState) {
+        // Keep fixture injection in tests rather than adding a router bypass to the app.
+        NetworkController::class.java.getDeclaredMethod("setState", NetworkState::class.java).apply {
+            isAccessible = true
+        }.invoke(controller, state)
+    }
+
     private fun state(
         pause: RouterPause? = null, error: Int? = null, operation: NetworkOperation? = null, connected: Boolean = true,
     ) {
-        // Keep fixture injection in tests rather than adding a router bypass to the app.
         compose.runOnIdle {
-            NetworkController::class.java.getDeclaredMethod("setState", NetworkState::class.java).apply {
-                isAccessible = true
-            }.invoke(controller, NetworkState(
+            setFixtureState(NetworkState(
                 devices = if (connected) listOf(phone, pc) else emptyList(),
                 pause = pause, operation = operation, connected = connected, stale = !connected || error != null, error = error,
             ))
@@ -290,5 +293,47 @@ class ArabicScreensTest {
         state()
         device.assertIsDisplayed()
         compose.onNodeWithTag("status_pill").assertDoesNotExist()
+    }
+
+    @Test fun pullIndicatorRetractsOnReleaseAndStaysHiddenWhenRefreshFinishes() {
+        state()
+        val idleState = controller.state
+        compose.runOnUiThread {
+            compose.activity.setContent {
+                NetPauseApp(controller, withPermission = { setFixtureState(idleState.copy(operation = NetworkOperation.Refresh)) })
+            }
+        }
+        val network = compose.onNodeWithTag("network_content")
+        val indicatorRegionHeight = with(compose.density) { 160.dp.roundToPx() }
+        fun indicatorColorPixels(): Int {
+            val pixels = network.captureToImage().toPixelMap()
+            return (0 until minOf(indicatorRegionHeight, pixels.height)).count { pixels[pixels.width / 2, it] == Soft }
+        }
+
+        val idlePixels = indicatorColorPixels()
+        val motionEnabled = Settings.Global.getFloat(
+            compose.activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+        ) > 0f
+        compose.mainClock.autoAdvance = false
+        try {
+            network.performTouchInput { swipeDown() }
+            compose.mainClock.advanceTimeBy(48)
+            assertArabic(R.string.refreshing_devices)
+            if (motionEnabled) {
+                assertTrue("The arrow should still be visible as it retracts", indicatorColorPixels() > idlePixels)
+                screenshot("25-pull-indicator-retracting")
+            }
+
+            compose.mainClock.advanceTimeBy(800)
+            assertArabic(R.string.refreshing_devices)
+            assertEquals("The arrow should finish retracting while the router is busy", idlePixels, indicatorColorPixels())
+
+            compose.runOnIdle { setFixtureState(idleState) }
+            compose.mainClock.advanceTimeBy(48)
+            compose.onNodeWithTag("status_pill").assertDoesNotExist()
+            assertEquals("Refresh completion should not bring the arrow back", idlePixels, indicatorColorPixels())
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
     }
 }
