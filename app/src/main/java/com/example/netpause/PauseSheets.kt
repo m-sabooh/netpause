@@ -164,20 +164,6 @@ internal fun RenameDevice(currentName: String, onSave: (String) -> Unit) {
 }
 
 @Composable
-internal fun TargetPicker(names: Map<String, String>, activeTarget: String?, busy: Boolean, onEveryone: () -> Unit, onDevice: (String) -> Unit) {
-    Column(Modifier.padding(top = 12.dp)) {
-        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(24.dp))
-            .padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            NetIcon(R.drawable.ic_wifi)
-            Text(stringResource(R.string.everyone), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-            NetButton(stringResource(R.string.pause), onEveryone, Modifier.testTag("target_all"))
-        }
-        Spacer(Modifier.height(24.dp))
-        DeviceList(names, activeTarget, busy, onDevice)
-    }
-}
-
-@Composable
 internal fun ReplacementSheet(currentName: String, nextName: String, minutes: Int?, onReplace: () -> Unit, onKeep: () -> Unit) {
     Column(Modifier.padding(top = 12.dp)) {
         Column(Modifier.padding(bottom = 16.dp)) {

@@ -9,9 +9,7 @@ internal val LocalDevices = staticCompositionLocalOf<List<RouterDevice>> { empty
 @Composable
 internal fun targetName(target: String, names: Map<String, String>): String {
     if (target == "all") return stringResource(R.string.everyone)
-    return names[target] ?: LocalDevices.current.find { it.id == target }?.let {
-        if (it.isThisPhone) stringResource(R.string.this_phone) else it.name
-    } ?: target
+    return names[target] ?: LocalDevices.current.find { it.id == target }?.name ?: target
 }
 
 @Composable

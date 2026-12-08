@@ -62,13 +62,13 @@ private val DeviceIconTileSize = 50.dp
 internal fun NetworkScreen(
     activeTarget: String?, deadline: Long, names: Map<String, String>, busy: Boolean, celebrate: Boolean,
     onPauseAll: () -> Unit, onDevice: (String) -> Unit,
-    onResume: () -> Unit, onTargets: () -> Unit,
+    onResume: () -> Unit,
 ) {
     AnimatedContent(activeTarget to deadline, transitionSpec = {
         (fadeIn(tween(300)) + slideInVertically(tween(300)) { 24 }) togetherWith fadeOut(tween(150))
     }, label = "Pause state") { (target, end) ->
         if (target == null) IdleNetwork(names, busy, onPauseAll, onDevice)
-        else ActivePause(target, end, names, busy, celebrate, onResume, onTargets)
+        else ActivePause(target, end, names, busy, celebrate, onResume)
     }
 }
 
@@ -220,12 +220,12 @@ private fun IdleNetwork(names: Map<String, String>, busy: Boolean, onPauseAll: (
             }
         }
         Spacer(Modifier.height(24.dp))
-        DeviceList(names, null, busy, onDevice, animate = true)
+        DeviceList(names, busy, onDevice)
     }
 }
 
 @Composable
-internal fun DeviceList(names: Map<String, String>, activeTarget: String?, busy: Boolean, onDevice: (String) -> Unit, animate: Boolean = false) {
+private fun DeviceList(names: Map<String, String>, busy: Boolean, onDevice: (String) -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -241,8 +241,8 @@ internal fun DeviceList(names: Map<String, String>, activeTarget: String?, busy:
             )
         }
         LocalDevices.current.forEachIndexed { index, device ->
-            val name = targetName(device.id, names)
-            val row: @Composable () -> Unit = {
+            val name = names[device.id] ?: device.name
+            Entrance(index + 1) {
                 Row(Modifier.fillMaxWidth().heightIn(min = DeviceRowMinHeight).testTag("device_${device.id}")
                     .clickable(enabled = !busy, role = Role.Button, onClickLabel = stringResource(R.string.device_options, name)) {
                         onDevice(device.id)
@@ -255,19 +255,13 @@ internal fun DeviceList(names: Map<String, String>, activeTarget: String?, busy:
                             NetIcon(device.icon, Modifier.size(24.dp))
                         }
                     }
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
-                            if (device.isThisPhone && name != stringResource(R.string.this_phone)) {
-                                Text(stringResource(R.string.you), Modifier.padding(start = 4.dp)
-                                    .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 6.dp, vertical = 3.dp), color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp, fontSize = 9.sp))
-                            }
-                        }
-                        if (activeTarget == device.id || activeTarget == "all") {
-                            Text(stringResource(R.string.device_paused), Modifier.padding(top = 3.dp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        Text(name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
+                        if (device.isThisPhone) {
+                            Text(stringResource(R.string.you), Modifier.padding(start = 4.dp)
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(6.dp))
+                                .padding(horizontal = 6.dp, vertical = 3.dp), color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
@@ -275,7 +269,6 @@ internal fun DeviceList(names: Map<String, String>, activeTarget: String?, busy:
                     }
                 }
             }
-            if (animate) Entrance(index + 1, row) else row()
             if (index < LocalDevices.current.lastIndex) Divider()
         }
     }
@@ -283,7 +276,7 @@ internal fun DeviceList(names: Map<String, String>, activeTarget: String?, busy:
 
 @Composable
 private fun ActivePause(target: String, deadline: Long, names: Map<String, String>, busy: Boolean, celebrate: Boolean,
-    onResume: () -> Unit, onTargets: () -> Unit) {
+    onResume: () -> Unit) {
     val name = targetName(target, names)
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
         ConfirmationIcon(targetIcon(target), celebrate)
@@ -294,8 +287,6 @@ private fun ActivePause(target: String, deadline: Long, names: Map<String, Strin
         else SmallText(stringResource(R.string.until_you_resume), Modifier.padding(bottom = 24.dp))
         NetButton(stringResource(R.string.resume_internet), onResume, Modifier.fillMaxWidth().testTag("resume"),
             icon = R.drawable.ic_play, enabled = !busy)
-        NetButton(stringResource(R.string.choose_target), onTargets,
-            Modifier.fillMaxWidth().padding(top = 10.dp).testTag("choose_target"), secondary = true, enabled = !busy)
     }
 }
 

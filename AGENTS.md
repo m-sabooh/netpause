@@ -10,7 +10,7 @@ Main use cases:
 
 - View a list of connected devices.
 - Pause a specific device (including this phone) or all devices, indefinitely or for a user-chosen duration in minutes. Typical use is 10 or 20 minutes; no hours-based input is needed.
-- Offer to replace the current pause when selecting a new target, retaining the one-active-pause rule.
+- Show only Resume on the active-pause screen. If a pause appears while another is being set up, confirm replacement before applying the new pause.
 - Resume manually at any time, cancelling the active timer, or resume automatically when the timer ends.
 - Use a home-screen widget that follows the current pause for pause/resume and countdown display. When idle, it offers indefinite or timed all-device pause. Its timed action defaults to 15 minutes, configurable in settings.
 - Identify this phone and save custom device names locally without renaming devices on the router.

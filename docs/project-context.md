@@ -1,6 +1,6 @@
 # NetPause project context
 
-Last updated: 2026-12-07. The requirements below are the baseline for future sessions.
+Last updated: 2026-12-08. The requirements below are the baseline for future sessions.
 
 ## Purpose and current state
 
@@ -20,7 +20,7 @@ Arabic UI verification on 2026-10-27 used an English-language Android 16 emulato
 - Use Stillwater's structure, layout, typography, and components with Pulse's color palette: plum text, magenta accents, and pale pink surfaces.
 - Omit the bottom navigation bar. Open Settings from the top-bar button and return using the top back arrow; duplicating Settings in a bottom bar is unnecessary.
 - Keep screen copy focused on the current state, available actions, and consequences the controls do not already explain.
-- Show 16 sp device names in rows at least 72 dp tall on the network screen and in the replacement picker. Retain the own-phone indicator, show IP addresses in Device details, and keep paused status visible in the picker.
+- Show 16 sp device names in rows at least 72 dp tall on the network screen. Show IP addresses in Device details.
 - Use a 214 dp idle network card at default text size to give the router image room above the 52 dp Pause all devices button. Other primary actions have a 56 dp minimum height.
 - The 10- and 20-minute pause presets share the available row width equally, and setup and pause instructions use 14 sp text.
 - The related full-screen and widget specimens are in `../design-explorations/codex/11-stillwater-pulse.html`. The in-app flows and motion are implemented natively; the launcher widget now follows these specimens using RemoteViews.
@@ -33,6 +33,8 @@ Settings groups three rows under Router Configuration, Language, and Widget. The
 ## Network loading and refresh
 
 The network screen uses pull-to-refresh, with a matching accessibility action on the app title. The pull indicator retracts on release and the floating status pill shows refresh progress. With system animations enabled, the pill rises and fades in, then slides down and fades out. Existing devices stay visible during refresh. The first load from a remembered router login uses skeleton placeholders that pulse when system animations are enabled. Connection errors and stale state stay visible inline.
+
+On 2026-12-08 the owner specified that the phone row shows its device name with a **YOU** tag (**أنت** in Arabic), and that Resume is the only action on the active-pause screen. A saved custom name takes precedence over the discovered device name.
 
 ## Product decisions confirmed on 2026-10-20
 
@@ -52,7 +54,7 @@ The network screen uses pull-to-refresh, with a matching accessibility action on
 
 - **Pause targets:** A specific device or all devices. Users must be able to identify and pause their own phone.
 - **One active pause:** For version one, there is one active NetPause pause at a time, targeting either one device or all devices. Independent simultaneous device pauses and overlapping global/individual pauses are outside first-version scope.
-- **Replacing a pause:** When selecting another target during an active pause, offer to replace the current pause rather than requiring a separate manual resume first. Replacement must retain the one-active-pause rule and retire the old timer. Do not report the new pause as active until router readback confirms it, or assume replacement is an atomic router operation.
+- **Replacing a pause:** Resume the current pause before selecting a new target. If a pause appears while the duration sheet is already open for a different target, confirm replacement. Replacement must retain the one-active-pause rule and retire the old timer. Report the new pause as active after router readback confirms it.
 - **Pause modes:** Pause indefinitely until manually resumed, or pause for a duration chosen by the user.
 - **Duration entry:** Use minutes. The owner's expected use is 10 or 20 minutes; hours-based input is unnecessary. This does not change the previously specified 30-minute widget default or impose an unstated maximum duration.
 - **Early resume:** A user may restore access before the countdown ends. This cancels that pause's timer; the user does not have to wait for expiry.
@@ -116,7 +118,7 @@ Local custom names are not router data. Sharing pause control does not automatic
 These checks describe required outcomes, not completed tests:
 
 - Enter and securely remember router credentials; reopen the app and use widget actions without re-entering them. Verify the editable router address, system-language default and English/Arabic override, Arabic RTL, locally saved device names, own-phone identification, and the configurable widget duration default.
-- Pause either one device, including this phone, or all devices. Support indefinite and timed pauses entered in minutes, with only one active NetPause pause at a time. Offer replacement when changing targets and verify the old pause/timer cannot affect the replacement. Verify that local router control remains reachable while internet access is paused.
+- Pause either one device, including this phone, or all devices. Support indefinite and timed pauses entered in minutes, with only one active NetPause pause at a time. Verify that the active-pause screen offers Resume and that any confirmed replacement retires the old pause and timer. Verify that local router control remains reachable while internet access is paused.
 - Restore access automatically at the router deadline even if the initiating app is closed or its phone leaves the network. Manually resume early and confirm that the cancelled timer cannot affect a subsequent pause.
 - Verify ordinary 10- and 20-minute use and a short pause spanning midnight. Not needing hours-based input does not eliminate date-boundary correctness.
 - Verify every widget state in the table against confirmed router state, including a selected-device pause started inside the app. Distinguish pending, failed, and stale/unknown state rather than reporting success before readback.
@@ -147,7 +149,7 @@ Consult the report for endpoint formats, authentication, schedule semantics, pre
 - Immediate cross-phone updates are explicitly deferred. Version one uses refresh.
 - Simultaneous independent device pauses are outside version one. Remote access and support for other router models are outside the current scope. No board/display feature belongs here.
 - The owner specified minutes-based input, not a maximum duration or a deadline-rounding policy. Set validation from verified router capabilities; do not assume arbitrarily long timers are supported. Minute-resolution scheduling and midnight/date expiration remain technical validation gaps.
-- Repeated pause taps and editing an active timer have not been specified; do not add extension/restart behavior by assumption. The confirmed way to change targets is the explicit replacement flow.
+- Repeated pause taps and editing an active timer have not been specified; do not add extension/restart behavior by assumption.
 
 Keep implementation choices proportional to this household tool and preserve existing router policy. Consult the feasibility report for the broader hardware validation gaps. Requirements describe the desired app, not proof that its router operations already work.
 

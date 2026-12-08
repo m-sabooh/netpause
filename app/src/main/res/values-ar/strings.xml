@@ -28,7 +28,6 @@
     <string name="connected_devices">الأجهزة المتصلة</string>
     <string name="this_phone">هذا الهاتف</string>
     <string name="you">أنت</string>
-    <string name="device_paused">الإنترنت متوقف</string>
     <string name="device_options">خيارات الجهاز: %1$s</string>
     <string name="device_details">تفاصيل الجهاز</string>
     <string name="pause_internet">إيقاف الإنترنت</string>
@@ -52,8 +51,6 @@
     <string name="remaining_until">يُستأنف عند %1$s</string>
     <string name="resume_internet">استئناف الإنترنت</string>
     <string name="until_you_resume">حتى تستأنف</string>
-    <string name="choose_target">تغيير الأجهزة</string>
-    <string name="pause">إيقاف</string>
     <string name="replace_pause">استبدال الإيقاف</string>
     <string name="replace_question">استبدال الإيقاف الحالي؟</string>
     <string name="already_paused">استأنف الإنترنت أولاً.</string>

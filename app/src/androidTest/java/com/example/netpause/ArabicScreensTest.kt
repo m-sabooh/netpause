@@ -138,7 +138,13 @@ class ArabicScreensTest {
         screenshot("06-disconnected")
 
         state()
-        assertArabic(R.string.no_active_pause, R.string.connected_devices, R.string.this_phone)
+        assertArabic(R.string.no_active_pause, R.string.connected_devices)
+        val you = arabic.getString(R.string.you)
+        compose.onNodeWithTag("device_${phone.id}").assertTextEquals(phone.name, you)
+        compose.onNodeWithTag("device_${pc.id}").assertTextEquals(pc.name)
+        val phoneName = compose.onNodeWithText(phone.name, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val phoneTag = compose.onNodeWithText(you, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("The tag must follow the phone name in Arabic reading order", phoneTag.right <= phoneName.left)
         compose.onNodeWithText(phone.ip).assertDoesNotExist()
         compose.onNodeWithText(pc.ip).assertDoesNotExist()
         screenshot("07-network")
@@ -175,15 +181,14 @@ class ArabicScreensTest {
 
         state(RouterPause("test", phone.id, 0L))
         assertArabic(R.string.until_you_resume, R.string.resume_internet)
+        compose.onNodeWithText(arabic.getString(R.string.target_paused, phone.name)).assertIsDisplayed()
+        assertResumeIsOnlyPauseAction()
         screenshot("14-active-indefinite")
-        scrollTap("choose_target")
-        assertArabic(R.string.choose_target, R.string.everyone)
-        compose.onAllNodesWithText(arabic.getString(R.string.device_paused)).assertCountEquals(1)
-        compose.onNodeWithText(phone.ip).assertDoesNotExist()
-        compose.onNodeWithText(pc.ip).assertDoesNotExist()
-        screenshot("15-target-picker")
+
+        state()
         scrollTap("device_${pc.id}")
         tap("device_pause")
+        state(RouterPause("test", phone.id, 0L))
         scrollTap("confirm_pause")
         assertArabic(R.string.replace_question, R.string.current, R.string.new_target, R.string.replace_note, R.string.replace_pause)
         screenshot("16-replacement")
@@ -192,6 +197,7 @@ class ArabicScreensTest {
         state(RouterPause("test", "all", System.currentTimeMillis() + 600_000))
         assertArabic(R.string.all_paused, R.string.resume_internet)
         compose.onNodeWithTag("countdown").assertIsDisplayed()
+        assertResumeIsOnlyPauseAction()
         screenshot("17-active-timed")
         state(error = R.string.error_conflict)
         assertArabic(R.string.error_conflict, R.string.stale_status)
@@ -229,7 +235,8 @@ class ArabicScreensTest {
         state()
 
         val device = compose.onNodeWithTag("device_${phone.id}")
-        device.assertTextEquals("This phone")
+        device.assertTextEquals(phone.name, "YOU")
+        compose.onNodeWithTag("device_${pc.id}").assertTextEquals(pc.name)
         with(compose.density) {
             assertEquals(72.dp.roundToPx().toFloat(), device.fetchSemanticsNode().boundsInRoot.height, 1f)
             val pauseAll = compose.onNodeWithTag("pause_all").fetchSemanticsNode().boundsInRoot
@@ -240,6 +247,17 @@ class ArabicScreensTest {
         screenshot("24-device-rows-english")
         device.performClick()
         compose.onNodeWithText(phone.ip).assertIsDisplayed()
+        tap("close_sheet")
+
+        state(RouterPause("test", phone.id, 0L))
+        compose.onNodeWithText("${phone.name} is paused").assertIsDisplayed()
+        assertResumeIsOnlyPauseAction()
+        screenshot("27-active-pause-english")
+    }
+
+    private fun assertResumeIsOnlyPauseAction() {
+        compose.onNodeWithTag("resume").assertIsDisplayed().assertIsEnabled()
+        compose.onAllNodes(hasClickAction() and hasAnyAncestor(hasTestTag("network_content"))).assertCountEquals(1)
     }
 
     @Test fun pullRefreshKeepsLoadedRowsInPlaceAndUsesSkeletonBeforeFirstLoad() {

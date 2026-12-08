@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 private enum class Destination { Network, Settings, Connection }
-private enum class Sheet { Device, Compose, Rename, Targets, Replace, Language, WidgetDuration }
+private enum class Sheet { Device, Compose, Rename, Replace, Language, WidgetDuration }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -210,8 +210,7 @@ internal fun NetPauseApp(
                                                 state.connected -> NetworkScreen(activeTarget, deadline, names, busy, celebrate,
                                                     onPauseAll = { openComposer("all") },
                                                     onDevice = { selectedTarget = it; sheet = Sheet.Device },
-                                                    onResume = { changePause(null, null) },
-                                                    onTargets = { sheet = Sheet.Targets })
+                                                    onResume = { changePause(null, null) })
                                                 busy -> NetworkSkeleton()
                                                 else -> {
                                                     Notice(stringResource(R.string.same_wifi))
@@ -281,7 +280,6 @@ internal fun NetPauseApp(
                                 Sheet.Device -> R.string.device_details
                                 Sheet.Compose -> R.string.pause_duration
                                 Sheet.Rename -> R.string.rename_device
-                                Sheet.Targets -> R.string.choose_target
                                 Sheet.Replace -> R.string.replace_question
                                 Sheet.Language -> R.string.app_language
                                 Sheet.WidgetDuration -> R.string.default_pause_duration
@@ -307,8 +305,6 @@ internal fun NetPauseApp(
                                     controller.rename(selectedTarget, newName)
                                     hideSheet()
                                 }
-                                Sheet.Targets -> TargetPicker(names, activeTarget, busy, onEveryone = { openComposer("all") },
-                                    onDevice = { selectedTarget = it; sheet = Sheet.Device })
                                 Sheet.Replace -> ReplacementSheet(
                                     currentName = activeTarget?.let { targetName(it, names) } ?: stringResource(R.string.everyone),
                                     nextName = targetName(pendingTarget ?: selectedTarget, names), minutes = pendingMinutes,

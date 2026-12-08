@@ -24,8 +24,7 @@
     <string name="pause_everyone">Pause everyone</string>
     <string name="connected_devices">Connected devices</string>
     <string name="this_phone">This phone</string>
-    <string name="you">You</string>
-    <string name="device_paused">Paused</string>
+    <string name="you">YOU</string>
     <string name="device_options">Device options: %1$s</string>
     <string name="device_details">Device details</string>
     <string name="pause_internet">Pause internet</string>
@@ -49,8 +48,6 @@
     <string name="remaining_until">Resumes at %1$s</string>
     <string name="resume_internet">Resume internet</string>
     <string name="until_you_resume">Until you resume</string>
-    <string name="choose_target">Change devices</string>
-    <string name="pause">Pause</string>
     <string name="replace_pause">Replace pause</string>
     <string name="replace_question">Replace current pause?</string>
     <string name="already_paused">Resume internet first.</string>
