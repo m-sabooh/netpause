@@ -1,6 +1,7 @@
 package com.example.netpause
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -77,7 +78,10 @@ internal fun PauseComposer(target: String, names: Map<String, String>, initially
         TargetLabel(target, names)
         Spacer(Modifier.height(15.dp))
         DurationSelector(timed) { timed = it; error = false }
-        AnimatedContent(timed, transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "Duration mode") { isTimed ->
+        AnimatedContent(timed, transitionSpec = {
+            val fade = fadeIn(tween(180)) togetherWith fadeOut(tween(120))
+            if (targetState) fade else fade.using(SizeTransform { _, _ -> tween(200) })
+        }, label = "Duration mode") { isTimed ->
             if (isTimed) Column(Modifier.padding(top = 18.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(10 to R.string.ten_minutes, 20 to R.string.twenty_minutes).forEach { (value, label) ->

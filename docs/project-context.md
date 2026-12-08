@@ -23,6 +23,7 @@ Arabic UI verification on 2026-10-27 used an English-language Android 16 emulato
 - Show 16 sp device names in rows at least 72 dp tall on the network screen. Show IP addresses in Device details.
 - Use a 214 dp idle network card at default text size to give the router image room above the 52 dp Pause all devices button. Other primary actions have a 56 dp minimum height.
 - The 10- and 20-minute pause presets share the available row width equally, and setup and pause instructions use 14 sp text.
+- The pause sheet uses a quick collapse into Until resumed and a spring expansion into Timed.
 - The related full-screen and widget specimens are in `../design-explorations/codex/11-stillwater-pulse.html`. The in-app flows and motion are implemented natively; the launcher widget now follows these specimens using RemoteViews.
 - **Widget default implementation:** The 2026-10-27 widget implementation follows the current agent guide, existing saved setting, and explicitly supplied HTML reference at 15 minutes. The earlier interview below specified 30 minutes. Keeping 15 avoids silently changing existing settings; this is an implementation choice, not a separately reconfirmed interview decision.
 

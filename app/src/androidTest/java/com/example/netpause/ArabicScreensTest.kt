@@ -104,6 +104,35 @@ class ArabicScreensTest {
         }
     }
 
+    @Test fun pauseSheetCollapsesQuicklyWhenSwitchingToUntilResumed() {
+        tap("back")
+        state()
+        scrollTap("pause_all")
+        val close = compose.onNodeWithTag("close_sheet")
+        val preset = compose.onNodeWithTag("preset_10").assertIsDisplayed()
+        val expandedTop = close.fetchSemanticsNode().boundsInRoot.top
+        compose.mainClock.autoAdvance = false
+        val animatedTop = try {
+            tap("mode_indefinite")
+            repeat(7) {
+                compose.mainClock.advanceTimeBy(64)
+                compose.waitForIdle()
+            }
+            close.fetchSemanticsNode().boundsInRoot.top
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+        preset.assertDoesNotExist()
+        compose.onNodeWithTag("mode_indefinite").assertIsSelected()
+        val collapsedTop = close.fetchSemanticsNode().boundsInRoot.top
+        assertTrue("The sheet should complete at least 90% of its collapse within 450 ms",
+            collapsedTop > expandedTop && animatedTop - expandedTop >= 0.9f * (collapsedTop - expandedTop))
+
+        tap("mode_timed")
+        compose.onNodeWithTag("mode_timed").assertIsSelected()
+        preset.assertIsDisplayed()
+    }
+
     @Test fun everyScreenAndSheetUsesChosenArabicOnEnglishPhone() {
         assertArabic(R.string.settings, R.string.router_section, R.string.app_language, R.string.home_screen_widget)
         val layouts = mutableListOf<TextLayoutResult>()
