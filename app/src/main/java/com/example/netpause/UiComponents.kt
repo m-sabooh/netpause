@@ -40,6 +40,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -87,13 +88,15 @@ internal fun NetButton(
     @DrawableRes icon: Int? = null,
     secondary: Boolean = false,
     enabled: Boolean = true,
+    largeLabel: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(14.dp)
     val buttonModifier = modifier.heightIn(min = if (secondary) 48.dp else 56.dp).pressMotion(interaction)
     val content: @Composable RowScope.() -> Unit = {
         if (icon != null) { NetIcon(icon, Modifier.size(22.dp)); Spacer(Modifier.width(8.dp)) }
-        Text(text, style = MaterialTheme.typography.labelLarge)
+        val typography = MaterialTheme.typography
+        Text(text, style = if (largeLabel) typography.titleMedium.copy(fontSize = 18.sp) else typography.labelLarge)
     }
     if (secondary) {
         OutlinedButton(onClick, buttonModifier, enabled, shape,
@@ -188,19 +191,16 @@ internal fun StatusPill(text: String, pending: Boolean, modifier: Modifier = Mod
 @Composable
 internal fun DurationField(value: String, onChange: (String) -> Unit, label: String, tag: String, error: Boolean = false) {
     val keyboard = LocalSoftwareKeyboardController.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(value, onChange, Modifier.width(116.dp).testTag(tag).semantics { contentDescription = label },
-                singleLine = true, isError = error,
-                shape = RoundedCornerShape(12.dp),
-                textStyle = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Normal,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, textDirection = TextDirection.Ltr),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { keyboard?.hide() }),
-                colors = fieldColors())
-            SmallText(stringResource(R.string.minutes))
-        }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(value, onChange, Modifier.width(116.dp).testTag(tag).semantics { contentDescription = label },
+            singleLine = true, isError = error,
+            shape = RoundedCornerShape(12.dp),
+            textStyle = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Normal,
+                textAlign = TextAlign.Center, textDirection = TextDirection.Ltr),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { keyboard?.hide() }),
+            colors = fieldColors())
+        SmallText(label)
     }
 }
 
@@ -216,8 +216,7 @@ internal fun InfoRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         SmallText(label, Modifier.weight(1f))
-        Text(value, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium,
-            textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        Text(value, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.End)
     }
 }
 

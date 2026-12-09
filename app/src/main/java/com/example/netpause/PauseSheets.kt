@@ -1,17 +1,17 @@
 package com.example.netpause
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,130 +22,172 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
-
-@Composable
-internal fun TargetLabel(target: String, names: Map<String, String>) {
-    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(14.dp))
-        .padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
-            NetIcon(targetIcon(target), Modifier.size(24.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(targetName(target, names), style = MaterialTheme.typography.labelLarge)
-            SmallText(if (target == "all") pluralStringResource(R.plurals.device_count, LocalDevices.current.size, LocalDevices.current.size) else LocalDevices.current.find { it.id == target }?.ip.orEmpty())
-        }
-    }
-}
+import androidx.compose.ui.unit.sp
+import androidx.core.text.BidiFormatter
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 
 @Composable
 internal fun DeviceDetails(target: String, names: Map<String, String>, onPause: () -> Unit, onRename: () -> Unit) {
-    Column {
-        Spacer(Modifier.height(15.dp))
-        TargetLabel(target, names)
-        Spacer(Modifier.height(18.dp))
-        NetButton(stringResource(R.string.pause_internet), onPause, Modifier.fillMaxWidth().testTag("device_pause"), icon = R.drawable.ic_pause)
-        Spacer(Modifier.height(10.dp))
-        NetButton(stringResource(R.string.rename_device), onRename, Modifier.fillMaxWidth().testTag("rename"),
-            icon = R.drawable.ic_pencil, secondary = true)
+    val device = LocalDevices.current.find { it.id == target }
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
+            NetIcon(targetIcon(target), Modifier.size(40.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Heading(targetName(target, names), style = MaterialTheme.typography.titleLarge.copy(fontSize = 28.sp, lineHeight = 34.sp))
+            if (device?.isThisPhone == true) Text(stringResource(R.string.this_phone),
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+        }
     }
+    if (device != null && device.ip.isNotBlank()) {
+        Divider()
+        Row(Modifier.fillMaxWidth().padding(vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.ip_address), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+            Text(device.ip, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr))
+        }
+        Divider()
+    }
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("rename")
+        .clickable(role = Role.Button, onClick = onRename).padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.rename_device), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        NetIcon(R.drawable.ic_chevron_right)
+    }
+    NetButton(stringResource(R.string.choose_duration), onPause,
+        Modifier.fillMaxWidth().padding(top = 42.dp).testTag("device_pause"), largeLabel = true)
+}
+
+private enum class PauseChoice(val minutes: Int? = null) {
+    TenMinutes(10), TwentyMinutes(20), Custom, UntilResumed,
 }
 
 @Composable
-internal fun PauseComposer(target: String, names: Map<String, String>, initiallyTimed: Boolean, onConfirm: (Int?) -> Unit) {
-    var timed by rememberSaveable { mutableStateOf(initiallyTimed) }
-    var minutes by rememberSaveable { mutableStateOf("20") }
+internal fun PauseComposer(target: String, names: Map<String, String>, onConfirm: (Int?) -> Unit) {
+    var choice by rememberSaveable { mutableStateOf(PauseChoice.TwentyMinutes) }
+    var customMinutes by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf(false) }
-    val numberScale = remember { Animatable(1f) }
-    val scope = rememberCoroutineScope()
+    val devices = LocalDevices.current
+    val thisPhone = devices.any { it.id == target && it.isThisPhone }
+    val allDevices = target == "all"
+    val keyboard = LocalSoftwareKeyboardController.current
     val motion = LocalMotionEnabled.current
-    Column(Modifier.padding(top = 12.dp)) {
-        TargetLabel(target, names)
-        Spacer(Modifier.height(15.dp))
-        DurationSelector(timed) { timed = it; error = false }
-        AnimatedContent(timed, transitionSpec = {
-            val fade = fadeIn(tween(180)) togetherWith fadeOut(tween(120))
-            if (targetState) fade else fade.using(SizeTransform { _, _ -> tween(200) })
-        }, label = "Duration mode") { isTimed ->
-            if (isTimed) Column(Modifier.padding(top = 18.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(10 to R.string.ten_minutes, 20 to R.string.twenty_minutes).forEach { (value, label) ->
-                        val selected = minutes.toIntOrNull() == value
-                        val interaction = remember { MutableInteractionSource() }
-                        OutlinedButton(onClick = {
-                            minutes = value.toString()
-                            error = false
-                            if (motion) scope.launch {
-                                numberScale.snapTo(0.96f)
-                                numberScale.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 800f))
+    val minutes = if (choice == PauseChoice.Custom) customMinutes.toIntOrNull()?.takeIf { it > 0 } else choice.minutes
+    fun select(next: PauseChoice) {
+        if (choice == PauseChoice.Custom && next != choice) keyboard?.hide()
+        choice = next
+        error = false
+    }
+
+    Heading(stringResource(R.string.pause_duration), Modifier.padding(top = 8.dp),
+        MaterialTheme.typography.headlineMedium.copy(fontSize = 34.sp, lineHeight = 40.sp))
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        NetIcon(targetIcon(target))
+        val name = targetName(target, names)
+        val subtitle = when {
+            thisPhone -> stringResource(R.string.this_phone)
+            allDevices -> pluralStringResource(R.plurals.device_count, devices.size, devices.size)
+            else -> null
+        }
+        val targetText = if (subtitle == null) name else {
+            val formatter = BidiFormatter.getInstance(LocalLayoutDirection.current == LayoutDirection.Rtl)
+            stringResource(R.string.pause_target_summary, formatter.unicodeWrap(name), subtitle)
+        }
+        Text(targetText, style = MaterialTheme.typography.bodyLarge)
+    }
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(PauseChoice.TenMinutes to R.string.ten_minutes, PauseChoice.TwentyMinutes to R.string.twenty_minutes)
+                .forEach { (preset, label) ->
+                    val selected = choice == preset
+                    DurationOption(selected, { select(preset) }, Modifier.weight(1f).testTag("preset_${preset.minutes}")) {
+                        Box(Modifier.fillMaxWidth().heightIn(min = 66.dp).padding(horizontal = 10.dp, vertical = 8.dp)) {
+                            Text(stringResource(label), Modifier.align(Alignment.Center).padding(horizontal = 18.dp),
+                                style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp, lineHeight = 26.sp),
+                                textAlign = TextAlign.Center)
+                            if (selected) {
+                                Surface(Modifier.align(Alignment.TopEnd), shape = RoundedCornerShape(50),
+                                    color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                                    NetIcon(R.drawable.ic_check, Modifier.size(18.dp).padding(2.dp))
+                                }
                             }
-                        }, modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("preset_$value")
-                            .semantics { this.selected = selected }.pressMotion(interaction),
-                            interactionSource = interaction,
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = if (selected) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surface,
-                                contentColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)) {
-                            Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
-                Box(Modifier.padding(top = 18.dp).graphicsLayer { scaleX = numberScale.value; scaleY = numberScale.value }) {
-                    DurationField(minutes, { minutes = it; error = false }, stringResource(R.string.custom_duration), "pause_minutes", error)
+        }
+        listOf(PauseChoice.Custom to R.string.custom_duration, PauseChoice.UntilResumed to R.string.until_i_resume)
+            .forEach { (option, label) ->
+                val selected = choice == option
+                val tag = if (option == PauseChoice.Custom) "mode_custom" else "mode_indefinite"
+                DurationOption(selected, { select(option) }, Modifier.fillMaxWidth().testTag(tag)) {
+                    Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                        RadioButton(selected = selected, onClick = null,
+                            colors = RadioButtonDefaults.colors(unselectedColor = MaterialTheme.colorScheme.onSurface))
+                    }
                 }
             }
-        }
-        if (error) Text(stringResource(R.string.invalid_minutes), Modifier.padding(top = 8.dp).testTag("minutes_error"),
-            color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-        SmallText(stringResource(R.string.wifi_note), Modifier.padding(top = 16.dp))
-        NetButton(stringResource(R.string.pause_internet), {
-            val value = minutes.toIntOrNull()
-            if (timed && (value == null || value < 1)) error = true else onConfirm(if (timed) value else null)
-        }, Modifier.fillMaxWidth().padding(top = 16.dp).testTag("confirm_pause"), icon = R.drawable.ic_pause)
     }
+    AnimatedVisibility(choice == PauseChoice.Custom,
+        enter = if (motion) expandVertically(spring(stiffness = 500f)) + fadeIn(tween(180)) else EnterTransition.None,
+        exit = if (motion) shrinkVertically(tween(200)) + fadeOut(tween(120)) else ExitTransition.None,
+    ) {
+        Column(Modifier.padding(top = 14.dp)) {
+            DurationField(customMinutes, { customMinutes = it; error = false }, stringResource(R.string.minutes), "pause_minutes", error)
+            if (error) Text(stringResource(R.string.invalid_minutes), Modifier.padding(top = 8.dp).testTag("minutes_error"),
+                color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+    if (thisPhone || allDevices) {
+        Row(Modifier.fillMaxWidth().padding(top = 20.dp)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            NetIcon(R.drawable.ic_info)
+            Text(stringResource(R.string.pause_phone_note), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+    val confirmLabel = if (minutes == null) stringResource(R.string.pause_internet) else {
+        val locale = LocalResources.current.configuration.locales[0]
+        val numberFormat = remember(locale) {
+            val symbols = DecimalFormatSymbols.getInstance(locale)
+            if (locale.language == "ar") symbols.zeroDigit = '٠'
+            DecimalFormat("0", symbols)
+        }
+        pluralStringResource(R.plurals.pause_for_minutes, minutes, numberFormat.format(minutes))
+    }
+    NetButton(confirmLabel, {
+        if (choice == PauseChoice.Custom && minutes == null) error = true else onConfirm(minutes)
+    }, Modifier.fillMaxWidth().padding(top = 20.dp).testTag("confirm_pause"), largeLabel = true)
 }
 
 @Composable
-private fun DurationSelector(timed: Boolean, onChange: (Boolean) -> Unit) {
-    val position = animateFloatAsState(if (timed) 0f else 1f, tween(180), label = "Selection slide")
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val pill = MaterialTheme.colorScheme.surface
-    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(12.dp))
-        .drawBehind {
-            val inset = 5.dp.toPx()
-            val gap = 4.dp.toPx()
-            val width = (size.width - inset * 2 - gap) / 2
-            val fraction = if (rtl) 1f - position.value else position.value
-            drawRoundRect(pill, Offset(inset + (width + gap) * fraction, inset),
-                Size(width, size.height - inset * 2), CornerRadius(8.dp.toPx()))
-        }.padding(5.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        listOf(true to R.string.timed_pause, false to R.string.until_resumed).forEach { (value, label) ->
-            val interaction = remember { MutableInteractionSource() }
-            TextButton({ onChange(value) }, Modifier.weight(1f).heightIn(min = 48.dp)
-                .testTag(if (value) "mode_timed" else "mode_indefinite").semantics { selected = timed == value }.pressMotion(interaction),
-                interactionSource = interaction,
-                shape = RoundedCornerShape(8.dp), colors = ButtonDefaults.textButtonColors(
-                    contentColor = if (timed == value) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)) {
-                Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
-            }
-        }
-    }
+private fun DurationOption(selected: Boolean, onClick: () -> Unit, modifier: Modifier, content: @Composable () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(selected = selected, onClick = onClick, modifier = modifier.semantics { role = Role.RadioButton },
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) colors.surfaceContainerLow else colors.surface,
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) colors.primary else colors.outlineVariant),
+        content = content)
 }
 
 @Composable

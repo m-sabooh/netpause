@@ -15,6 +15,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,7 +35,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -46,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.netpause.theme.Deep
@@ -60,15 +65,16 @@ private val DeviceIconTileSize = 50.dp
 
 @Composable
 internal fun NetworkScreen(
-    activeTarget: String?, deadline: Long, names: Map<String, String>, busy: Boolean, celebrate: Boolean,
+    activeTarget: String?, deadline: Long, names: Map<String, String>, busy: Boolean,
     onPauseAll: () -> Unit, onDevice: (String) -> Unit,
-    onResume: () -> Unit,
 ) {
+    val motion = LocalMotionEnabled.current
     AnimatedContent(activeTarget to deadline, transitionSpec = {
-        (fadeIn(tween(300)) + slideInVertically(tween(300)) { 24 }) togetherWith fadeOut(tween(150))
+        if (motion) (fadeIn(tween(300)) + slideInVertically(tween(300)) { 24 }) togetherWith fadeOut(tween(150))
+        else EnterTransition.None togetherWith ExitTransition.None
     }, label = "Pause state") { (target, end) ->
         if (target == null) IdleNetwork(names, busy, onPauseAll, onDevice)
-        else ActivePause(target, end, names, busy, celebrate, onResume)
+        else ActivePause(target, end, names)
     }
 }
 
@@ -275,18 +281,25 @@ private fun DeviceList(names: Map<String, String>, busy: Boolean, onDevice: (Str
 }
 
 @Composable
-private fun ActivePause(target: String, deadline: Long, names: Map<String, String>, busy: Boolean, celebrate: Boolean,
-    onResume: () -> Unit) {
-    val name = targetName(target, names)
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-        ConfirmationIcon(targetIcon(target), celebrate)
-        Heading(if (target == "all") stringResource(R.string.all_paused) else stringResource(R.string.target_paused, name),
-            Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
-            MaterialTheme.typography.headlineLarge.copy(textAlign = TextAlign.Center))
-        if (deadline > 0L) Countdown(deadline)
-        else SmallText(stringResource(R.string.until_you_resume), Modifier.padding(bottom = 24.dp))
-        NetButton(stringResource(R.string.resume_internet), onResume, Modifier.fillMaxWidth().testTag("resume"),
-            icon = R.drawable.ic_play, enabled = !busy)
+private fun ActivePause(target: String, deadline: Long, names: Map<String, String>) {
+    val name = targetName(target, names).takeUnless { it == target } ?: stringResource(R.string.selected_device)
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val topSpace = (windowHeight - 570.dp).coerceIn(24.dp, 166.dp)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = topSpace)) {
+        Heading(stringResource(R.string.internet_paused),
+            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 42.sp, lineHeight = 49.sp, textAlign = TextAlign.Center))
+        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            NetIcon(targetIcon(target))
+            Text(name, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp), textAlign = TextAlign.Center)
+        }
+        if (deadline > 0L) {
+            Spacer(Modifier.height(32.dp))
+            Countdown(deadline)
+        } else {
+            SmallText(stringResource(R.string.until_you_resume), Modifier.padding(top = 18.dp))
+        }
     }
 }
 
@@ -300,13 +313,16 @@ private fun Countdown(deadline: Long) {
     }
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
-    Text(String.format(locale, "%d:%02d", seconds / 60L, seconds % 60L), Modifier.padding(top = 12.dp).testTag("countdown"),
-        style = MaterialTheme.typography.headlineLarge.copy(fontSize = 64.sp, lineHeight = 74.sp,
-            fontWeight = FontWeight.Medium, letterSpacing = (-3).sp, fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr))
+    BasicText(String.format(locale, "%d:%02d", seconds / 60L, seconds % 60L), Modifier.fillMaxWidth().testTag("countdown"),
+        style = MaterialTheme.typography.headlineLarge.copy(color = MaterialTheme.colorScheme.onSurface, lineHeight = TextUnit.Unspecified,
+            fontWeight = FontWeight.Bold, letterSpacing = (-3).sp, fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr,
+            textAlign = TextAlign.Center), maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = 28.sp, maxFontSize = 108.sp))
     val endTime = remember(deadline, locale) {
         DateFormat.getTimeFormat(context).format(Date(deadline))
     }
-    SmallText(stringResource(R.string.remaining_until, endTime), Modifier.padding(top = 4.dp, bottom = 24.dp))
+    Text(stringResource(R.string.remaining_until, endTime), Modifier.padding(top = 8.dp),
+        style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
 }
 
 @Composable

@@ -26,7 +26,8 @@
     <string name="this_phone">This phone</string>
     <string name="you">YOU</string>
     <string name="device_options">Device options: %1$s</string>
-    <string name="device_details">Device details</string>
+    <string name="ip_address">IP address</string>
+    <string name="choose_duration">Choose duration</string>
     <string name="pause_internet">Pause internet</string>
     <string name="rename_device">Rename device</string>
     <string name="device_name">Device name</string>
@@ -35,16 +36,21 @@
     <string name="name_required">A device name is required.</string>
     <string name="pause_duration">Pause duration</string>
     <string name="everyone">All devices</string>
-    <string name="timed_pause">Timed</string>
     <string name="until_resumed">Until resumed</string>
+    <string name="until_i_resume">Until I resume</string>
     <string name="ten_minutes">10 min</string>
     <string name="twenty_minutes">20 min</string>
     <string name="custom_duration">Custom duration</string>
     <string name="minutes">Minutes</string>
-    <string name="wifi_note">Wi-Fi and local access stay available.</string>
+    <string name="pause_target_summary">%1$s · %2$s</string>
+    <string name="pause_phone_note">You may need another device to resume.</string>
+    <plurals name="pause_for_minutes">
+        <item quantity="one">Pause for %1$s min</item>
+        <item quantity="other">Pause for %1$s min</item>
+    </plurals>
     <string name="invalid_minutes">Enter a whole number of minutes, at least 1.</string>
-    <string name="target_paused">%1$s is paused</string>
-    <string name="all_paused">All devices are paused</string>
+    <string name="internet_paused">Internet paused</string>
+    <string name="selected_device">Selected device</string>
     <string name="remaining_until">Resumes at %1$s</string>
     <string name="resume_internet">Resume internet</string>
     <string name="until_you_resume">Until you resume</string>

@@ -65,6 +65,13 @@ class ArabicScreensTest {
 
     private fun tap(tag: String) = compose.onNodeWithTag(tag).performClick()
     private fun scrollTap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
+    private fun dismissPauseSheet() {
+        val distance = with(compose.density) { 310.dp.toPx() }
+        val handle = compose.onNodeWithTag("sheet_handle", useUnmergedTree = true)
+        handle.performTouchInput { swipe(center, center.copy(y = center.y + distance)) }
+        handle.assertDoesNotExist()
+    }
+
     private fun assertArabic(vararg strings: Int) {
         strings.forEach { compose.onAllNodesWithText(arabic.getString(it)).assertAny(hasText(arabic.getString(it))) }
     }
@@ -104,13 +111,16 @@ class ArabicScreensTest {
         }
     }
 
-    @Test fun pauseSheetCollapsesQuicklyWhenSwitchingToUntilResumed() {
+    @Test fun pauseSheetCollapsesQuicklyWhenLeavingCustomDuration() {
         tap("back")
         state()
         scrollTap("pause_all")
-        val close = compose.onNodeWithTag("close_sheet")
-        val preset = compose.onNodeWithTag("preset_10").assertIsDisplayed()
-        val expandedTop = close.fetchSemanticsNode().boundsInRoot.top
+        val handle = compose.onNodeWithTag("sheet_handle", useUnmergedTree = true).assertIsDisplayed()
+        val customField = compose.onNodeWithTag("pause_minutes")
+        customField.assertDoesNotExist()
+        tap("mode_custom")
+        customField.assertIsDisplayed()
+        val expandedTop = handle.fetchSemanticsNode().boundsInRoot.top
         compose.mainClock.autoAdvance = false
         val animatedTop = try {
             tap("mode_indefinite")
@@ -118,19 +128,20 @@ class ArabicScreensTest {
                 compose.mainClock.advanceTimeBy(64)
                 compose.waitForIdle()
             }
-            close.fetchSemanticsNode().boundsInRoot.top
+            handle.fetchSemanticsNode().boundsInRoot.top
         } finally {
             compose.mainClock.autoAdvance = true
         }
-        preset.assertDoesNotExist()
+        customField.assertDoesNotExist()
         compose.onNodeWithTag("mode_indefinite").assertIsSelected()
-        val collapsedTop = close.fetchSemanticsNode().boundsInRoot.top
+        val collapsedTop = handle.fetchSemanticsNode().boundsInRoot.top
         assertTrue("The sheet should complete at least 90% of its collapse within 450 ms",
             collapsedTop > expandedTop && animatedTop - expandedTop >= 0.9f * (collapsedTop - expandedTop))
 
-        tap("mode_timed")
-        compose.onNodeWithTag("mode_timed").assertIsSelected()
-        preset.assertIsDisplayed()
+        tap("preset_10")
+        compose.onNodeWithTag("preset_10").assertIsSelected()
+        compose.onNodeWithTag("mode_indefinite").assertIsNotSelected()
+        dismissPauseSheet()
     }
 
     @Test fun everyScreenAndSheetUsesChosenArabicOnEnglishPhone() {
@@ -178,45 +189,67 @@ class ArabicScreensTest {
         compose.onNodeWithText(pc.ip).assertDoesNotExist()
         screenshot("07-network")
         scrollTap("device_${phone.id}")
-        assertArabic(R.string.device_details, R.string.pause_internet, R.string.rename_device)
+        assertArabic(R.string.ip_address, R.string.this_phone, R.string.choose_duration, R.string.rename_device)
         compose.onNodeWithText(phone.ip).assertIsDisplayed()
+        compose.onNodeWithTag("close_sheet").assertDoesNotExist()
         screenshot("08-device-details")
         tap("rename")
         assertArabic(R.string.rename_device, R.string.device_name, R.string.name_local_note)
+        compose.onNodeWithTag("sheet_handle", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("close_sheet").assertDoesNotExist()
+        val renameBack = compose.onNodeWithTag("rename_back").assertContentDescriptionEquals(arabic.getString(R.string.back))
+        val renameTitle = compose.onNodeWithText(arabic.getString(R.string.rename_device))
+        assertTrue("Back should lead the rename header in RTL",
+            renameTitle.fetchSemanticsNode().boundsInRoot.right <= renameBack.fetchSemanticsNode().boundsInRoot.left)
         screenshot("09-rename")
         compose.onNodeWithTag("device_name").performTextClearance()
         compose.onNodeWithTag("device_name").performImeAction()
         assertArabic(R.string.name_required)
         screenshot("10-rename-validation")
-        tap("close_sheet")
+        tap("rename_back")
+        compose.onNodeWithText(phone.ip).assertIsDisplayed()
+        compose.onNodeWithTag("device_name").assertDoesNotExist()
+        tap("rename")
+        compose.onNodeWithTag("device_name").assertTextContains(phone.name)
+        tap("rename_back")
+        dismissPauseSheet()
         scrollTap("pause_all")
-        assertArabic(R.string.pause_duration, R.string.everyone, R.string.custom_duration, R.string.wifi_note)
+        assertArabic(R.string.pause_duration, R.string.custom_duration, R.string.pause_phone_note)
+        compose.onNodeWithText(arabic.getString(R.string.everyone), substring = true).assertIsDisplayed()
+        compose.onNodeWithTag("preset_20").assertIsSelected()
+        compose.onNodeWithTag("pause_minutes").assertDoesNotExist()
         val tenMinutes = compose.onNodeWithTag("preset_10").fetchSemanticsNode().boundsInRoot
         val twentyMinutes = compose.onNodeWithTag("preset_20").fetchSemanticsNode().boundsInRoot
         assertEquals(tenMinutes.width, twentyMinutes.width, 1f)
         assertTrue("The presets must follow Arabic reading order", twentyMinutes.right <= tenMinutes.left)
         with(compose.density) {
-            assertEquals(52.dp.roundToPx().toFloat(), tenMinutes.height, 1f)
+            assertTrue("The preset target must be at least 48 dp", tenMinutes.height >= 48.dp.roundToPx())
         }
         screenshot("11-timed-pause")
+        scrollTap("mode_custom")
         compose.onNodeWithTag("pause_minutes").performTextReplacement("0")
         scrollTap("confirm_pause")
         assertArabic(R.string.invalid_minutes)
         screenshot("12-pause-validation")
+        compose.onNodeWithTag("pause_minutes").performTextReplacement("١٧")
+        compose.onNodeWithTag("confirm_pause")
+            .assertTextEquals(arabic.getQuantityString(R.plurals.pause_for_minutes, 17, "١٧"))
         scrollTap("mode_indefinite")
-        assertArabic(R.string.until_resumed, R.string.wifi_note)
+        assertArabic(R.string.until_i_resume, R.string.pause_phone_note)
+        compose.onNodeWithTag("pause_minutes").assertDoesNotExist()
         screenshot("13-indefinite-pause")
-        tap("close_sheet")
+        dismissPauseSheet()
 
         state(RouterPause("test", phone.id, 0L))
-        assertArabic(R.string.until_you_resume, R.string.resume_internet)
-        compose.onNodeWithText(arabic.getString(R.string.target_paused, phone.name)).assertIsDisplayed()
+        assertArabic(R.string.internet_paused, R.string.until_you_resume, R.string.resume_internet)
+        compose.onNodeWithText(phone.name).assertIsDisplayed()
         assertResumeIsOnlyPauseAction()
         screenshot("14-active-indefinite")
 
         state()
         scrollTap("device_${pc.id}")
         tap("device_pause")
+        compose.onNodeWithText(arabic.getString(R.string.pause_phone_note)).assertDoesNotExist()
         state(RouterPause("test", phone.id, 0L))
         scrollTap("confirm_pause")
         assertArabic(R.string.replace_question, R.string.current, R.string.new_target, R.string.replace_note, R.string.replace_pause)
@@ -224,7 +257,7 @@ class ArabicScreensTest {
         tap("keep_pause")
 
         state(RouterPause("test", "all", System.currentTimeMillis() + 600_000))
-        assertArabic(R.string.all_paused, R.string.resume_internet)
+        assertArabic(R.string.internet_paused, R.string.everyone, R.string.resume_internet)
         compose.onNodeWithTag("countdown").assertIsDisplayed()
         assertResumeIsOnlyPauseAction()
         screenshot("17-active-timed")
@@ -276,12 +309,30 @@ class ArabicScreensTest {
         screenshot("24-device-rows-english")
         device.performClick()
         compose.onNodeWithText(phone.ip).assertIsDisplayed()
-        tap("close_sheet")
+        compose.onNodeWithText("This phone").assertIsDisplayed()
+        screenshot("28-device-details-english")
+        tap("rename")
+        compose.onNodeWithTag("sheet_handle", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("rename_back").assertContentDescriptionEquals("Back")
+        screenshot("31-rename-english")
+        tap("rename_back")
+        compose.onNodeWithText(phone.ip).assertIsDisplayed()
+        tap("device_pause")
+        compose.onNodeWithText("Pause for 20 min").assertIsDisplayed()
+        screenshot("29-pause-duration-english")
+        dismissPauseSheet()
 
         state(RouterPause("test", phone.id, 0L))
-        compose.onNodeWithText("${phone.name} is paused").assertIsDisplayed()
+        compose.onNodeWithText("Internet paused").assertIsDisplayed()
+        compose.onNodeWithText(phone.name).assertIsDisplayed()
         assertResumeIsOnlyPauseAction()
         screenshot("27-active-pause-english")
+        val resume = compose.onNodeWithTag("resume")
+        val resumeTop = resume.fetchSemanticsNode().boundsInRoot.top
+        state(RouterPause("test", phone.id, System.currentTimeMillis() + 1_182_000))
+        compose.onNodeWithTag("countdown").assertIsDisplayed()
+        assertEquals("Resume stays put when a timer is shown", resumeTop, resume.fetchSemanticsNode().boundsInRoot.top, 1f)
+        screenshot("30-active-timed-english")
     }
 
     private fun assertResumeIsOnlyPauseAction() {

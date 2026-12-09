@@ -10,8 +10,11 @@ import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -75,7 +78,6 @@ internal fun NetPauseApp(
             }
             var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
             var selectedTarget by rememberSaveable { mutableStateOf("") }
-            var initiallyTimed by rememberSaveable { mutableStateOf(true) }
             val activeTarget = state.pause?.target
             val deadline = state.pause?.deadline ?: 0L
             val names = controller.names
@@ -87,7 +89,6 @@ internal fun NetPauseApp(
             var pendingTarget by rememberSaveable { mutableStateOf<String?>(null) }
             var pendingMinutes by rememberSaveable { mutableStateOf<Int?>(null) }
             var notice by rememberSaveable { mutableStateOf<Int?>(null) }
-            var celebrate by remember { mutableStateOf(false) }
             val busy = state.busy
             val progress = when (state.operation) {
                 NetworkOperation.Connect -> R.string.connecting_router
@@ -106,10 +107,9 @@ internal fun NetPauseApp(
                 keyboard?.hide()
                 scope.launch { sheetState.hide(); sheet = null }
             }
-            fun openComposer(target: String, timed: Boolean = true) {
+            fun openComposer(target: String) {
                 if (busy) return
                 selectedTarget = target
-                initiallyTimed = timed
                 sheet = Sheet.Compose
             }
             fun refresh() {
@@ -140,14 +140,12 @@ internal fun NetPauseApp(
                 observedConnected = state.connected
                 observedRevision = state.connectionRevision
             }
-            LaunchedEffect(state.pause?.id) { if (state.pause != null) celebrate = true }
             LaunchedEffect(deadline) {
                 if (deadline > 0L) {
                     delay((deadline - System.currentTimeMillis()).coerceAtLeast(0L) + 1500)
                     controller.refresh()
                 }
             }
-            LaunchedEffect(celebrate) { if (celebrate) { delay(800); celebrate = false } }
             LaunchedEffect(notice) { if (notice != null) { delay(4000); notice = null } }
             BackHandler(enabled = destination != Destination.Network && sheet == null) {
                 destination = if (destination == Destination.Connection) Destination.Settings else Destination.Network
@@ -169,6 +167,7 @@ internal fun NetPauseApp(
                             val scroll = rememberScrollState()
                             val pull = rememberPullToRefreshState()
                             val network = screen == Destination.Network
+                            val showActivePause = network && state.connected && activeTarget != null
                             val canRefresh = network && !busy && (state.connected || controller.hasRememberedLogin)
                             val screenProgress = progress.takeIf {
                                 network || (screen == Destination.Connection && state.operation == NetworkOperation.Connect)
@@ -198,63 +197,73 @@ internal fun NetPauseApp(
                                     enabled = canRefresh,
                                     onRefresh = ::refresh,
                                 ) else Modifier
-                                Box(Modifier.weight(1f).fillMaxWidth().then(refreshGesture)) {
-                                    Column(Modifier.fillMaxSize()
-                                        .then(if (network) Modifier.testTag("network_content") else Modifier)
-                                        .verticalScroll(scroll)
-                                        .padding(start = 22.dp, end = 22.dp, bottom = if (screen == Destination.Settings) 24.dp else 104.dp)) {
-                                        state.error?.let { Notice(stringResource(it), Modifier.padding(bottom = 16.dp).testTag("router_error")) }
-                                        if (state.stale && state.connected) Notice(stringResource(R.string.stale_status), Modifier.padding(bottom = 16.dp))
-                                        when (screen) {
-                                            Destination.Network -> when {
-                                                state.connected -> NetworkScreen(activeTarget, deadline, names, busy, celebrate,
-                                                    onPauseAll = { openComposer("all") },
-                                                    onDevice = { selectedTarget = it; sheet = Sheet.Device },
-                                                    onResume = { changePause(null, null) })
-                                                busy -> NetworkSkeleton()
-                                                else -> {
-                                                    Notice(stringResource(R.string.same_wifi))
-                                                    NetButton(stringResource(R.string.connect_router), { destination = Destination.Connection },
-                                                        Modifier.fillMaxWidth().padding(top = 20.dp))
+                                Column(Modifier.weight(1f).fillMaxWidth()
+                                    .then(if (network) Modifier.testTag("network_content") else Modifier)
+                                    .then(refreshGesture)) {
+                                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                                        val bottomSpace = if (showActivePause || screen == Destination.Settings) 24.dp else 104.dp
+                                        Column(Modifier.fillMaxSize().verticalScroll(scroll)
+                                            .padding(start = 22.dp, end = 22.dp, bottom = bottomSpace)) {
+                                            state.error?.let { Notice(stringResource(it), Modifier.padding(bottom = 16.dp).testTag("router_error")) }
+                                            if (state.stale && state.connected) Notice(stringResource(R.string.stale_status), Modifier.padding(bottom = 16.dp))
+                                            when (screen) {
+                                                Destination.Network -> when {
+                                                    state.connected -> NetworkScreen(activeTarget, deadline, names, busy,
+                                                        onPauseAll = { openComposer("all") },
+                                                        onDevice = { selectedTarget = it; sheet = Sheet.Device })
+                                                    busy -> NetworkSkeleton()
+                                                    else -> {
+                                                        Notice(stringResource(R.string.same_wifi))
+                                                        NetButton(stringResource(R.string.connect_router), { destination = Destination.Connection },
+                                                            Modifier.fillMaxWidth().padding(top = 20.dp))
+                                                    }
                                                 }
+                                                Destination.Settings -> SettingsScreen(
+                                                    language, widgetMinutes, address,
+                                                    onConnection = { connected = false; destination = Destination.Connection },
+                                                    onLanguage = { sheet = Sheet.Language },
+                                                    onWidgetDuration = { sheet = Sheet.WidgetDuration },
+                                                )
+                                                Destination.Connection -> ConnectionScreen(address, connected, busy,
+                                                    onConnect = { value, remember -> withPermission { controller.connect(value, remember) } },
+                                                    onEdit = { connected = false }, onNetwork = { destination = Destination.Network })
                                             }
-                                            Destination.Settings -> SettingsScreen(
-                                                language, widgetMinutes, address,
-                                                onConnection = { connected = false; destination = Destination.Connection },
-                                                onLanguage = { sheet = Sheet.Language },
-                                                onWidgetDuration = { sheet = Sheet.WidgetDuration },
-                                            )
-                                            Destination.Connection -> ConnectionScreen(address, connected, busy,
-                                                onConnect = { value, remember -> withPermission { controller.connect(value, remember) } },
-                                                onEdit = { connected = false }, onNetwork = { destination = Destination.Network })
+                                        }
+                                        if (network) PullToRefreshDefaults.Indicator(
+                                            state = pull, isRefreshing = false, modifier = Modifier.align(Alignment.TopCenter),
+                                        )
+                                        val pillState = remember { MutableTransitionState<Pair<Int, Boolean>?>(null) }
+                                        pillState.targetState = status?.let { it to (screenProgress != null) }
+                                        val shadowSpace = 24.dp
+                                        rememberTransition(pillState, label = "Status pill").AnimatedContent(
+                                            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 36.dp - shadowSpace),
+                                            contentAlignment = Alignment.BottomCenter,
+                                            contentKey = { it != null },
+                                            transitionSpec = {
+                                                val enter = if (motion) fadeIn(tween(180)) + slideInVertically(tween(180)) { pillTravel }
+                                                    else EnterTransition.None
+                                                val exit = if (motion) fadeOut(tween(140)) + slideOutVertically(tween(140)) { pillTravel }
+                                                    else ExitTransition.None
+                                                (enter togetherWith exit).using(null)
+                                            },
+                                        ) { pill ->
+                                            if (pill != null) {
+                                                val (message, pending) = pill
+                                                // Include the elevation shadow inside the layer that fades.
+                                                StatusPill(
+                                                    stringResource(message),
+                                                    pending = pending,
+                                                    modifier = Modifier.padding(horizontal = 22.dp, vertical = shadowSpace),
+                                                )
+                                            }
                                         }
                                     }
-                                    if (network) PullToRefreshDefaults.Indicator(
-                                        state = pull, isRefreshing = false, modifier = Modifier.align(Alignment.TopCenter),
-                                    )
-                                    val pillState = remember { MutableTransitionState<Pair<Int, Boolean>?>(null) }
-                                    pillState.targetState = status?.let { it to (screenProgress != null) }
-                                    val shadowSpace = 24.dp
-                                    rememberTransition(pillState, label = "Status pill").AnimatedContent(
-                                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 36.dp - shadowSpace),
-                                        contentAlignment = Alignment.BottomCenter,
-                                        contentKey = { it != null },
-                                        transitionSpec = {
-                                            val enter = if (motion) fadeIn(tween(180)) + slideInVertically(tween(180)) { pillTravel }
-                                                else EnterTransition.None
-                                            val exit = if (motion) fadeOut(tween(140)) + slideOutVertically(tween(140)) { pillTravel }
-                                                else ExitTransition.None
-                                            (enter togetherWith exit).using(null)
-                                        },
-                                    ) { pill ->
-                                        if (pill != null) {
-                                            val (message, pending) = pill
-                                            // Include the elevation shadow inside the layer that fades.
-                                            StatusPill(
-                                                stringResource(message),
-                                                pending = pending,
-                                                modifier = Modifier.padding(horizontal = 22.dp, vertical = shadowSpace),
-                                            )
+                                    if (showActivePause) {
+                                        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 18.dp)) {
+                                            Divider()
+                                            NetButton(stringResource(R.string.resume_internet), { changePause(null, null) },
+                                                Modifier.fillMaxWidth().padding(top = 16.dp).testTag("resume"),
+                                                enabled = !busy, largeLabel = true)
                                         }
                                     }
                                 }
@@ -266,32 +275,51 @@ internal fun NetPauseApp(
 
             val currentSheet = sheet
             if (currentSheet != null) {
+                val sheetTitle = when (currentSheet) {
+                    Sheet.Device, Sheet.Compose -> null
+                    Sheet.Rename -> R.string.rename_device
+                    Sheet.Replace -> R.string.replace_question
+                    Sheet.Language -> R.string.app_language
+                    Sheet.WidgetDuration -> R.string.default_pause_duration
+                }
+                val isRename = currentSheet == Sheet.Rename
+                val usesDragHandle = sheetTitle == null || isRename
                 ModalBottomSheet(onDismissRequest = { sheet = null }, sheetState = sheetState,
                     containerColor = MaterialTheme.colorScheme.background,
                     scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
-                    dragHandle = null,
+                    shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+                    dragHandle = if (usesDragHandle) {
+                        {
+                            Spacer(Modifier.testTag("sheet_handle").padding(top = 10.dp, bottom = 10.dp)
+                                .size(width = 36.dp, height = 4.dp)
+                                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), CircleShape))
+                        }
+                    } else null,
                 ) {
                     Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().align(Alignment.CenterHorizontally)
                         .animateContentSize(spring(dampingRatio = 0.85f, stiffness = 500f))
-                        .padding(start = 22.dp, end = 22.dp, top = 12.dp)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Heading(stringResource(when (currentSheet) {
-                                Sheet.Device -> R.string.device_details
-                                Sheet.Compose -> R.string.pause_duration
-                                Sheet.Rename -> R.string.rename_device
-                                Sheet.Replace -> R.string.replace_question
-                                Sheet.Language -> R.string.app_language
-                                Sheet.WidgetDuration -> R.string.default_pause_duration
-                            }), Modifier.weight(1f), MaterialTheme.typography.titleLarge)
-                            NetIconButton(R.drawable.ic_x, stringResource(R.string.close), ::hideSheet, Modifier.testTag("close_sheet"))
+                        .padding(start = 22.dp, end = 22.dp, top = if (usesDragHandle) 0.dp else 12.dp)) {
+                        if (sheetTitle != null) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                if (isRename) {
+                                    val sheetKeyboard = LocalSoftwareKeyboardController.current
+                                    NetIconButton(R.drawable.ic_arrow_left, stringResource(R.string.back), {
+                                        sheetKeyboard?.hide()
+                                        sheet = Sheet.Device
+                                    }, Modifier.testTag("rename_back"))
+                                }
+                                Heading(stringResource(sheetTitle), Modifier.weight(1f), MaterialTheme.typography.titleLarge)
+                                if (!isRename) {
+                                    NetIconButton(R.drawable.ic_x, stringResource(R.string.close), ::hideSheet, Modifier.testTag("close_sheet"))
+                                }
+                            }
                         }
                         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 26.dp)) {
                             when (currentSheet) {
                                 Sheet.Device -> DeviceDetails(selectedTarget, names,
                                     onPause = { openComposer(selectedTarget) }, onRename = { sheet = Sheet.Rename })
                                 Sheet.Compose -> key(selectedTarget) {
-                                    PauseComposer(selectedTarget, names, initiallyTimed) { minutes ->
+                                    PauseComposer(selectedTarget, names) { minutes ->
                                         keyboard?.hide()
                                         pendingTarget = selectedTarget
                                         pendingMinutes = minutes
