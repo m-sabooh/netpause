@@ -46,10 +46,10 @@ class WidgetTest {
     }
 
     private fun render(state: NetworkState, remembered: Boolean = true, names: Map<String, String> = emptyMap(),
-        widthDp: Int = 360, heightDp: Int = 230, compact: Boolean = false, details: Boolean = !compact): View {
+        widthDp: Int = 360, heightDp: Int = 230): View {
         lateinit var view: View
         instrumentation.runOnMainSync {
-            view = NetPauseWidget.views(context, state, names, remembered, now, compact, details).apply(context, FrameLayout(context))
+            view = NetPauseWidget.renderer(context, state, names, remembered, now)(widthDp, heightDp).apply(context, FrameLayout(context))
             val density = context.resources.displayMetrics.density
             // A launcher repeats layout when drawing resolves inherited RTL padding.
             repeat(3) {
@@ -67,60 +67,90 @@ class WidgetTest {
 
     private fun View.label(id: Int) = findViewById<TextView>(id).text.toString()
 
-    @Test fun compactStatesKeepControlsAndCountdownInsideMinimumSize() {
+    // Approximate two to four cells on each axis, including the phone's 156 x 188dp default.
+    private val launcherSizes = listOf(156, 242, 328).flatMap { width ->
+        listOf(188, 290, 392).map { height -> width to height }
+    }
+
+    @Test fun controlsAndCountdownFitAcrossLauncherSizes() {
+        val density = context.resources.displayMetrics.density
+        val breakpoints = listOf(140, 210, 300).flatMap { width ->
+            listOf(140, 180, 250, 370).map { height -> width to height }
+        }
+        val sizes = breakpoints + launcherSizes + listOf(414 to 188, 156 to 494, 414 to 494)
+        val states = listOf(
+            confirmed,
+            confirmed.copy(pause = RouterPause("fixture", "all", now + 600_000)),
+            confirmed.copy(pause = RouterPause("fixture", phone.id, 0)),
+            confirmed.copy(operation = NetworkOperation.Refresh),
+            confirmed.copy(stale = true, error = R.string.error_wifi),
+            NetworkState(),
+            confirmed.copy(error = R.string.error_permission),
+            confirmed.copy(error = R.string.error_login),
+            confirmed.copy(pause = RouterPause("fixture", phone.id, now + 40_000_000)),
+        )
         for (language in listOf("en", "ar")) {
-            preferences.edit { putString("language", language) }
-            val states = listOf(confirmed, confirmed.copy(pause = RouterPause("fixture", "all", now + 600_000)),
-                confirmed.copy(pause = RouterPause("fixture", phone.id, 0)), confirmed.copy(operation = NetworkOperation.Refresh),
-                confirmed.copy(stale = true, error = R.string.error_wifi), NetworkState())
-            for ((width, height) in listOf(140 to 140, 140 to 180, 156 to 188, 240 to 180)) {
+            preferences.edit { putString("language", language); putInt("widgetMinutes", 15) }
+            for ((width, height) in sizes) {
                 for ((index, state) in states.withIndex()) {
-                    val details = height >= 180
-                    val view = render(state, widthDp = width, heightDp = height, compact = true, details = details)
-                    val hasSubtitle = !state.busy && (state.connected || state.error != null)
-                    assertEquals(if (hasSubtitle) View.VISIBLE else View.GONE, view.findViewById<View>(R.id.widget_subtitle).visibility)
-                    if (hasSubtitle) assertTrue(view.label(R.id.widget_subtitle).isNotBlank())
-                    assertEquals(if (details) View.VISIBLE else View.GONE, view.findViewById<View>(R.id.widget_brand).visibility)
-                    assertEquals(if (details && state.checkedAt > 0) View.VISIBLE else View.GONE, view.findViewById<View>(R.id.widget_checked).visibility)
-                    for (id in listOf(R.id.widget_pause, R.id.widget_timed, R.id.widget_primary, R.id.widget_header,
-                        R.id.widget_title, R.id.widget_subtitle, R.id.widget_countdown, R.id.widget_brand, R.id.widget_checked)) {
-                        val child = view.findViewById<View>(id)
-                        var ancestor: View? = child
-                        var visible = true
-                        while (ancestor != null) {
-                            visible = visible && ancestor.visibility == View.VISIBLE
-                            ancestor = ancestor.parent as? View
-                        }
-                        if (!visible) continue
-                        val bounds = android.graphics.Rect()
-                        child.getDrawingRect(bounds)
-                        (view as android.view.ViewGroup).offsetDescendantRectToMyCoords(child, bounds)
-                        assertTrue("$language state $index: $bounds outside ${view.width}x${view.height}",
-                            bounds.left >= 0 && bounds.top >= 0 && bounds.right <= view.width && bounds.bottom <= view.height)
-                        if (child.parent == view.findViewById<View>(R.id.widget_header)) {
-                            assertTrue("Text must fit inside the status area", child.bottom <= (child.parent as View).height)
-                        }
-                        if (child is Button) {
-                            assertTrue(child.height >= 48 * context.resources.displayMetrics.density - 1)
-                            assertTrue(child.width >= 48 * context.resources.displayMetrics.density - 1)
-                            assertTrue("Action text must fit vertically", child.extendedPaddingTop + child.layout.height + child.extendedPaddingBottom <= child.height)
-                            for (line in 0 until child.layout.lineCount) assertEquals("Action label must be readable", 0, child.layout.getEllipsisCount(line))
+                    val names = if (state.pause?.let { it.target == phone.id && it.deadline > 0 } == true) {
+                        mapOf(phone.id to "Very long living room tablet name")
+                    } else emptyMap()
+                    val view = render(state, names = names, widthDp = width, heightDp = height)
+                    val scenario = "$language ${width}x$height state $index"
+                    val timed = (state.pause?.deadline ?: 0L) > now
+                    val clock = view.findViewById<Chronometer>(R.id.widget_countdown)
+                    assertEquals(scenario, timed, clock.visibility == View.VISIBLE)
+                    assertEquals(scenario, !state.busy && height >= 250 && state.checkedAt > 0 &&
+                        state.error !in listOf(R.string.error_permission, R.string.error_login),
+                        view.findViewById<View>(R.id.widget_checked).visibility == View.VISIBLE)
+                    val icons = listOf(R.id.widget_brand, R.id.widget_inline_brand).map { view.findViewById<android.widget.ImageView>(it) }
+                    val icon = icons.single { it.visibility == View.VISIBLE }
+                    assertTrue("$scenario missing icon", icon.drawable != null && icon.width > 0 && icon.height > 0)
+                    if (state == confirmed) {
+                        val first = view.findViewById<Button>(R.id.widget_pause)
+                        val second = view.findViewById<Button>(R.id.widget_timed)
+                        if (width >= 300 && height < 250) {
+                            assertEquals(scenario, language == "ar", first.left > second.left)
+                            assertEquals(scenario, first.height, second.height)
+                        } else {
+                            assertTrue(scenario, first.bottom < second.top)
+                            assertEquals(scenario, first.width, second.width)
                         }
                     }
-                    assertEquals(if ((state.pause?.deadline ?: 0L) > now) View.VISIBLE else View.GONE,
-                        view.findViewById<View>(R.id.widget_countdown).visibility)
-                    val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-                    instrumentation.runOnMainSync { view.draw(android.graphics.Canvas(bitmap)) }
-                    val directory = File(context.getExternalFilesDir(null), "widget-review").apply { mkdirs() }
-                    File(directory, "$language-compact-${width}x$height-$index.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                    bitmap.recycle()
+                    for (id in listOf(R.id.widget_pause, R.id.widget_timed, R.id.widget_primary, R.id.widget_header,
+                        R.id.widget_title, R.id.widget_countdown, R.id.widget_brand, R.id.widget_inline_brand, R.id.widget_checked)) {
+                        val child = view.findViewById<View>(id)
+                        val parent = child.parent as View
+                        if (child.visibility != View.VISIBLE || parent.visibility != View.VISIBLE) continue
+                        val label = "$scenario ${context.resources.getResourceEntryName(id)}"
+                        assertTrue("$label outside parent", child.left >= 0 && child.top >= 0 &&
+                            child.right <= parent.width && child.bottom <= parent.height)
+                        if (child is Button) {
+                            assertTrue("$label touch target", minOf(child.height, child.width) >= 48 * density - 1)
+                            assertTrue("$label font", child.textSize in (14 * density - 1)..(19 * density + 1))
+                        }
+                        if (child is TextView) {
+                            assertTrue("$label clipped vertically: ${child.layout.height} in ${child.height}", child.extendedPaddingTop + child.layout.height +
+                                child.extendedPaddingBottom <= child.height)
+                            if (id == R.id.widget_title && names.isNotEmpty()) continue
+                            for (line in 0 until child.layout.lineCount) {
+                                assertEquals("$label truncated", 0, child.layout.getEllipsisCount(line))
+                                assertTrue("$label clipped horizontally", child.layout.getLineMax(line) <= child.width - child.totalPaddingLeft - child.totalPaddingRight + 1)
+                            }
+                        }
+                    }
+                    if (timed) {
+                        assertEquals(scenario, 1, clock.layout.lineCount)
+                        assertEquals(scenario, clock.text.length, clock.layout.getLineEnd(0))
+                        if (state.pause?.target == "all") assertTrue("$scenario timer too small", clock.textSize >= 24 * density - 1)
+                    }
                 }
             }
         }
         val provider = AppWidgetManager.getInstance(context).installedProviders.single {
             it.provider == ComponentName(context, NetPauseWidget::class.java)
         }
-        val density = context.resources.displayMetrics.density
         assertTrue(provider.minResizeWidth <= 140 * density + 1)
         assertTrue(provider.minResizeHeight <= 140 * density + 1)
     }
@@ -132,7 +162,8 @@ class WidgetTest {
                 setLocale(java.util.Locale.forLanguageTag(language))
             }).resources
             val idle = render(confirmed)
-            assertEquals(resources.getString(R.string.for_minutes, 20), idle.label(R.id.widget_timed))
+            assertEquals(resources.getString(R.string.until_i_resume), idle.label(R.id.widget_pause))
+            assertEquals(resources.getQuantityString(R.plurals.widget_duration_minutes, 20, 20), idle.label(R.id.widget_timed))
             assertEquals(View.VISIBLE, idle.findViewById<View>(R.id.widget_timed).visibility)
             assertEquals(if (language == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR, idle.layoutDirection)
             for (size in listOf(idle, render(confirmed, widthDp = 250))) {
@@ -144,7 +175,7 @@ class WidgetTest {
             }
             for (target in listOf("all", phone.id)) for (deadline in listOf(0L, now + 600_000)) {
                 val active = render(confirmed.copy(pause = RouterPause("fixture", target, deadline)))
-                assertEquals(resources.getString(R.string.resume_internet), active.label(R.id.widget_primary))
+                assertEquals(resources.getString(R.string.widget_resume_short), active.label(R.id.widget_primary))
                 assertEquals(View.GONE, active.findViewById<View>(R.id.widget_timed).visibility)
                 val countdown = active.findViewById<Chronometer>(R.id.widget_countdown)
                 assertEquals(if (deadline > 0) View.VISIBLE else View.GONE, countdown.visibility)
@@ -227,18 +258,18 @@ class WidgetTest {
     @Test fun captureWidgetStatesForVisualReview() {
         val directory = File(context.getExternalFilesDir(null), "widget-review").apply { mkdirs() }
         for (language in listOf("en", "ar")) {
-            preferences.edit { putString("language", language) }
+            preferences.edit { putString("language", language); putInt("widgetMinutes", 15) }
             val states = listOf("idle" to confirmed,
                 "all-timed" to confirmed.copy(pause = RouterPause("fixture", "all", now + 600_000)),
                 "device-indefinite" to confirmed.copy(pause = RouterPause("fixture", phone.id, 0)),
                 "pending" to confirmed.copy(operation = NetworkOperation.Refresh),
                 "error" to confirmed.copy(stale = true, error = R.string.error_wifi))
-            for ((name, state) in states) {
-                val view = render(state)
+            for ((name, state) in states) for ((width, height) in launcherSizes) {
+                val view = render(state, widthDp = width, heightDp = height)
                 instrumentation.runOnMainSync {
                     val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
                     view.draw(android.graphics.Canvas(bitmap))
-                    File(directory, "$language-$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    File(directory, "$language-$width-$height-$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                     bitmap.recycle()
                 }
             }

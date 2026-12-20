@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_header"
+    android:layout_width="match_parent"
+    android:layout_height="22dp"
+    android:layout_weight="1.5"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:contentDescription="@string/widget_open_app">
+
+    <ImageView
+        android:id="@+id/widget_brand"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginBottom="6dp"
+        android:src="@drawable/ic_brand_mark"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <!-- The inline icon needs a 20dp box at the resize floor. A compound drawable
+         uses the shared mark's intrinsic 24dp size, leaving less room for RTL labels. -->
+    <LinearLayout
+        tools:ignore="UseCompoundDrawables"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <ImageView
+            android:id="@+id/widget_inline_brand"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="6dp"
+            android:src="@drawable/ic_brand_mark"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/widget_pause_short"
+            android:textSize="14sp"
+            android:textColor="#142D25"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+    <Chronometer
+        android:id="@+id/widget_countdown"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:gravity="center"
+        android:textColor="#194E3F"
+        android:textSize="32sp"
+        android:fontFamily="sans-serif-medium"
+        android:fontFeatureSettings="tnum"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="16sp"
+        android:autoSizeMaxTextSize="64sp"
+        android:autoSizeStepGranularity="1sp"
+        android:maxLines="1"
+        android:includeFontPadding="false"
+        android:countDown="true"
+        android:textDirection="ltr"
+        android:visibility="gone"
+        tools:targetApi="26" />
+
+    <TextView
+        android:id="@+id/widget_checked"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textSize="13sp"
+        android:textColor="#53685C"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:visibility="gone" />
+</LinearLayout>

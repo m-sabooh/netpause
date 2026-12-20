@@ -19,7 +19,6 @@
     <string name="error_login">Login failed. Check your credentials before trying again.</string>
     <string name="error_network">Could not confirm the router state. Check Wi-Fi and refresh before trying again.</string>
     <string name="app_name" translatable="false">NetPause</string>
-    <string name="home_wifi">Home Wi-Fi only</string>
     <string name="no_active_pause">No active pause</string>
     <string name="pause_everyone">Pause everyone</string>
     <string name="connected_devices">Connected devices</string>
@@ -85,15 +84,17 @@
     <string name="widget_selected_device">Selected device</string>
     <string name="widget_all_paused">All devices paused</string>
     <string name="widget_target_paused">%1$s paused</string>
-    <string name="widget_auto_resume">Auto-resume</string>
     <string name="widget_checked">Checked %1$s</string>
     <string name="widget_expired">Pause timer ended</string>
     <string name="widget_setup_note">Save your router login</string>
-    <string name="widget_timed_preview">For 15 min</string>
+    <string name="widget_timed_preview">15 minutes</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_permission">Allow network access</string>
+    <string name="widget_login">Check router login</string>
+    <string name="widget_wifi">Connect to Wi-Fi</string>
     <string name="router_address">Router address</string>
     <string name="edit_connection">Edit connection</string>
     <string name="connection">Router connection</string>
-    <string name="connect_router_title">Connect your router</string>
     <string name="login_note">Join your Huawei HG8245X6 Wi-Fi and use the router’s admin login.</string>
     <string name="username">Username</string>
     <string name="password">Password</string>

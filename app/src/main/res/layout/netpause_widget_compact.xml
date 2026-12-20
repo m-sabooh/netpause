@@ -1,25 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="8dp" android:background="@drawable/widget_background"
-    android:theme="@android:style/Theme.Material.Light.NoActionBar" android:layoutDirection="locale">
-    <TextView android:id="@+id/widget_brand" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="@string/app_name" android:textSize="11sp" android:textColor="#53685C"
-        android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:textDirection="ltr" />
-    <LinearLayout android:id="@+id/widget_header" android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:minHeight="48dp" android:orientation="vertical" android:gravity="center_vertical"
-        android:background="?android:attr/selectableItemBackground" android:contentDescription="@string/widget_open_app">
-        <TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/widget_unknown" android:textSize="14sp" android:textColor="#142D25"
-            android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="2" android:ellipsize="end" />
-        <TextView android:id="@+id/widget_subtitle" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" android:textSize="11sp" android:textColor="#53685C"
-            android:includeFontPadding="false" android:maxLines="2" android:ellipsize="end" />
-        <Chronometer android:id="@+id/widget_countdown" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textColor="#142D25" android:textSize="22sp" android:fontFamily="monospace"
-            android:includeFontPadding="false" android:countDown="true" android:textDirection="ltr" android:visibility="gone" />
-    </LinearLayout>
-    <TextView android:id="@+id/widget_checked" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textSize="11sp" android:textColor="#53685C" android:includeFontPadding="false" android:paddingBottom="4dp" />
-    <include layout="@layout/widget_actions" />
+    android:id="@android:id/background"
+    android:orientation="vertical"
+    style="@style/WidgetSurface">
+
+    <include layout="@layout/widget_header" />
+
+    <Button
+        android:id="@+id/widget_pause"
+        style="@style/WidgetAction.Pause"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_weight="0.35" />
+
+    <Button
+        android:id="@+id/widget_timed"
+        style="@style/WidgetAction"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="0.35"
+        android:text="@string/widget_timed_preview" />
+
+    <Button
+        android:id="@+id/widget_primary"
+        style="@style/WidgetAction.Primary" />
 </LinearLayout>

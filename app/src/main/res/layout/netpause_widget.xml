@@ -1,48 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:background="@drawable/widget_background"
-    android:theme="@android:style/Theme.Material.Light.NoActionBar"
-    android:layoutDirection="locale">
+    style="@style/WidgetSurface">
 
-    <LinearLayout
-        android:id="@+id/widget_header"
+    <include layout="@layout/widget_header" />
+
+    <GridLayout
+        android:id="@+id/widget_idle_actions"
+        android:columnCount="2"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:background="?android:attr/selectableItemBackground"
-        android:contentDescription="@string/widget_open_app">
-        <ImageView android:layout_width="18dp" android:layout_height="18dp"
-            android:src="@drawable/ic_brand_mark" android:importantForAccessibility="no" />
-        <TextView android:id="@+id/widget_brand" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginStart="5dp" android:text="@string/app_name" android:textSize="12sp"
-            android:textColor="#53685C" android:fontFamily="sans-serif-medium" android:textDirection="ltr" />
-    </LinearLayout>
+        android:layout_height="0dp"
+        android:layout_weight="1.4"
+        android:orientation="horizontal">
 
-    <RelativeLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:paddingTop="6dp" android:paddingBottom="6dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-            android:layout_toStartOf="@+id/widget_countdown" android:layout_alignWithParentIfMissing="true" android:layout_centerVertical="true">
-            <TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/widget_unknown" android:textColor="#142D25" android:textSize="18sp"
-                android:fontFamily="sans-serif-medium" android:maxLines="2" android:ellipsize="end" />
-            <TextView android:id="@+id/widget_subtitle" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" android:textColor="#53685C" android:textSize="11sp"
-                android:maxLines="3" android:ellipsize="end" />
-        </LinearLayout>
-        <Chronometer android:id="@+id/widget_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true" android:layout_centerVertical="true"
-            android:layout_marginStart="10dp" android:textColor="#142D25" android:textSize="30sp"
-            android:fontFamily="monospace" android:countDown="true" android:textDirection="ltr" android:visibility="gone" />
-    </RelativeLayout>
+        <Button
+            android:id="@+id/widget_pause"
+            style="@style/WidgetAction.Pause"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_columnWeight="1" />
 
-    <TextView android:id="@+id/widget_checked" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textColor="#53685C" android:textSize="11sp" android:paddingBottom="8dp" />
-    <include layout="@layout/widget_actions" />
+        <Button
+            android:id="@+id/widget_timed"
+            style="@style/WidgetAction"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_columnWeight="1"
+            android:text="@string/widget_timed_preview" />
+    </GridLayout>
+
+    <Button
+        android:id="@+id/widget_primary"
+        style="@style/WidgetAction.Primary" />
 </LinearLayout>
