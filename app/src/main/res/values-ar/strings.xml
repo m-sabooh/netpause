@@ -23,7 +23,6 @@
     <string name="error_login">فشل الدخول. تحقّق من البيانات قبل المحاولة مجدداً.</string>
     <string name="error_network">تعذّر تأكيد حالة الراوتر. تحقّق من واي فاي وحدّث قبل المحاولة مجدداً.</string>
     <string name="no_active_pause">لا يوجد إيقاف نشط</string>
-    <string name="pause_everyone">إيقاف الجميع</string>
     <string name="connected_devices">الأجهزة المتصلة</string>
     <string name="this_phone">هذا الهاتف</string>
     <string name="you">أنت</string>
@@ -99,6 +98,25 @@
     <string name="widget_permission">اسمح بالوصول إلى الشبكة</string>
     <string name="widget_login">تحقق من بيانات دخول الراوتر</string>
     <string name="widget_wifi">اتصل بالواي فاي</string>
+    <string name="widget_status_online">متصل</string>
+    <string name="widget_status_paused">متوقف</string>
+    <string name="widget_status_offline">غير متصل</string>
+    <string name="widget_status_alert">تنبيه</string>
+    <string name="widget_status_setup">إعداد</string>
+    <string name="widget_updating">جارٍ التحديث…</string>
+    <string name="widget_midnight">ينتهي بعد ٢٣:٥٩</string>
+    <string name="widget_conflict">تغيّرت الحالة</string>
+    <string name="widget_resume_target">استئناف %1$s</string>
+    <string name="widget_pause_timed_cd">إيقاف كل الأجهزة لمدة %1$s</string>
+    <string name="widget_pause_indefinite_cd">إيقاف كل الأجهزة حتى تستأنف</string>
+    <plurals name="widget_minutes_label">
+        <item quantity="zero">%1$s دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%1$s دقائق</item>
+        <item quantity="many">%1$s دقيقة</item>
+        <item quantity="other">%1$s دقيقة</item>
+    </plurals>
     <string name="router_address">عنوان الراوتر</string>
     <string name="edit_connection">تعديل الاتصال</string>
     <string name="connection">الاتصال بالراوتر</string>

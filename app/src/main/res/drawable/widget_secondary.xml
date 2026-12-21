@@ -1,3 +1,10 @@
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#22194E3F">
-    <item><shape><solid android:color="#E8EEE1" /><stroke android:width="1dp" android:color="#D8DFD3" /><corners android:radius="14dp" /></shape></item>
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/widget_ripple_light">
+    <item>
+        <shape>
+            <solid android:color="@color/widget_tonal_fill" />
+            <stroke android:width="1dp" android:color="@color/widget_tonal_stroke" />
+            <corners android:radius="@dimen/widget_inner_radius" />
+        </shape>
+    </item>
 </ripple>

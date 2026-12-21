@@ -1,37 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
     android:orientation="vertical"
     style="@style/WidgetSurface">
 
     <include layout="@layout/widget_header" />
 
-    <GridLayout
+    <LinearLayout
         android:id="@+id/widget_idle_actions"
-        android:columnCount="2"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1.4"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:baselineAligned="false"
         android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/widget_pause"
-            style="@style/WidgetAction.Pause"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_columnWeight="1" />
-
-        <Button
+        <LinearLayout
             android:id="@+id/widget_timed"
-            style="@style/WidgetAction"
+            tools:ignore="UseCompoundDrawables"
+            style="@style/WidgetActionBox.Primary"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="8dp"
-            android:layout_columnWeight="1"
-            android:text="@string/widget_timed_preview" />
-    </GridLayout>
+            android:layout_height="52dp"
+            android:layout_weight="1">
 
-    <Button
+            <ImageView
+                android:id="@+id/widget_timed_icon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:src="@drawable/ic_widget_timer"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/widget_timed_label"
+                style="@style/WidgetActionLabel.OnLime"
+                android:text="@string/widget_timed_preview" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_pause"
+            tools:ignore="UseCompoundDrawables"
+            style="@style/WidgetActionBox.Secondary"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/widget_pause_icon"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_marginEnd="6dp"
+                android:src="@drawable/ic_widget_pause"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/widget_pause_label"
+                style="@style/WidgetActionLabel.OnDark"
+                android:text="@string/until_i_resume" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
         android:id="@+id/widget_primary"
-        style="@style/WidgetAction.Primary" />
+        tools:ignore="UseCompoundDrawables"
+        style="@style/WidgetActionBox.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="8dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/widget_primary_icon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="6dp"
+            android:src="@drawable/ic_widget_play"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/widget_primary_label"
+            style="@style/WidgetActionLabel.OnLime"
+            android:text="@string/widget_resume_short" />
+    </LinearLayout>
 </LinearLayout>

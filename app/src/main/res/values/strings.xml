@@ -20,7 +20,6 @@
     <string name="error_network">Could not confirm the router state. Check Wi-Fi and refresh before trying again.</string>
     <string name="app_name" translatable="false">NetPause</string>
     <string name="no_active_pause">No active pause</string>
-    <string name="pause_everyone">Pause everyone</string>
     <string name="connected_devices">Connected devices</string>
     <string name="this_phone">This phone</string>
     <string name="you">YOU</string>
@@ -87,11 +86,26 @@
     <string name="widget_checked">Checked %1$s</string>
     <string name="widget_expired">Pause timer ended</string>
     <string name="widget_setup_note">Save your router login</string>
-    <string name="widget_timed_preview">15 minutes</string>
+    <string name="widget_timed_preview">15 min</string>
     <string name="widget_refresh">Refresh</string>
     <string name="widget_permission">Allow network access</string>
     <string name="widget_login">Check router login</string>
     <string name="widget_wifi">Connect to Wi-Fi</string>
+    <string name="widget_status_online">Online</string>
+    <string name="widget_status_paused">Paused</string>
+    <string name="widget_status_offline">Offline</string>
+    <string name="widget_status_alert">Attention</string>
+    <string name="widget_status_setup">Setup</string>
+    <string name="widget_updating">Updating…</string>
+    <string name="widget_midnight">Ends past 23:59</string>
+    <string name="widget_conflict">Status changed</string>
+    <string name="widget_resume_target">Resume %1$s</string>
+    <string name="widget_pause_timed_cd">Pause all devices for %1$s</string>
+    <string name="widget_pause_indefinite_cd">Pause all devices until you resume</string>
+    <plurals name="widget_minutes_label">
+        <item quantity="one">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
     <string name="router_address">Router address</string>
     <string name="edit_connection">Edit connection</string>
     <string name="connection">Router connection</string>
