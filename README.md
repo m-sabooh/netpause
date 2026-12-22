@@ -1,50 +1,82 @@
 # NetPause
 
-Native Kotlin/Jetpack Compose app for a Huawei HG8245X6 with the tested TURKCELL firmware. The Stillwater/Pulse UI now connects to a Wi-Fi-bound HTTP client, reads connected devices, identifies this phone by its Wi-Fi IP, and persists local names, language, and duration preferences. Remembered credentials are encrypted with an Android Keystore key and excluded from backup.
+NetPause is a native Android app that pauses internet access for one device or the whole network. I built it to turn a trip through my Huawei router’s admin panel into a single tap on my home screen. The router restores access on schedule, even if I close the app.
 
-Indefinite pause, timed pause, replacement, and resume use app-owned parental-control objects and verify writes by reading router configuration. The countdown never restores access itself. Timed requests currently must end before 23:59 on the same router date; deadlines round up to the next minute. Indefinite pauses use a date-unbounded template with the firmware's minimum one-minute weekly allowed slot (`00:00`–`00:01` on the previous router weekday).
+[![NetPause widget with controls to pause all devices for 15 minutes or until resumed](docs/media/netpause-widget.jpg)](docs/media/netpause-widget.mp4?raw=1)
 
-## Home-screen widget
+[**Watch the 20-second widget demo**](docs/media/netpause-widget.mp4?raw=1) · MP4, 8.3 MB · Simulated countdown
 
-Add NetPause from your launcher's widget picker. Connect the router in the app with **Save login on this phone** enabled. The idle widget offers indefinite all-device pause and a timed pause, defaulting to 15 minutes as in the selected design. Change the duration in Settings. During any active pause, including a single-device pause started in the app, the same widget shows its target, countdown when timed, and Resume.
+## Inside the app
 
-Long-press the widget and drag its resize handles to shrink it down to 140 × 140 dp. New widgets request a 2 × 2 footprint. Actual cell sizes depend on the launcher. Each copy adjusts independently. Choose **Until I resume** or the saved duration under **Pause all**. The buttons stack unless the widget is at least 300 dp wide and under 250 dp tall. The NetPause icon appears at every size. During a timed pause, the countdown sits between the target and Resume.
+<p align="center">
+  <img src="docs/media/network.png" width="32%" alt="Connected devices with the current phone marked You">
+  <img src="docs/media/pause-duration.png" width="32%" alt="Pause duration sheet with 20 minutes selected for this phone">
+  <img src="docs/media/active-pause-ar.png" width="32%" alt="Arabic right-to-left screen showing 10 minutes remaining for all devices and a Resume button">
+</p>
 
-All widget copies follow the same pause and selected app language, including Arabic RTL. The header opens the app. The widget shows “Checking…” during pending actions. Failures and unknown state offer refresh, while setup and permission problems open the app. Widgets at least 250 dp tall show the last successful check when available. Other phones' changes appear after a refresh. WorkManager schedules a status check every 30 minutes while a widget is installed, and app actions update widgets immediately. Old actions check the displayed pause and router before changing anything; queued changes expire after one minute and interrupted writes are reconciled rather than replayed.
+*Android 16 emulator with sample devices. The app and widget follow the phone’s language or your choice of English or Arabic.*
 
-The launcher runs the countdown independently of the app. Android can delay the background refresh at expiry, so displayed status may lag; router-side restoration does not depend on that refresh. The owner tested the app and widget on a physical Android phone.
+- **Pick a device.** NetPause marks your phone in the device list. Give other devices familiar names without changing them on the router.
+- **Choose a break.** Pause one device or everyone for 10 minutes, 20 minutes, a custom duration or until you resume.
+- **Use the widget.** Start an all-device pause, follow the countdown or resume early. The widget also picks up a single-device pause started in the app.
+- **Switch phones.** Refresh on another authorized phone to see and resume the same pause. NetPause supports one active pause per router.
 
-Live testing on the USB-connected Samsung phone verified login with corrected credentials, device discovery, own-phone identification, encrypted credential storage, timed and indefinite pauses (both specific-device and all-device, confirmed by the owner on 2026-10-27), and recovery of the countdown after restarting the app. Wi-Fi-bound IPv4 internet traffic was blocked while local router access remained available. On 26 October, explicit Wi-Fi-bound HTTP and ping verified automatic restoration with the app force-stopped and the router rule still installed. Early manual resume and indefinite pause resume also restored traffic, and cleanup left no NetPause binding. Shared control on refresh passed between a physical phone and an Android emulator on 9 November. See the [shared-control results](docs/project-context.md#shared-control-across-installations) and [router feasibility report](docs/router-feasibility.md).
+## Why the timer survives a force-stop
 
-The HTTP client accepts private IPv4 router addresses only, refuses redirects, uses bounded session reauthentication for reads, and never blindly retries a configuration write. HTTP remains unencrypted on the local Wi-Fi. Router clock disagreement, conflicting parental controls, stale actions, and unexpected response schemas are surfaced as errors.
+The router lets you schedule when devices are *allowed* online. If I pause a tablet for 15 minutes at 18:00, NetPause creates a [parental-control schedule](app/src/main/java/com/example/netpause/PauseSchedule.kt) that allows access again at 18:15. The phone displays the countdown, but the router enforces the deadline.
 
-## Setup
+In a [test on a Galaxy A16](docs/router-feasibility.md#app-acceptance-on-the-connected-phone-26-october-2026), I force-stopped NetPause during a timed pause. At the deadline, internet traffic over Wi-Fi resumed while the rule was still on the router.
 
-Open the repository root in Android Studio, or use PowerShell with `JAVA_HOME` pointing to a compatible JDK (17 minimum). The build compiles Kotlin/Java to JVM 17. Set `ANDROID_HOME` to your SDK directory, or let Android Studio write the ignored `local.properties` file.
+### Handling router errors and stale taps
 
-Required SDK packages: `platforms;android-37.2`, `build-tools;37.0.0`, and `platform-tools`. SDK 37.2 is the latest stable platform in Google's package repository as checked on 2026-10-20. Minimum device version: Android 7.0 (API 24). NDK and CMake are unnecessary for this sample.
+- **The router saved a rule but returned HTTP `403`.** Retrying could create a duplicate. [RouterPauses](app/src/main/java/com/example/netpause/RouterPauses.kt) reads the configuration back to verify what changed and checks for conflicts with existing parental controls.
+- **A delayed Resume tap could end someone else’s pause.** The Jetpack Compose app and RemoteViews widget share a [Kotlin controller](app/src/main/java/com/example/netpause/NetworkController.kt). A WorkManager job [checks the request](app/src/main/java/com/example/netpause/WidgetAction.kt) against fresh router state and rejects it if the pause changed or the request is over a minute old.
+
+## Using NetPause
+
+Tested on a **Huawei HG8245X6** running **TURKCELL2 firmware V5R022C10S520**. NetPause uses this firmware’s local web interface. Other routers and firmware versions are unverified.
+
+> [!WARNING]
+> Pausing your own phone can leave it [unable to reach the router](docs/router-feasibility.md#same-phone-resume-lockout-9-november-2026). Start with a short timed pause on another device. Before pausing your phone or everyone indefinitely, make sure you have another way to reach the router.
+
+1. Connect to the router’s Wi-Fi and allow local network access if prompted.
+2. Enter the router’s private IPv4 address (default `192.168.1.1`) and admin login. Enable **Save login on this phone** if you want to use the widget, then tap **Connect router**.
+3. Add NetPause from the home-screen widget picker. Change the 15-minute default in **Settings → Widget**.
+
+Saved credentials are encrypted with an Android Keystore key and excluded from backups. The router uses unencrypted HTTP, so use NetPause only on a trusted local network.
+
+### Limits
+
+- Timed pauses round up to the next minute and must end before 23:59 on the router’s current date.
+- The firmware requires one minute of allowed access per week, even for an indefinite pause.
+- Tests confirmed IPv4 blocking. IPv6 blocking remains unverified.
+- Other phones see changes on refresh. Android can delay widget updates at expiry. [Shared control](docs/project-context.md#shared-control-across-installations) was tested with a phone and an emulator.
+
+## Build and run
+
+Open the project in Android Studio or use PowerShell with JDK 17 and the Android SDK. Install `platforms;android-37.2`, `build-tools;37.0.0` and `platform-tools`. The app runs on Android 7.0 (API 24) and later.
 
 ```powershell
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-Gradle and Maven dependencies download automatically on the first build. The wrapper pins Gradle 9.6.0 and verifies its SHA-256 checksum.
-
-## Run on a phone
-
-Enable USB debugging, connect the phone, and accept its debugging authorization prompt. Build the APK before running:
+Connect an unlocked phone with USB debugging enabled and authorize the computer. With ADB and the Android CLI on your path, run the device tests and launch the debug build.
 
 ```powershell
 adb devices
-.\gradlew.bat :app:assembleDebug
 .\gradlew.bat :app:connectedDebugAndroidTest
 android run --apks=app/build/outputs/apk/debug/app-debug.apk
 ```
 
-With multiple devices, use `ANDROID_SERIAL` for Gradle/ADB and `--device` for Android CLI. Regular instrumentation tests do not pause any device. Gradle is configured to leave APKs installed after tests so phone credentials and settings are preserved. Keep the phone awake and unlocked while running UI tests. Test reports are under `app/build/reports/androidTests/connected/debug/`; lint results are in `app/build/reports/lint-results-debug.html`.
+The standard test suite does not pause devices. Gradle leaves the app installed to preserve local settings. Reports are under `app/build/reports/`.
 
-If Android CLI or Gradle on Windows fails with `Unable to establish loopback connection`, use an explicit temporary directory for that PowerShell session:
+<details>
+<summary>Windows troubleshooting and Arabic layout checks</summary>
+
+If multiple devices are connected, set `ANDROID_SERIAL` for Gradle and ADB and use `--device` for the Android CLI.
+
+If Gradle or the Android CLI reports `Unable to establish loopback connection`, set a temporary directory for the PowerShell session and retry.
 
 ```powershell
 $androidTemp = "$env:USERPROFILE\.android\tmp"
@@ -52,7 +84,7 @@ New-Item -ItemType Directory -Path $androidTemp -Force | Out-Null
 $env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=$androidTemp -Djava.io.tmpdir=$androidTemp"
 ```
 
-The app follows the phone language by default. You can switch between English, Arabic, and Follow phone in Settings. For an external Arabic RTL check on Android 13+, leave Follow phone selected, change only this app's locale, then clear the override afterward:
+To check Arabic on Android 13 or later, select **Phone language** in NetPause, set the app locale and inspect the right-to-left layout. Run the last command afterward to clear the override.
 
 ```powershell
 adb shell cmd locale set-app-locales com.example.netpause --locales ar
@@ -60,8 +92,6 @@ android run --apks=app/build/outputs/apk/debug/app-debug.apk
 adb shell cmd locale set-app-locales com.example.netpause
 ```
 
-## Verification on 2026-10-20
+</details>
 
-Built and launched on a Samsung Galaxy A16 (SM-A165F) running Android 16. The launch smoke test passed in English and Arabic, and both screens were visually inspected. The app's locale override was cleared afterward. Build and lint completed with no errors; lint reports three available updates for Gradle, the Compose BOM, and the Kotlin Compose compiler plugin. NDK and CMake were not installed or updated.
-
-Product decisions and remaining hardware checks live in [project context](docs/project-context.md) and [router feasibility](docs/router-feasibility.md).
+[Router protocol research](docs/router-feasibility.md) · [Sanitized test evidence](docs/router-test-evidence.json) · [Project decisions](docs/project-context.md)
